@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aircraft Stability Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=B612+Mono:wght@400;700&family=B612:wght@400;700&display=swap">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<nav class="topnav" aria-label="Sections">
+  <div class="wrap">
+    <span class="brand">Stability Lab</span>
+    <div class="navlinks">
+      <a href="#axes">Axes</a>
+      <a href="#static-dynamic">Static vs dynamic</a>
+      <a href="#pitch">Pitch</a>
+      <a href="#yaw">Yaw</a>
+      <a href="#roll">Roll</a>
+      <a href="#coupling">Cross-coupling</a>
+      <a href="#modes">Modes</a>
+      <a href="#lab">Design lab</a>
+      <a href="#design">Design features</a>
+      <a href="#quiz">Quiz</a>
+      <a href="#reference">Cheat sheet</a>
+    </div>
+  </div>
+</nav>
+
+<main>
+<!-- ======================= 1. AXES ======================= -->
+<section id="axes" class="hero">
+  <div class="wrap hero-grid">
+    <div class="prose">
+      <span class="eyebrow">Intro to aeronautics · flight stability</span>
+      <h1>Aircraft Stability Lab</h1>
+      <p class="lede">Push an airplane off course and one of three things happens: it settles back, it wanders, or it departs. This page shows why, axis by axis, and which parts of the design decide the outcome. Everything here is interactive, so change things and break the airplane on purpose.</p>
+      <table class="axis-table">
+        <thead><tr><th>Axis</th><th>Rotation</th><th>Moment</th><th>Control</th><th>Positive when</th></tr></thead>
+        <tbody>
+          <tr><td><span class="axis-dot bg-roll"></span><b>x</b> nose</td><td class="c-roll"><b>Roll</b></td><td class="mono">L</td><td>Ailerons</td><td>right wing goes down</td></tr>
+          <tr><td><span class="axis-dot bg-pitch"></span><b>y</b> right wing</td><td class="c-pitch"><b>Pitch</b></td><td class="mono">M</td><td>Elevator</td><td>nose goes up</td></tr>
+          <tr><td><span class="axis-dot bg-yaw"></span><b>z</b> floor</td><td class="c-yaw"><b>Yaw</b></td><td class="mono">N</td><td>Rudder</td><td>nose goes right</td></tr>
+        </tbody>
+      </table>
+      <p class="hint">Body axes follow the textbook convention: x out the nose, y out the right wing, z down through the floor. Positive rotations follow the right-hand rule about each axis. Sideslip β is positive when the relative wind hits the airplane from the right.</p>
+    </div>
+    <div class="panel">
+      <div class="panel-title">
+        <div class="seg" id="axes-seg" role="group" aria-label="Rotation to demonstrate">
+          <button type="button" data-value="roll" aria-pressed="true">Roll</button>
+          <button type="button" data-value="pitch" aria-pressed="false">Pitch</button>
+          <button type="button" data-value="yaw" aria-pressed="false">Yaw</button>
+          <button type="button" data-value="none" aria-pressed="false">Hold still</button>
+        </div>
+        <span class="hint">Drag to orbit</span>
+      </div>
+      <canvas id="axes-canvas" class="ar-16-10 drag tall-mobile" aria-label="3D airplane showing roll, pitch and yaw axes with the control surface that drives each rotation"></canvas>
+      <p class="hint" id="axes-caption">Ailerons deflect in opposite directions: the wing with the down-going aileron gains lift and rises, so the airplane rotates about the x axis.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 2. STATIC VS DYNAMIC ======================= -->
+<section id="static-dynamic">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">01 · Two questions</span>
+      <h2>Static stability vs dynamic stability</h2>
+    </div>
+    <div class="sec-grid">
+      <div class="prose">
+        <p><strong>Static stability</strong> is about the first instant after a disturbance. Does the airplane feel a force or moment that pushes it <em>back</em> toward where it was?</p>
+        <ul>
+          <li><strong>Positive:</strong> it pushes back (a ball in a bowl).</li>
+          <li><strong>Neutral:</strong> it stays wherever it was put (a ball on a table).</li>
+          <li><strong>Negative:</strong> it pushes further away (a ball on a hilltop).</li>
+        </ul>
+        <p><strong>Dynamic stability</strong> is about what happens over time. Does the motion eventually die out, keep going forever, or grow?</p>
+        <p>Every mode in this page boils down to the same equation: <span class="mono">I·θ̈ + c·θ̇ + k·θ = 0</span>. The stiffness <span class="mono">k</span> is the static stability (derivatives like C<sub>mα</sub>, C<sub>nβ</sub>). The damping <span class="mono">c</span> comes from derivatives like C<sub>mq</sub>, C<sub>nr</sub>, C<sub>lp</sub>.</p>
+        <div class="callout">
+          <span class="eyebrow">Key idea</span>
+          <p>Static stability is <strong>necessary but not sufficient</strong> for dynamic stability. A statically stable airplane can still overshoot and oscillate with growing amplitude. A statically unstable one can never be dynamically stable without a pilot or computer.</p>
+        </div>
+        <p>Try the “Neutral” preset. It describes bank angle. Roll the airplane and let go, and the roll <em>rate</em> dies out quickly, but nothing pulls the bank angle back by itself. Section 05 shows where roll stability comes from instead.</p>
+      </div>
+      <div class="panel">
+        <div class="chips" id="sd-presets" role="group" aria-label="Presets">
+          <button type="button" class="chip" data-k="1" data-c="0.35" aria-pressed="true">Damped oscillation</button>
+          <button type="button" class="chip" data-k="1" data-c="2.6" aria-pressed="false">Deadbeat</button>
+          <button type="button" class="chip" data-k="1" data-c="0" aria-pressed="false">Undamped</button>
+          <button type="button" class="chip" data-k="1" data-c="-0.15" aria-pressed="false">Growing oscillation</button>
+          <button type="button" class="chip" data-k="0" data-c="0.8" aria-pressed="false">Neutral</button>
+          <button type="button" class="chip" data-k="-0.5" data-c="0.8" aria-pressed="false">Divergence</button>
+        </div>
+        <canvas id="sd-canvas" class="ar-4-3" aria-label="Ball on a curved track and its displacement over time"></canvas>
+        <div class="row between">
+          <div class="row" id="sd-pills"></div>
+          <button type="button" class="btn ghost" id="sd-replay">Disturb again</button>
+        </div>
+        <div class="controls">
+          <div class="ctl">
+            <label for="sd-k">Stiffness k (static) <output id="sd-k-out"></output></label>
+            <input type="range" id="sd-k" min="-1" max="2" step="0.05" value="1">
+          </div>
+          <div class="ctl">
+            <label for="sd-c">Damping c (dynamic) <output id="sd-c-out"></output></label>
+            <input type="range" id="sd-c" min="-0.4" max="3" step="0.05" value="0.35">
+          </div>
+        </div>
+        <p class="hint" id="sd-explain"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 3. PITCH ======================= -->
+<section id="pitch">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">02 · Longitudinal</span>
+      <h2>Pitch stability: CG, neutral point and the tail</h2>
+    </div>
+    <div class="sec-grid flip">
+      <div class="panel">
+        <canvas id="pitch-canvas" class="ar-16-9" aria-label="Side view of an airplane with center of gravity and neutral point markers"></canvas>
+        <div class="readouts" id="pitch-readouts"></div>
+        <div class="controls">
+          <div class="ctl">
+            <label for="pitch-cg">CG position <output id="pitch-cg-out"></output></label>
+            <input type="range" id="pitch-cg" min="5" max="65" step="1" value="25">
+          </div>
+          <div class="ctl">
+            <label for="pitch-vh">Horizontal tail size V<sub>H</sub> <output id="pitch-vh-out"></output></label>
+            <input type="range" id="pitch-vh" min="0.1" max="1" step="0.02" value="0.6">
+          </div>
+        </div>
+        <div class="row between">
+          <div class="row" id="pitch-pill"></div>
+          <button type="button" class="btn" id="pitch-gust">Hit it with a gust</button>
+        </div>
+        <canvas id="pitch-cm" class="ar-2-1" aria-label="Pitching moment coefficient versus angle of attack"></canvas>
+      </div>
+      <div class="prose">
+        <p>Pitch is the cleanest example of static stability, and it’s where most courses start. A nose-up gust raises the angle of attack α. Both the wing and the tail make more lift. The question is whether the <em>net</em> result is a nose-down (restoring) moment.</p>
+        <p>The <strong>neutral point</strong> (NP) is where that extra lift effectively acts for the whole airplane. If the <strong>center of gravity</strong> (CG) is ahead of the NP, the extra lift acts behind the CG and pitches the nose back down. That’s the same reason a dart flies point-first.</p>
+        <ul>
+          <li>Stability criterion: <span class="mono">C<sub>mα</sub> &lt; 0</span>, equivalently CG ahead of NP.</li>
+          <li><strong>Static margin</strong> = (x<sub>NP</sub> − x<sub>CG</sub>) / c̄. Typical light airplanes run about 5–20% of the mean aerodynamic chord.</li>
+          <li>A bigger or longer tail (larger tail volume V<sub>H</sub>) moves the NP aft, giving more margin.</li>
+          <li>To fly steadily you also need to <strong>trim</strong>: C<sub>m</sub> = 0 at a positive α. A stable airplane therefore needs C<sub>m0</sub> &gt; 0, which the tail’s download provides.</li>
+        </ul>
+        <div class="callout warn">
+          <span class="eyebrow">More is not always better</span>
+          <p>A CG far forward is very stable but the elevator may run out of authority to raise the nose for takeoff rotation or landing flare. That’s why every airplane has a forward <em>and</em> an aft CG limit.</p>
+        </div>
+        <p><strong>Longitudinal dynamic modes.</strong> The <em>short period</em> is a quick, well-damped α-and-pitch bobble lasting a second or two; the stiffness is C<sub>mα</sub> and the damping is C<sub>mq</sub>. The <em>phugoid</em> is a slow (20–60 s) roller-coaster that trades altitude for airspeed at nearly constant α, and it’s usually lightly damped.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 4. YAW ======================= -->
+<section id="yaw">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">03 · Directional</span>
+      <h2>Yaw stability: the weathervane</h2>
+    </div>
+    <div class="sec-grid">
+      <div class="prose">
+        <p>When the airplane yaws relative to its flight path, the air hits it from the side. That angle is the <strong>sideslip</strong> β. Directional (weathercock) stability means the airplane yaws its nose back <em>into</em> the relative wind, the way a weathervane or a dart does.</p>
+        <ul>
+          <li>Criterion: <span class="mono">C<sub>nβ</sub> &gt; 0</span>. With wind from the right (β &gt; 0), a stable airplane makes a nose-right moment.</li>
+          <li>The <strong>vertical fin</strong> does the work. In sideslip it is a small wing at angle of attack β. Its side force acts far behind the CG, so it swings the nose back into the wind.</li>
+          <li>The <strong>fuselage</strong> works against it. Its side force acts mostly ahead of the CG and pushes the nose further out. Long noses and stretched fuselages need bigger fins.</li>
+          <li>The fin also damps yawing motion (<span class="mono">C<sub>nr</sub> &lt; 0</span>), which matters for the Dutch roll mode.</li>
+        </ul>
+        <div class="callout">
+          <span class="eyebrow">Fin vs rudder</span>
+          <p>The fixed fin gives <em>stability</em>. The rudder hinged to it gives <em>control</em>. Pilots use the rudder to keep sideslip at zero (“step on the ball”), not to steer. The airplane turns by banking its lift vector.</p>
+        </div>
+        <p>Too little fin gives <strong>directional divergence</strong>: the airplane swaps ends. Too much fin compared with the dihedral effect gives <strong>spiral divergence</strong>. That tradeoff is the heart of lateral-directional design; see sections 05 and 07.</p>
+      </div>
+      <div class="panel">
+        <canvas id="yaw-canvas" class="ar-4-3" aria-label="Top view of an airplane in sideslip with fin and fuselage side forces"></canvas>
+        <div class="row between">
+          <div class="row" id="yaw-pill"></div>
+          <div class="row">
+            <button type="button" class="btn" id="yaw-release">Let go</button>
+          </div>
+        </div>
+        <div class="controls">
+          <div class="ctl">
+            <label for="yaw-beta">Sideslip β <output id="yaw-beta-out"></output></label>
+            <input type="range" id="yaw-beta" min="-20" max="20" step="1" value="10">
+          </div>
+          <div class="ctl">
+            <label for="yaw-fin">Vertical fin size <output id="yaw-fin-out"></output></label>
+            <input type="range" id="yaw-fin" min="0" max="2" step="0.05" value="1">
+          </div>
+        </div>
+        <label class="toggle"><input type="checkbox" id="yaw-long"> Longer nose ahead of the CG</label>
+        <canvas id="yaw-cn" class="ar-5-2" aria-label="Yawing moment coefficient versus sideslip for fin, fuselage and total"></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 5. ROLL ======================= -->
+<section id="roll">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">04 · Lateral</span>
+      <h2>Roll stability: why dihedral levels the wings</h2>
+    </div>
+    <div class="sec-grid flip">
+      <div class="panel">
+        <canvas id="roll-canvas" class="ar-16-10 tall-mobile" aria-label="Rear view of a banked airplane showing sideslip, lift on each wing and the rolling moment"></canvas>
+        <div class="row between">
+          <div class="row" id="roll-pill"></div>
+          <div class="row">
+            <button type="button" class="btn" id="roll-release">Let go</button>
+            <button type="button" class="btn ghost" id="roll-reset">Reset</button>
+          </div>
+        </div>
+        <div class="controls">
+          <div class="ctl">
+            <label for="roll-phi">Bank angle φ <output id="roll-phi-out"></output></label>
+            <input type="range" id="roll-phi" min="-30" max="30" step="1" value="15">
+          </div>
+          <div class="ctl">
+            <label for="roll-gamma">Geometric dihedral Γ <output id="roll-gamma-out"></output></label>
+            <input type="range" id="roll-gamma" min="-10" max="15" step="0.5" value="5">
+          </div>
+          <div class="ctl">
+            <label for="roll-sweep">Wing sweepback Λ <output id="roll-sweep-out"></output></label>
+            <input type="range" id="roll-sweep" min="0" max="45" step="1" value="0">
+          </div>
+          <div class="ctl">
+            <span class="lbl">Wing position</span>
+            <div class="seg" id="roll-pos" role="group" aria-label="Wing position">
+              <button type="button" data-value="low" aria-pressed="true">Low</button>
+              <button type="button" data-value="mid" aria-pressed="false">Mid</button>
+              <button type="button" data-value="high" aria-pressed="false">High</button>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="row between"><span class="hint">Effective dihedral (what the air “feels”)</span><span class="mono" id="roll-geff"></span></div>
+          <div class="eff-bar" id="roll-bar" aria-hidden="true"></div>
+          <div class="legend" id="roll-legend"></div>
+        </div>
+      </div>
+      <div class="prose">
+        <p>A plain bank angle creates <strong>no rolling moment at all</strong>. There is no spring on φ. Roll stability comes in through a side door, <strong>sideslip</strong>:</p>
+        <ol class="chain">
+          <li>A gust drops the right wing. Lift now tilts right, but weight still points straight down.</li>
+          <li>The unbalanced sideways force makes the airplane <strong>slide toward the low wing</strong>, so the relative wind now comes from that side (sideslip β).</li>
+          <li>With dihedral, that crossflow meets the low wing from below and the high wing from above. The low wing sees a <strong>higher angle of attack</strong>, roughly Δα ≈ β·Γ, and makes more lift.</li>
+          <li>More lift on the low wing rolls the airplane back toward level. That’s the <strong>dihedral effect</strong>, <span class="mono">C<sub>lβ</sub> &lt; 0</span>.</li>
+        </ol>
+        <p>Anything that makes the upwind wing lift more in a sideslip adds “effective dihedral”:</p>
+        <ul>
+          <li><strong>Geometric dihedral</strong>: tips higher than the root.</li>
+          <li><strong>High wing</strong>: crossflow around the fuselage makes upwash at the upwind wing root. Worth a few degrees of dihedral. A low wing does the opposite, which is why low-wing airplanes carry more geometric dihedral.</li>
+          <li><strong>Sweepback</strong>: the upwind wing becomes effectively less swept and lifts more. The effect grows with lift coefficient, so it’s strongest at low speed.</li>
+          <li><strong>A tall fin</strong>: its sideslip force acts above the roll axis.</li>
+        </ul>
+        <div class="callout warn">
+          <span class="eyebrow">The pendulum myth</span>
+          <p>High-wing airplanes are <em>not</em> stable because the fuselage “hangs like a pendulum.” Weight acts at the CG, so it can’t make a moment about the CG. The stabilizing effect is aerodynamic (fuselage crossflow), and it still needs sideslip to act.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 6. COUPLING ======================= -->
+<section id="coupling">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">05 · Cross-coupling</span>
+      <h2>What on one axis makes a moment on another</h2>
+      <p class="lede">For small disturbances, pitch stays mostly on its own. Roll and yaw don’t: sideslip, roll rate and yaw rate each create <em>both</em> rolling and yawing moments. That’s why they are studied together as <strong>lateral-directional</strong> dynamics.</p>
+    </div>
+    <div class="sec-grid">
+      <div class="panel">
+        <div class="matrix" id="matrix" role="group" aria-label="Cause and effect matrix of lateral-directional derivatives"></div>
+        <div class="legend">
+          <span><b class="tag stab mono">stability</b> static stiffness</span>
+          <span><b class="tag damp mono">damping</b> resists rotation rate</span>
+          <span><b class="tag cross mono">cross</b> couples roll ↔ yaw</span>
+          <span><b class="tag ctrl mono">control</b> pilot input</span>
+        </div>
+      </div>
+      <div class="panel detail" id="matrix-detail" aria-live="polite"></div>
+    </div>
+    <div class="ref-grid">
+      <div class="ref-card">
+        <h3>Other cross-axis couplings you’ll hear about</h3>
+        <ul>
+          <li><strong>Propeller torque → roll.</strong> The engine twists the airplane opposite to the prop rotation (left roll for a prop turning clockwise as seen from the cockpit).</li>
+          <li><strong>P-factor → yaw.</strong> At high angle of attack the descending prop blade takes a bigger bite, so thrust shifts right and the nose yaws left.</li>
+          <li><strong>Spiraling slipstream → yaw.</strong> The prop wash corkscrews around the fuselage and hits one side of the fin.</li>
+          <li><strong>Gyroscopic precession → pitch ↔ yaw.</strong> Pitching a spinning prop makes it yaw, like raising the tail of a taildragger on takeoff.</li>
+        </ul>
+      </div>
+      <div class="ref-card">
+        <h3>When the axes stop being separate</h3>
+        <ul>
+          <li><strong>Inertia coupling.</strong> Long, heavy-fuselage jets rolling fast can throw themselves into pitch and yaw divergence. Early supersonic fighters like the F-100 ran into it.</li>
+          <li><strong>High angle of attack.</strong> Near the stall the fin can be blanketed and the wing’s roll damping can reverse. That is the recipe for a <strong>spin</strong>, where roll and yaw autorotate together.</li>
+          <li><strong>Bank → pitch.</strong> In a level turn the wings must make more than 1 g of lift, so you need back pressure to hold altitude as bank increases.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 7. MODES ======================= -->
+<section id="modes">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">06 · Dynamic modes</span>
+      <h2>The three lateral-directional modes</h2>
+      <p class="lede">Linearize the equations of motion and the lateral-directional response splits into three natural motions, the <strong>eigenvalues</strong> of the system. Any disturbance excites some mix of them. A mode is stable when its eigenvalue has a negative real part.</p>
+    </div>
+    <div class="modes">
+      <article class="mode-card">
+        <h3>Roll subsidence</h3>
+        <canvas id="mode-roll" aria-label="Roll rate decaying quickly while bank angle levels off"></canvas>
+        <p>Roll with ailerons and let go: the roll <em>rate</em> dies almost immediately because the descending wing sees a higher angle of attack and resists (roll damping <span class="mono">C<sub>lp</sub></span>). Bank angle stays wherever it ended up.</p>
+        <dl class="meta">
+          <dt>Shape</dt><dd>First-order, non-oscillatory</dd>
+          <dt>Time scale</dt><dd>τ ≈ 0.1–1 s, almost always stable</dd>
+          <dt>Set by</dt><dd>Roll damping (wing span, aspect ratio)</dd>
+        </dl>
+      </article>
+      <article class="mode-card">
+        <h3>Spiral mode</h3>
+        <canvas id="mode-spiral" aria-label="Bank angle slowly growing in a divergent spiral"></canvas>
+        <p>Very slow. After a small bank, does the airplane level itself or gently tighten into a descending turn? A strong fin keeps yawing the nose into the slip. The outer wing speeds up (<span class="mono">C<sub>lr</sub></span>) and the bank keeps growing unless the dihedral effect wins.</p>
+        <dl class="meta">
+          <dt>Shape</dt><dd>First-order, very slow</dd>
+          <dt>Time scale</dt><dd>10–100+ s; mildly unstable is common</dd>
+          <dt>Stable if</dt><dd><span class="mono">C<sub>lβ</sub>C<sub>nr</sub> &gt; C<sub>nβ</sub>C<sub>lr</sub></span></dd>
+        </dl>
+      </article>
+      <article class="mode-card">
+        <h3>Dutch roll</h3>
+        <canvas id="mode-dutch" aria-label="Oscillating sideslip and bank angle out of phase"></canvas>
+        <p>The nose wags left and right while the wings rock, out of phase, like a skater’s side-to-side stride. The fin supplies the spring (<span class="mono">C<sub>nβ</sub></span>) and the damping (<span class="mono">C<sub>nr</sub></span>). A large dihedral effect turns every yaw swing into a big roll that feeds the next swing.</p>
+        <dl class="meta">
+          <dt>Shape</dt><dd>Oscillatory, yaw + roll</dd>
+          <dt>Time scale</dt><dd>Period ≈ 2–6 s, often lightly damped</dd>
+          <dt>Worse with</dt><dd>High C<sub>lβ</sub>/C<sub>nβ</sub>, sweep, altitude</dd>
+        </dl>
+      </article>
+    </div>
+    <div class="callout" style="margin-top:22px;max-width:none">
+      <span class="eyebrow">The central tradeoff</span>
+      <p>Dihedral effect (C<sub>lβ</sub>) and weathercock stability (C<sub>nβ</sub>) pull the spiral and Dutch roll modes in opposite directions. <strong>Big fin + little dihedral → spiral divergence.</strong> <strong>Lots of dihedral + small fin → poorly damped or unstable Dutch roll.</strong> Designers aim for the band in between, usually accepting a slightly divergent spiral. Try it in the lab below.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 8. LAB ======================= -->
+<section id="lab">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">07 · Design lab</span>
+      <h2>Design an airplane, then disturb it</h2>
+      <p class="lede">Pick the wing and tail layout, choose a disturbance, and watch the linearized six-degree-of-freedom response. Eigenvalues, time histories and the stability map update as you drag.</p>
+    </div>
+    <div class="lab">
+      <div class="lab-col">
+        <div class="panel">
+          <canvas id="lab-canvas" class="ar-16-10 drag tall-mobile" aria-label="Chase view of the designed airplane responding to the disturbance"></canvas>
+          <div class="playbar">
+            <div class="row">
+              <button type="button" class="btn" id="lab-run">Run again</button>
+              <button type="button" class="btn ghost" id="lab-pause">Pause</button>
+              <span class="time-out" id="lab-time">t = 0.0 s</span>
+            </div>
+            <div class="seg" id="lab-speed" role="group" aria-label="Playback speed">
+              <button type="button" data-value="1" aria-pressed="true">1×</button>
+              <button type="button" data-value="2" aria-pressed="false">2×</button>
+              <button type="button" data-value="4" aria-pressed="false">4×</button>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-title">
+            <h3>Response</h3>
+            <div class="legend">
+              <span><i class="line" style="background:var(--roll)"></i>Bank φ</span>
+              <span><i class="line" style="background:var(--yaw)"></i>Sideslip β</span>
+              <span><i class="line" style="background:var(--pitch)"></i>Yaw rate r</span>
+            </div>
+          </div>
+          <canvas id="lab-plot" class="ar-16-9" aria-label="Time histories of bank angle, sideslip and yaw rate"></canvas>
+        </div>
+        <div class="panel">
+          <div class="panel-title">
+            <h3>Stability map</h3>
+            <span class="hint">Click the map to move the design</span>
+          </div>
+          <canvas id="lab-map" class="ar-16-10" aria-label="Map of spiral and Dutch roll stability versus fin size and effective dihedral"></canvas>
+          <div class="legend" id="lab-map-legend"></div>
+        </div>
+      </div>
+      <div class="lab-col">
+        <div class="panel">
+          <div class="panel-title"><h3>Presets</h3></div>
+          <div class="chips" id="lab-presets" role="group" aria-label="Design presets"></div>
+          <p class="hint" id="lab-preset-note"></p>
+        </div>
+        <div class="panel">
+          <div class="panel-title"><h3>Design</h3></div>
+          <div class="controls">
+            <div class="ctl">
+              <label for="lab-gamma">Geometric dihedral Γ <output id="lab-gamma-out"></output></label>
+              <input type="range" id="lab-gamma" min="-10" max="15" step="0.5" value="7">
+            </div>
+            <div class="ctl">
+              <label for="lab-sweep">Sweepback Λ <output id="lab-sweep-out"></output></label>
+              <input type="range" id="lab-sweep" min="0" max="45" step="1" value="0">
+            </div>
+            <div class="ctl">
+              <label for="lab-fin">Vertical tail size <output id="lab-fin-out"></output></label>
+              <input type="range" id="lab-fin" min="0" max="2" step="0.05" value="1">
+            </div>
+            <div class="ctl">
+              <span class="lbl">Wing position</span>
+              <div class="seg" id="lab-pos" role="group" aria-label="Wing position">
+                <button type="button" data-value="low" aria-pressed="true">Low</button>
+                <button type="button" data-value="mid" aria-pressed="false">Mid</button>
+                <button type="button" data-value="high" aria-pressed="false">High</button>
+              </div>
+            </div>
+          </div>
+          <label class="toggle"><input type="checkbox" id="lab-yd"> Yaw damper (autopilot moves the rudder against Dutch roll)</label>
+          <div class="deriv-list" id="lab-derivs"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-title"><h3>Disturbance</h3></div>
+          <div class="seg" id="lab-dist" role="group" aria-label="Disturbance">
+            <button type="button" data-value="gust" aria-pressed="false">Sideslip gust</button>
+            <button type="button" data-value="bank" aria-pressed="true">15° bank upset</button>
+            <button type="button" data-value="aileron" aria-pressed="false">Aileron pulse</button>
+            <button type="button" data-value="rudder" aria-pressed="false">Rudder pulse</button>
+          </div>
+          <div class="row between">
+            <span class="hint">Simulated time</span>
+            <div class="seg" id="lab-dur" role="group" aria-label="Simulated duration">
+              <button type="button" data-value="20" aria-pressed="false">20 s</button>
+              <button type="button" data-value="60" aria-pressed="true">60 s</button>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-title"><h3>Modes</h3><span class="hint">Guidelines: MIL-F-8785C, cruise, Level 1</span></div>
+          <div class="table-scroll"><table class="modes-t" id="lab-modes"></table></div>
+          <canvas id="lab-splane" class="ar-2-1" aria-label="Eigenvalues plotted in the complex plane"></canvas>
+        </div>
+        <div class="panel diag" id="lab-diag" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 9. DESIGN FEATURES ======================= -->
+<section id="design">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">08 · Design features</span>
+      <h2>What each design choice does to stability</h2>
+      <p class="lede">“More stable” depends on which mode you mean. Here is each feature’s effect on roll (dihedral effect), yaw (weathercock), and the spiral and Dutch roll modes.</p>
+    </div>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Feature</th><th>Dihedral effect C<sub>lβ</sub></th><th>Weathercock C<sub>nβ</sub></th><th>Spiral mode</th><th>Dutch roll</th><th>Seen on</th></tr></thead>
+        <tbody>
+          <tr><td><b>Dihedral</b> (tips up)</td><td><span class="eff up">↑ more</span></td><td><span class="eff none">—</span></td><td><span class="eff up">more stable</span></td><td><span class="eff down">less damped if overdone</span></td><td class="examples">Piper PA-28 (7°), Boeing 737 (6°), RC trainers and gliders (polyhedral)</td></tr>
+          <tr><td><b>Anhedral</b> (tips down)</td><td><span class="eff down">↓ less</span></td><td><span class="eff none">—</span></td><td><span class="eff down">less stable</span></td><td><span class="eff up">better damped</span></td><td class="examples">Harrier, C-17, An-124, F-104. All already had excess dihedral effect from a high wing, sweep or T-tail.</td></tr>
+          <tr><td><b>High wing</b></td><td><span class="eff up">↑ ≈ +2–4° equiv.</span></td><td><span class="eff none">—</span></td><td><span class="eff up">more stable</span></td><td><span class="eff down">slightly less damped</span></td><td class="examples">Cessna 172 needs only 1.7° of geometric dihedral</td></tr>
+          <tr><td><b>Low wing</b></td><td><span class="eff down">↓ ≈ −2–4° equiv.</span></td><td><span class="eff none">—</span></td><td><span class="eff down">less stable</span></td><td><span class="eff up">slightly better</span></td><td class="examples">Low-wing trainers carry 5–7° of dihedral to make up for it</td></tr>
+          <tr><td><b>Sweepback</b></td><td><span class="eff up">↑ grows with C<sub>L</sub></span></td><td><span class="eff up">↑ slightly</span></td><td><span class="eff up">more stable</span></td><td><span class="eff down">less damped</span></td><td class="examples">Swept-wing jets: small dihedral plus a yaw damper</td></tr>
+          <tr><td><b>Forward sweep</b></td><td><span class="eff down">↓ less</span></td><td><span class="eff down">↓ slightly</span></td><td><span class="eff down">less stable</span></td><td><span class="eff up">better damped</span></td><td class="examples">Grumman X-29, HFB 320 Hansa Jet</td></tr>
+          <tr><td><b>Bigger vertical fin</b></td><td><span class="eff up">↑ a little (fin above roll axis)</span></td><td><span class="eff up">↑↑ much more</span></td><td><span class="eff down">less stable</span></td><td><span class="eff up">stiffer, better damped</span></td><td class="examples">Early Boeing 707s were retrofitted with a taller fin and a ventral fin</td></tr>
+          <tr><td><b>Ventral fin / strakes</b></td><td><span class="eff down">↓ a little (below roll axis)</span></td><td><span class="eff up">↑ especially at high α</span></td><td><span class="eff mix">slightly less stable</span></td><td><span class="eff up">better damped</span></td><td class="examples">Many business jets and turboprops add ventral strakes</td></tr>
+          <tr><td><b>Dorsal fin</b> (fillet ahead of fin)</td><td><span class="eff none">—</span></td><td><span class="eff up">↑ at large β, stops fin stall</span></td><td><span class="eff none">—</span></td><td><span class="eff up">helps at large sideslip</span></td><td class="examples">Cessna 172 and many light twins; prevents rudder lock</td></tr>
+          <tr><td><b>T-tail</b></td><td><span class="eff up">↑ (stab endplates the fin, high side force)</span></td><td><span class="eff up">↑ fin more effective</span></td><td><span class="eff up">more stable</span></td><td><span class="eff down">can be less damped</span></td><td class="examples">F-104 used 10° anhedral to cancel it</td></tr>
+          <tr><td><b>Long nose / stretched fuselage</b></td><td><span class="eff none">—</span></td><td><span class="eff down">↓ fuselage ahead of CG</span></td><td><span class="eff up">slightly more stable</span></td><td><span class="eff down">softer, less damped</span></td><td class="examples">Stretched airliner variants often get more fin area</td></tr>
+          <tr><td><b>Yaw damper</b> (automatic)</td><td><span class="eff none">—</span></td><td><span class="eff none">—</span></td><td><span class="eff none">unchanged (washout)</span></td><td><span class="eff up">↑↑ strongly damped</span></td><td class="examples">Boeing B-47 pioneered it; standard on swept-wing airliners</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="design-grid" id="design-cards"></div>
+  </div>
+</section>
+
+<!-- ======================= 10. QUIZ ======================= -->
+<section id="quiz">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">09 · Check yourself</span>
+      <h2>Stable, unstable, or neither?</h2>
+      <p class="lede">Scenario questions in the style of an intro exam. Pick an answer to see the reasoning.</p>
+      <p class="score" id="quiz-score">Score: 0 / 0</p>
+    </div>
+    <div class="quiz" id="quiz-list"></div>
+  </div>
+</section>
+
+<!-- ======================= 11. REFERENCE ======================= -->
+<section id="reference">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">10 · Cheat sheet</span>
+      <h2>Signs, modes and rules of thumb</h2>
+    </div>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Derivative</th><th>Meaning</th><th>Stable / usual sign</th><th>Main contributors</th></tr></thead>
+        <tbody>
+          <tr><td class="sym">C<sub>mα</sub></td><td>Pitch stiffness (static longitudinal)</td><td><b class="c-stable">&lt; 0</b></td><td>Horizontal tail; CG ahead of neutral point</td></tr>
+          <tr><td class="sym">C<sub>mq</sub></td><td>Pitch damping</td><td><b class="c-stable">&lt; 0</b></td><td>Horizontal tail × tail arm²</td></tr>
+          <tr><td class="sym">C<sub>nβ</sub></td><td>Weathercock (static directional)</td><td><b class="c-stable">&gt; 0</b></td><td>Vertical fin (+), fuselage ahead of CG (−)</td></tr>
+          <tr><td class="sym">C<sub>lβ</sub></td><td>Dihedral effect (static lateral)</td><td><b class="c-stable">&lt; 0</b></td><td>Dihedral, high wing, sweepback, fin height</td></tr>
+          <tr><td class="sym">C<sub>lp</sub></td><td>Roll damping</td><td><b class="c-stable">&lt; 0</b></td><td>Wing span / aspect ratio</td></tr>
+          <tr><td class="sym">C<sub>nr</sub></td><td>Yaw damping</td><td><b class="c-stable">&lt; 0</b></td><td>Vertical fin × tail arm²; yaw damper</td></tr>
+          <tr><td class="sym">C<sub>lr</sub></td><td>Roll due to yaw rate</td><td><b>&gt; 0</b> (hurts spiral)</td><td>Wing lift: the outer wing moves faster</td></tr>
+          <tr><td class="sym">C<sub>np</sub></td><td>Yaw due to roll rate</td><td><b>usually &lt; 0</b> (adverse)</td><td>Wing lift vector tilt, grows with C<sub>L</sub></td></tr>
+          <tr><td class="sym">C<sub>yβ</sub></td><td>Side force due to sideslip</td><td><b>&lt; 0</b></td><td>Fuselage side area, fin</td></tr>
+          <tr><td class="sym">C<sub>nδa</sub></td><td>Adverse aileron yaw</td><td><b>usually &lt; 0</b></td><td>Induced drag of the up-going wing; fixed with Frise or differential ailerons</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table-wrap" style="margin-top:18px">
+      <table class="data">
+        <thead><tr><th>Mode</th><th>Axes</th><th>Typical time scale</th><th>What you see</th><th>Controlled by</th></tr></thead>
+        <tbody>
+          <tr><td><b>Short period</b></td><td>Pitch, α</td><td>1–3 s, well damped</td><td>Quick nose bobble, airspeed nearly constant</td><td>C<sub>mα</sub> (spring), C<sub>mq</sub> (damper)</td></tr>
+          <tr><td><b>Phugoid</b></td><td>Pitch, speed, altitude</td><td>20–60+ s, lightly damped</td><td>Slow climb–dive cycles trading speed for height</td><td>Drag / L/D</td></tr>
+          <tr><td><b>Roll subsidence</b></td><td>Roll</td><td>τ ≈ 0.1–1 s</td><td>Roll rate stops quickly after aileron release</td><td>C<sub>lp</sub></td></tr>
+          <tr><td><b>Spiral</b></td><td>Roll + yaw</td><td>10–100+ s</td><td>Wing slowly drops into a tightening, descending turn</td><td>C<sub>lβ</sub>C<sub>nr</sub> vs C<sub>nβ</sub>C<sub>lr</sub></td></tr>
+          <tr><td><b>Dutch roll</b></td><td>Yaw + roll</td><td>Period 2–6 s</td><td>Nose wags while wings rock, out of phase</td><td>C<sub>nβ</sub>, C<sub>nr</sub>, ratio C<sub>lβ</sub>/C<sub>nβ</sub></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="ref-grid">
+      <div class="ref-card">
+        <h3>Rules of thumb</h3>
+        <ul>
+          <li>Static margin of 5–20% MAC for light airplanes. CG aft of the neutral point means unstable in pitch.</li>
+          <li>A high wing is worth a few degrees of dihedral; a low wing costs a few.</li>
+          <li>About 1° of effective dihedral per 7–10° of sweepback at cruise lift coefficients, and more at high C<sub>L</sub> and low speed.</li>
+          <li>Slight spiral divergence is normal. Handling-quality specs allow it if the bank takes 20 s or more to double (cruise).</li>
+          <li>Dutch roll damping ratio ζ ≥ 0.08 is the usual minimum for cruise. Swept jets often need a yaw damper to reach it.</li>
+          <li>Stability fights maneuverability: the more stable the airplane, the more control power it takes to change its attitude.</li>
+        </ul>
+      </div>
+      <div class="ref-card">
+        <h3>Common misconceptions</h3>
+        <ul>
+          <li><b>“Statically stable means it returns to trim.”</b> It only means it <em>starts</em> back. It can still overshoot and oscillate with growing amplitude.</li>
+          <li><b>“High wings are stable because of the pendulum effect.”</b> Weight acts at the CG. The real effect is fuselage crossflow in sideslip.</li>
+          <li><b>“Dihedral works because the low wing has more vertical lift.”</b> Without sideslip there is no rolling moment. The sideslip creates the angle-of-attack difference.</li>
+          <li><b>“The rudder turns the airplane.”</b> Banking the lift vector turns it. The rudder keeps the turn coordinated (zero sideslip).</li>
+          <li><b>“More stability is always safer.”</b> Too much dihedral effect gives Dutch roll, too much fin gives spiral divergence, and a CG too far forward means you can’t flare.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>About the model: the design lab integrates the linearized lateral-directional equations (sideslip, roll rate, yaw rate, bank) with baseline derivatives loosely based on a Navion-class light airplane from Nelson’s <em>Flight Stability and Automatic Control</em>. Sliders change the derivatives using simple rules of thumb, so the trends are faithful and the exact numbers are illustrative. The pitch, yaw and roll demos use reduced one- and two-degree-of-freedom versions of the same ideas. Handling-quality thresholds are from MIL-F-8785C (Class I, Category B, Level 1).</p>
+  </div>
+</footer>
+
+<script src="js/util.js"></script>
+<script src="js/plane3d.js"></script>
+<script src="js/model.js"></script>
+<script src="js/axes.js"></script>
+<script src="js/static-dynamic.js"></script>
+<script src="js/pitch.js"></script>
+<script src="js/yaw.js"></script>
+<script src="js/roll.js"></script>
+<script src="js/coupling.js"></script>
+<script src="js/modes.js"></script>
+<script src="js/lab.js"></script>
+<script src="js/design.js"></script>
+<script src="js/quiz.js"></script>
+</body>
+</html>
