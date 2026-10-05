@@ -7,6 +7,30 @@
 
   const Q = [
     {
+      q: 'A trim diagram line crosses the C_M,cg axis at +0.04 and slopes downward. What can you say about the airplane?',
+      o: ['Stable and trimmable at a positive α_e', 'Stable but not trimmable', 'Unstable but trimmable', 'Neutrally stable'],
+      a: 0,
+      why: 'Slope < 0 means stable; C_M0 > 0 means the line crosses zero at a positive angle of attack, α_e = −C_M0 / slope > 0. That is the usable-trim quadrant.',
+    },
+    {
+      q: 'The pilot rolls in nose-up trim (effectively increasing i_t). What happens on the trim diagram?',
+      o: ['The line rotates steeper; α_e decreases', 'The line shifts up parallel to itself; α_e increases and the trim speed drops', 'The line shifts down; α_e decreases', 'Nothing changes; trim does not affect C_M'],
+      a: 1,
+      why: 'i_t only appears in C_M0 = C_Mac,wb + V_H a_t (i_t + ε0), so the intercept rises and the slope is unchanged. The line crosses zero farther right: higher α_e, and L = W then needs a lower speed.',
+    },
+    {
+      q: 'You move the CG forward. How does the trim diagram change?',
+      o: ['It shifts up parallel to itself', 'The slope becomes more negative (line pivots about C_M0); α_e decreases and V_trim increases', 'The slope becomes positive', 'Only the neutral point moves'],
+      a: 1,
+      why: 'h_cg appears only in the slope a[(h_cg − h_ac,wb) − …]. A smaller h_cg makes it more negative, so the line pivots about its intercept and crosses zero at a smaller α_e. The neutral point itself does not move; the static margin grows.',
+    },
+    {
+      q: 'An airplane has C_M0 = −0.02 and ∂C_M,cg/∂α_a = −0.01 per degree. Is it trimmable in normal flight?',
+      o: ['Yes, at α_e = 2°', 'No: α_e = −2°, so it only balances at negative lift', 'Yes, at α_e = 0.2°', 'It is unstable, so the question does not apply'],
+      a: 1,
+      why: 'α_e = −C_M0 / slope = −(−0.02)/(−0.01) = −2°. It is stable but balances only at a negative absolute angle of attack. Increase i_t (up elevator), use less camber, or add tail to make C_M0 positive.',
+    },
+    {
       q: 'After a gust, an airplane’s nose pitches back toward trim, overshoots, and each swing is bigger than the last. How would you classify it?',
       o: ['Statically stable, dynamically stable', 'Statically stable, dynamically unstable', 'Statically unstable, dynamically stable', 'Statically unstable, dynamically unstable'],
       a: 1,
@@ -80,6 +104,9 @@
     },
   ];
 
+  // light formatting: C_M0 -> C<sub>M0</sub>, α_e -> α<sub>e</sub>
+  const fmt = (t) => t.replace(/([A-Za-zαε∂])_([A-Za-z0-9]+(?:,[a-z]+)?)/g, '$1<sub>$2</sub>');
+  for (const x of Q) { x.q = fmt(x.q); x.o = x.o.map(fmt); x.why = fmt(x.why); }
   let answered = 0, right = 0;
   list.innerHTML = Q.map((x, i) => `
     <div class="q" data-i="${i}">

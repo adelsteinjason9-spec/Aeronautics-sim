@@ -18,6 +18,8 @@
       <a href="#axes">Axes</a>
       <a href="#static-dynamic">Static vs dynamic</a>
       <a href="#pitch">Pitch</a>
+      <a href="#trim">Trim</a>
+      <a href="#problems">Worked problems</a>
       <a href="#yaw">Yaw</a>
       <a href="#roll">Roll</a>
       <a href="#coupling">Cross-coupling</a>
@@ -85,7 +87,7 @@
           <span class="eyebrow">Key idea</span>
           <p>Static stability is <strong>necessary but not sufficient</strong> for dynamic stability. A statically stable airplane can still overshoot and oscillate with growing amplitude. A statically unstable one can never be dynamically stable without a pilot or computer.</p>
         </div>
-        <p>Try the “Neutral” preset. It describes bank angle. Roll the airplane and let go, and the roll <em>rate</em> dies out quickly, but nothing pulls the bank angle back by itself. Section 05 shows where roll stability comes from instead.</p>
+        <p>Try the “Neutral” preset. It describes bank angle. Roll the airplane and let go, and the roll <em>rate</em> dies out quickly, but nothing pulls the bank angle back by itself. Section 06 shows where roll stability comes from instead.</p>
       </div>
       <div class="panel">
         <div class="chips" id="sd-presets" role="group" aria-label="Presets">
@@ -103,11 +105,11 @@
         </div>
         <div class="controls">
           <div class="ctl">
-            <label for="sd-k">Stiffness k (static) <output id="sd-k-out"></output></label>
+            <label for="sd-k"><span>Stiffness k (static)</span> <output id="sd-k-out"></output></label>
             <input type="range" id="sd-k" min="-1" max="2" step="0.05" value="1">
           </div>
           <div class="ctl">
-            <label for="sd-c">Damping c (dynamic) <output id="sd-c-out"></output></label>
+            <label for="sd-c"><span>Damping c (dynamic)</span> <output id="sd-c-out"></output></label>
             <input type="range" id="sd-c" min="-0.4" max="3" step="0.05" value="0.35">
           </div>
         </div>
@@ -130,11 +132,11 @@
         <div class="readouts" id="pitch-readouts"></div>
         <div class="controls">
           <div class="ctl">
-            <label for="pitch-cg">CG position <output id="pitch-cg-out"></output></label>
+            <label for="pitch-cg"><span>CG position</span> <output id="pitch-cg-out"></output></label>
             <input type="range" id="pitch-cg" min="5" max="65" step="1" value="25">
           </div>
           <div class="ctl">
-            <label for="pitch-vh">Horizontal tail size V<sub>H</sub> <output id="pitch-vh-out"></output></label>
+            <label for="pitch-vh"><span>Horizontal tail size V<sub>H</sub></span> <output id="pitch-vh-out"></output></label>
             <input type="range" id="pitch-vh" min="0.1" max="1" step="0.02" value="0.6">
           </div>
         </div>
@@ -145,13 +147,14 @@
         <canvas id="pitch-cm" class="ar-2-1" aria-label="Pitching moment coefficient versus angle of attack"></canvas>
       </div>
       <div class="prose">
+        <p class="hint">This demo uses the equation-sheet model with a generic light airplane: h<sub>ac,wb</sub> = 0.25, a = 0.08/°, a<sub>t</sub> = 0.06/°, ∂ε/∂α = 0.4, C<sub>Mac,wb</sub> = −0.05, i<sub>t</sub> = 3°.</p>
         <p>Pitch is the cleanest example of static stability, and it’s where most courses start. A nose-up gust raises the angle of attack α. Both the wing and the tail make more lift. The question is whether the <em>net</em> result is a nose-down (restoring) moment.</p>
         <p>The <strong>neutral point</strong> (NP) is where that extra lift effectively acts for the whole airplane. If the <strong>center of gravity</strong> (CG) is ahead of the NP, the extra lift acts behind the CG and pitches the nose back down. That’s the same reason a dart flies point-first.</p>
         <ul>
-          <li>Stability criterion: <span class="mono">C<sub>mα</sub> &lt; 0</span>, equivalently CG ahead of NP.</li>
+          <li>Stability criterion: ∂C<sub>M,cg</sub>/∂α<sub>a</sub> &lt; 0, equivalently CG ahead of NP (h<sub>cg</sub> &lt; h<sub>NP</sub>).</li>
           <li><strong>Static margin</strong> = (x<sub>NP</sub> − x<sub>CG</sub>) / c̄. Typical light airplanes run about 5–20% of the mean aerodynamic chord.</li>
           <li>A bigger or longer tail (larger tail volume V<sub>H</sub>) moves the NP aft, giving more margin.</li>
-          <li>To fly steadily you also need to <strong>trim</strong>: C<sub>m</sub> = 0 at a positive α. A stable airplane therefore needs C<sub>m0</sub> &gt; 0, which the tail’s download provides.</li>
+          <li>To fly steadily you also need to <strong>trim</strong>: C<sub>M,cg</sub> = 0 at a positive α. A stable airplane therefore needs C<sub>M0</sub> &gt; 0, which the tail’s download provides. The next section covers trim in detail.</li>
         </ul>
         <div class="callout warn">
           <span class="eyebrow">More is not always better</span>
@@ -163,11 +166,434 @@
   </div>
 </section>
 
+<!-- ======================= TRIM ======================= -->
+<section id="trim">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">03 · Trim</span>
+      <h2>Trim: building and reading the trim diagram</h2>
+      <p class="lede">Stability asks whether the airplane pushes back. Trim asks whether there is an angle of attack where it doesn’t have to push at all. This section follows the Longitudinal Stability lecture (objectives LONG1–LONG5) and uses the stability equations from the ASEN 2502 equation sheet, in the same notation.</p>
+    </div>
+
+    <div class="sec-grid">
+      <div class="prose">
+        <h3>What “trimmed” means</h3>
+        <p>An airplane is <strong>trimmed</strong> (balanced) when the total pitching moment about the CG is zero for the current flight condition: ΣM<sub>cg</sub> = 0, so C<sub>M,cg</sub> = 0. Nothing is trying to rotate it. In trimmed steady, level, unaccelerated flight (SLUF) all accelerations are zero, so with hands off the stick it keeps its attitude and flight path.</p>
+        <ul>
+          <li>M<sub>cg</sub> &gt; 0: the nose pitches <strong>up</strong>.</li>
+          <li>M<sub>cg</sub> = 0: <strong>balanced</strong> (trimmed).</li>
+          <li>M<sub>cg</sub> &lt; 0: the nose pitches <strong>down</strong>.</li>
+        </ul>
+        <p>Pilots trim with the elevator or a trim tab so they don’t have to hold stick force the whole flight. In the equations, an elevator or trim-tab change shows up as a change in the tail incidence <span class="mono">i<sub>t</sub></span>.</p>
+        <div class="callout">
+          <span class="eyebrow">Two separate requirements (LONG2)</span>
+          <p><strong class="c-slope">Stable:</strong> ∂C<sub>M,cg</sub>/∂α<sub>a</sub> &lt; 0 (the line slopes down).</p>
+          <p><strong class="c-int">Trimmable / balanced:</strong> C<sub>M0</sub> &gt; 0 (the line starts above zero).</p>
+          <p>Together they put the trim point at a <em>positive</em> angle of attack, α<sub>e</sub> = −C<sub>M0</sub> / (∂C<sub>M,cg</sub>/∂α<sub>a</sub>). It also has to be a usable angle: α<sub>stall</sub> ≥ α<sub>e</sub> ≥ α<sub>Vmax</sub>.</p>
+        </div>
+        <div class="callout warn">
+          <span class="eyebrow">Angles are absolute here</span>
+          <p>The lecture switches to Anderson’s axes: the origin is at the wing-root leading edge and the horizontal axis lies along the airplane’s <em>zero-lift line</em>. So α<sub>a</sub> is measured from zero lift, and C<sub>L</sub> = a·α<sub>a</sub> with no α<sub>L=0</sub> offset. That is why the trim lift coefficient is simply a·α<sub>e</sub>.</p>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-title"><h3>Free-body diagram (LONG1)</h3><span class="hint">nose to the left, as in the lecture</span></div>
+        <div class="fbd-wrap">
+          <svg class="fbd" viewBox="0 0 640 300" role="img" aria-label="Free-body diagram: wing-body lift and moment at the aerodynamic center, weight at the CG, tail lift a distance l_t behind the CG, downwash angle epsilon and tail incidence i_t">
+            <defs>
+              <marker id="ah-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink-2)"/></marker>
+              <marker id="ah-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker>
+              <marker id="ah-int" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--pitch)"/></marker>
+              <marker id="ah-yaw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--yaw)"/></marker>
+            </defs>
+            <!-- faint fuselage -->
+            <path class="fus" d="M58 168 C64 146 110 138 200 140 L 470 150 L 528 152 L 470 168 L 200 182 C 110 186 64 186 58 168Z"/>
+            <!-- zero-lift line -->
+            <line class="ref" x1="24" y1="168" x2="616" y2="168"/>
+            <text x="24" y="160">zero-lift line (x axis)</text>
+            <!-- relative wind -->
+            <line class="arr acc" x1="26" y1="214" x2="100" y2="196" marker-end="url(#ah-acc)"/>
+            <text class="acc" x="22" y="232">V∞</text>
+            <path class="thin" d="M78 168 A 30 30 0 0 0 76 182"/>
+            <text x="58" y="194">α<tspan baseline-shift="sub" font-size="8">a</tspan></text>
+            <!-- wing airfoil (LE at 110, chord 150) -->
+            <path class="foil" d="M110 168 C118 154 160 147 205 151 C 236 154 254 162 260 168 C 238 170 200 172 160 173 C 130 174 114 173 110 168Z"/>
+            <!-- ac and CG -->
+            <circle cx="148" cy="168" r="3" class="dot"/>
+            <text x="120" y="160">ac</text>
+            <g transform="translate(184 168)">
+              <circle r="7" class="cgw"/><path d="M0 0 L7 0 A7 7 0 0 1 0 7Z M0 0 L-7 0 A7 7 0 0 1 0 -7Z" class="cgb"/>
+            </g>
+            <text x="192" y="160">cg</text>
+            <!-- wing-body lift, drag, moment -->
+            <line class="arr" x1="148" y1="168" x2="133" y2="96" marker-end="url(#ah-ink)"/>
+            <text x="112" y="90">L<tspan baseline-shift="sub" font-size="8">wb</tspan></text>
+            <path class="arr int" d="M 161 175.5 A 15 15 0 0 0 157.6 156.5" marker-end="url(#ah-int)"/>
+            <text class="int" x="154" y="138">M<tspan baseline-shift="sub" font-size="8">ac,wb</tspan> (&lt; 0)</text>
+            <!-- weight -->
+            <line class="arr" x1="184" y1="168" x2="184" y2="226" marker-end="url(#ah-ink)"/>
+            <text x="189" y="226">W</text>
+            <!-- dimensions from LE -->
+            <line class="thin" x1="110" y1="196" x2="110" y2="262"/>
+            <line class="dim" x1="110" y1="244" x2="148" y2="244" marker-start="url(#ah-ink)" marker-end="url(#ah-ink)"/>
+            <line class="thin" x1="148" y1="188" x2="148" y2="250"/>
+            <text x="74" y="240" font-size="10">h<tspan baseline-shift="sub" font-size="7">ac,wb</tspan>c̄</text>
+            <line class="dim" x1="110" y1="262" x2="184" y2="262" marker-start="url(#ah-ink)" marker-end="url(#ah-ink)"/>
+            <line class="thin" x1="184" y1="230" x2="184" y2="268"/>
+            <text x="190" y="266" font-size="10">h<tspan baseline-shift="sub" font-size="7">cg</tspan>c̄</text>
+            <text x="110" y="286" font-size="10">x = 0 at wing LE, +x aft</text>
+            <!-- tail -->
+            <line class="ref" x1="440" y1="150" x2="560" y2="150"/>
+            <path class="foil" transform="rotate(-7 486 150)" d="M458 150 C 466 144 494 143 514 150 C 494 157 466 156 458 150Z"/>
+            <circle cx="486" cy="150" r="3" class="dot"/>
+            <text x="524" y="140" font-size="10">i<tspan baseline-shift="sub" font-size="7">t</tspan></text>
+            <!-- local flow with downwash -->
+            <line class="arr acc" x1="372" y1="196" x2="446" y2="182" marker-end="url(#ah-acc)"/>
+            <text class="acc" x="350" y="214" font-size="10">V′ turned down by ε</text>
+            <!-- tail lift -->
+            <line class="arr yaw" x1="486" y1="150" x2="478" y2="92" marker-end="url(#ah-yaw)"/>
+            <text class="yaw" x="452" y="86">L<tspan baseline-shift="sub" font-size="8">t</tspan></text>
+            <line class="arr" x1="486" y1="150" x2="502" y2="147" marker-end="url(#ah-ink)"/>
+            <text x="500" y="140" font-size="9">D<tspan baseline-shift="sub" font-size="7">t</tspan></text>
+            <!-- l_t -->
+            <line class="thin" x1="184" y1="60" x2="184" y2="150"/>
+            <line class="thin" x1="486" y1="60" x2="486" y2="80"/>
+            <line class="dim" x1="184" y1="66" x2="486" y2="66" marker-start="url(#ah-ink)" marker-end="url(#ah-ink)"/>
+            <text x="320" y="58">l<tspan baseline-shift="sub" font-size="8">t</tspan> (cg to tail ac)</text>
+            <!-- sign convention -->
+            <path class="arr" d="M 590 40 A 16 16 0 1 1 574 24" marker-end="url(#ah-ink)"/>
+            <text x="520" y="22" font-size="10">+M<tspan baseline-shift="sub" font-size="7">cg</tspan> nose up</text>
+            <text x="300" y="250" font-size="10">tail: α<tspan baseline-shift="sub" font-size="7">t</tspan> = α<tspan baseline-shift="sub" font-size="7">wb</tspan> − i<tspan baseline-shift="sub" font-size="7">t</tspan> − ε,  M<tspan baseline-shift="sub" font-size="7">ac,t</tspan> = 0</text>
+          </svg>
+        </div>
+        <p class="hint">i<sub>t</sub> is the tail incidence: the tail’s zero-lift line is pitched nose-down from the wing’s, so α<sub>t</sub> = α<sub>wb</sub> − i<sub>t</sub> − ε. Drag arrows are left off because L ≫ D.</p>
+        <details class="assume">
+          <summary>Consolidated assumptions from the lecture</summary>
+          <ul>
+            <li>Small angles: cos α<sub>a</sub> ≈ 1, sin α<sub>a</sub> ≈ α<sub>a</sub> (radians).</li>
+            <li>CG near the wing-body zero-lift line (z ≈ 0), and l<sub>t</sub> ≫ z<sub>t</sub>.</li>
+            <li>L<sub>w</sub> ≫ D<sub>w</sub>α<sub>a</sub> and L<sub>t</sub> ≫ D<sub>t</sub>, so drag moments are dropped.</li>
+            <li>Symmetric tail airfoil: M<sub>ac,t</sub> = 0.</li>
+            <li>α<sub>w</sub> ≈ α<sub>wb</sub> ≈ α<sub>a</sub> and C<sub>L,wb</sub> ≈ C<sub>L</sub> (tail lift is handled separately).</li>
+            <li>Downwash varies linearly: ε = ε<sub>0</sub> + (∂ε/∂α)α<sub>wb</sub>, with ∂ε/∂α ≈ 0.3–0.4 for most conventional designs.</li>
+          </ul>
+        </details>
+      </div>
+    </div>
+
+    <div class="derive">
+      <h3>From the free-body diagram to one straight line</h3>
+      <p class="hint">Color key: <b class="c-int">purple terms set the intercept C<sub>M0</sub> (trim)</b>, <b class="c-slope">blue terms set the slope (stability)</b>.</p>
+      <ol class="dsteps">
+        <li>
+          <h4>Wing-body moment about the CG</h4>
+          <div class="eq">ΣM<sub>cg,wb</sub> = M<sub>ac,wb</sub> + L<sub>wb</sub>(x<sub>cg</sub> − x<sub>ac</sub>)</div>
+          <div class="eq">C<sub>M,cg,wb</sub> = <span class="c-int">C<sub>Mac,wb</sub></span> + <span class="c-slope">a α<sub>wb</sub>(h<sub>cg</sub> − h<sub>ac,wb</sub>)</span></div>
+          <p>Divide by q<sub>∞</sub>Sc̄ and write positions as h = x/c̄. If the CG is behind the wing-body ac (h<sub>cg</sub> &gt; h<sub>ac,wb</sub>), extra lift pitches the nose <em>up</em>. That term grows with α, so the wing by itself is usually destabilizing.</p>
+        </li>
+        <li>
+          <h4>What angle the tail actually sees</h4>
+          <div class="eq">ε = ε<sub>0</sub> + <span class="fr"><span>∂ε</span><span>∂α</span></span>α<sub>wb</sub>,  α<sub>t</sub> = α<sub>wb</sub> − i<sub>t</sub> − ε</div>
+          <div class="eq">C<sub>L,t</sub> = a<sub>t</sub>α<sub>t</sub> = <span class="c-slope">a<sub>t</sub>α<sub>wb</sub>(1 − <span class="fr"><span>∂ε</span><span>∂α</span></span>)</span> − <span class="c-int">a<sub>t</sub>(i<sub>t</sub> + ε<sub>0</sub>)</span></div>
+          <p>The wing’s downwash eats part of every angle-of-attack change. The tail only feels the fraction (1 − ∂ε/∂α), about 0.6–0.7.</p>
+        </li>
+        <li>
+          <h4>Tail moment about the CG</h4>
+          <div class="eq">ΣM<sub>cg,t</sub> = −L<sub>t</sub> l<sub>t</sub>   ⟹   C<sub>M,cg,t</sub> = −V<sub>H</sub>C<sub>L,t</sub>,   V<sub>H</sub> = <span class="fr"><span>l<sub>t</sub>S<sub>t</sub></span><span>c̄ S</span></span></div>
+          <div class="eq">C<sub>M,cg,t</sub> = −<span class="c-slope">V<sub>H</sub>a<sub>t</sub>α<sub>wb</sub>(1 − <span class="fr"><span>∂ε</span><span>∂α</span></span>)</span> + <span class="c-int">V<sub>H</sub>a<sub>t</sub>(i<sub>t</sub> + ε<sub>0</sub>)</span></div>
+          <p>Tail lift acts behind the CG, so it pushes the nose down (the minus sign). The tail volume coefficient V<sub>H</sub> bundles tail area and moment arm into one number.</p>
+        </li>
+        <li>
+          <h4>Add them and group by powers of α<sub>a</sub></h4>
+          <div class="eq big">C<sub>M,cg</sub> = <span class="c-int">[C<sub>Mac,wb</sub> + V<sub>H</sub>a<sub>t</sub>(i<sub>t</sub> + ε<sub>0</sub>)]</span> + α<sub>a</sub><span class="c-slope">[a(h<sub>cg</sub> − h<sub>ac,wb</sub>) − a<sub>t</sub>V<sub>H</sub>(1 − <span class="fr"><span>∂ε</span><span>∂α</span></span>)]</span></div>
+          <div class="eq big">C<sub>M,cg</sub> = <span class="c-int">C<sub>M0</sub></span> + α<sub>a</sub><span class="c-slope"><span class="fr"><span>∂C<sub>M,cg</sub></span><span>∂α<sub>a</sub></span></span></span></div>
+          <p>That straight line <em>is</em> the trim diagram. Everything in the lecture is a statement about its intercept or its slope.</p>
+        </li>
+        <li>
+          <h4>Trim point, neutral point and static margin</h4>
+          <div class="eq">Trim (C<sub>M,cg</sub> = 0):   α<sub>e</sub> = <span class="fr"><span>−C<sub>M0</sub></span><span>∂C<sub>M,cg</sub>/∂α<sub>a</sub></span></span>,   C<sub>L,trim</sub> = aα<sub>e</sub>,   V<sub>trim</sub> = √(<span class="fr"><span>2W</span><span>ρ S C<sub>L,trim</sub></span></span>)</div>
+          <div class="eq">Neutral point (slope = 0):   h<sub>NP</sub> = h<sub>ac,wb</sub> + V<sub>H</sub><span class="fr"><span>a<sub>t</sub></span><span>a</span></span>(1 − <span class="fr"><span>∂ε</span><span>∂α</span></span>)</div>
+          <div class="eq">SM = h<sub>NP</sub> − h<sub>cg</sub> = <span class="fr"><span>x<sub>NP</sub> − x<sub>cg</sub></span><span>c̄</span></span>,   <span class="fr"><span>∂C<sub>M,cg</sub></span><span>∂α<sub>a</sub></span></span> = −a(SM)</div>
+          <p>The neutral point is the CG location that makes the slope zero, the aerodynamic center of the whole airplane (LONG3). SM &gt; 0 stable, SM = 0 neutral, SM &lt; 0 unstable.</p>
+        </li>
+      </ol>
+    </div>
+
+    <div class="panel trim-lab" id="trim-lab">
+      <div class="panel-title">
+        <h3>Trim diagram explorer</h3>
+        <div class="chips" id="trim-presets" role="group" aria-label="Trim presets"></div>
+      </div>
+      <div class="trim-grid">
+        <div class="trim-main">
+          <canvas id="trim-canvas" class="ar-16-10" aria-label="Trim diagram: pitching moment coefficient about the CG versus absolute angle of attack, with wing-body and tail contributions"></canvas>
+          <div class="row" id="trim-pills"></div>
+          <p class="hint">Click or drag on the diagram to disturb the angle of attack. The arrow shows which way the moment pushes.</p>
+          <div>
+            <span class="lbl hint">What happens if…</span>
+            <div class="chips" id="trim-nudges" role="group" aria-label="Design changes"></div>
+          </div>
+          <div class="whatif" id="trim-whatif" aria-live="polite"></div>
+        </div>
+        <div class="trim-side">
+          <fieldset class="tgroup">
+            <legend class="c-slope">Slope: stability</legend>
+            <div class="ctl"><label for="tr-hcg"><span>h<sub>cg</sub></span> <output id="tr-hcg-out"></output></label><input type="range" id="tr-hcg" min="0.1" max="1.1" step="0.01" value="0.77"></div>
+            <div class="ctl"><label for="tr-hac"><span>h<sub>ac,wb</sub></span> <output id="tr-hac-out"></output></label><input type="range" id="tr-hac" min="0.15" max="0.9" step="0.01" value="0.65"></div>
+            <div class="ctl"><label for="tr-vh"><span>V<sub>H</sub></span> <output id="tr-vh-out"></output></label><input type="range" id="tr-vh" min="0" max="1.2" step="0.01" value="0.6"></div>
+            <div class="ctl"><label for="tr-a"><span>a (wing-body)</span> <output id="tr-a-out"></output></label><input type="range" id="tr-a" min="0.04" max="0.11" step="0.001" value="0.078"></div>
+            <div class="ctl"><label for="tr-at"><span>a<sub>t</sub> (tail)</span> <output id="tr-at-out"></output></label><input type="range" id="tr-at" min="0.02" max="0.1" step="0.001" value="0.06"></div>
+            <div class="ctl"><label for="tr-deda"><span>∂ε/∂α</span> <output id="tr-deda-out"></output></label><input type="range" id="tr-deda" min="0" max="0.8" step="0.01" value="0.4"></div>
+          </fieldset>
+          <fieldset class="tgroup">
+            <legend class="c-int">Intercept: trim</legend>
+            <div class="ctl"><label for="tr-cmac"><span>C<sub>Mac,wb</sub></span> <output id="tr-cmac-out"></output></label><input type="range" id="tr-cmac" min="-0.15" max="0.05" step="0.005" value="-0.05"></div>
+            <div class="ctl"><label for="tr-it"><span>i<sub>t</sub> (elevator / trim)</span> <output id="tr-it-out"></output></label><input type="range" id="tr-it" min="-5" max="8" step="0.1" value="3"></div>
+            <div class="ctl"><label for="tr-e0"><span>ε<sub>0</sub></span> <output id="tr-e0-out"></output></label><input type="range" id="tr-e0" min="-2" max="3" step="0.1" value="0"></div>
+          </fieldset>
+          <fieldset class="tgroup">
+            <legend>Flight condition (for V<sub>trim</sub>)</legend>
+            <div class="ctl"><label for="tr-w"><span>Weight W</span> <output id="tr-w-out"></output></label><input type="range" id="tr-w" min="500" max="5000" step="50" value="2000"></div>
+            <div class="ctl"><label for="tr-s"><span>Wing area S</span> <output id="tr-s-out"></output></label><input type="range" id="tr-s" min="50" max="400" step="1" value="174"></div>
+            <div class="ctl"><label for="tr-alt"><span>Altitude</span> <output id="tr-alt-out"></output></label><input type="range" id="tr-alt" min="0" max="25000" step="500" value="0"></div>
+          </fieldset>
+        </div>
+      </div>
+      <div class="steps" id="trim-steps" aria-live="polite"></div>
+    </div>
+
+    <h3 class="sub-h">Reading a trim diagram (LONG4)</h3>
+    <div class="quad-grid">
+      <article class="quad">
+        <svg viewBox="0 0 220 130" role="img" aria-label="Line with positive intercept sloping down, crossing zero at positive alpha">
+          <line class="ax" x1="30" y1="10" x2="30" y2="120"/><line class="ax" x1="20" y1="70" x2="210" y2="70"/>
+          <line class="ln st" x1="30" y1="38" x2="200" y2="108"/>
+          <circle class="pt int" cx="30" cy="38" r="4"/><circle class="pt st" cx="108" cy="70" r="4"/>
+          <text x="36" y="32">C<tspan baseline-shift="sub" font-size="7">M0</tspan> &gt; 0</text><text x="98" y="62">α<tspan baseline-shift="sub" font-size="7">e</tspan> &gt; 0</text><text x="186" y="84">α</text><text x="4" y="14">C<tspan baseline-shift="sub" font-size="7">M</tspan></text>
+        </svg>
+        <h4><span>Slope −, C<sub>M0</sub> +</span> <span class="pill stable">usable trim</span></h4>
+        <p>Stable and trimmable. Above α<sub>e</sub> the moment is negative (nose down) and below it positive (nose up), so any disturbance is pushed back to α<sub>e</sub>. Every conventional airplane flies here.</p>
+      </article>
+      <article class="quad">
+        <svg viewBox="0 0 220 130" role="img" aria-label="Line with negative intercept sloping down, crossing zero at negative alpha">
+          <line class="ax" x1="80" y1="10" x2="80" y2="120"/><line class="ax" x1="20" y1="60" x2="210" y2="60"/>
+          <line class="ln st" x1="20" y1="58" x2="200" y2="112"/>
+          <circle class="pt int" cx="80" cy="76" r="4"/><circle class="pt bad" cx="26" cy="60" r="4"/>
+          <text x="86" y="92">C<tspan baseline-shift="sub" font-size="7">M0</tspan> &lt; 0</text><text x="16" y="52">α<tspan baseline-shift="sub" font-size="7">e</tspan> &lt; 0</text><text x="196" y="74">α</text><text x="54" y="14">C<tspan baseline-shift="sub" font-size="7">M</tspan></text>
+        </svg>
+        <h4><span>Slope −, C<sub>M0</sub> −</span> <span class="pill marginal">not trimmable</span></h4>
+        <p>Stable, but it only balances at a negative angle of attack, which means negative lift. Fix it by raising the intercept: more i<sub>t</sub> (up elevator / nose-up trim), a less cambered airfoil, or more tail.</p>
+      </article>
+      <article class="quad">
+        <svg viewBox="0 0 220 130" role="img" aria-label="Line with negative intercept sloping up, crossing zero at positive alpha">
+          <line class="ax" x1="30" y1="10" x2="30" y2="120"/><line class="ax" x1="20" y1="70" x2="210" y2="70"/>
+          <line class="ln us" x1="30" y1="96" x2="200" y2="30"/>
+          <circle class="pt int" cx="30" cy="96" r="4"/><circle class="pt us" cx="97" cy="70" r="4"/>
+          <text x="36" y="112">C<tspan baseline-shift="sub" font-size="7">M0</tspan> &lt; 0</text><text x="88" y="86">α<tspan baseline-shift="sub" font-size="7">e</tspan> &gt; 0</text><text x="196" y="84">α</text><text x="4" y="14">C<tspan baseline-shift="sub" font-size="7">M</tspan></text>
+        </svg>
+        <h4><span>Slope +, C<sub>M0</sub> −</span> <span class="pill unstable">balanced, unstable</span></h4>
+        <p>It can be balanced at α<sub>e</sub>, like a pencil on its point, but any disturbance grows: above α<sub>e</sub> the nose-up moment pushes α even higher. Relaxed-stability fighters (F-16, X-29) live here with a flight computer holding them.</p>
+      </article>
+      <article class="quad">
+        <svg viewBox="0 0 220 130" role="img" aria-label="Line with positive intercept sloping up, crossing zero at negative alpha">
+          <line class="ax" x1="80" y1="10" x2="80" y2="120"/><line class="ax" x1="20" y1="80" x2="210" y2="80"/>
+          <line class="ln us" x1="20" y1="90" x2="200" y2="30"/>
+          <circle class="pt int" cx="80" cy="70" r="4"/><circle class="pt bad" cx="50" cy="80" r="4"/>
+          <text x="86" y="64">C<tspan baseline-shift="sub" font-size="7">M0</tspan> &gt; 0</text><text x="20" y="98">α<tspan baseline-shift="sub" font-size="7">e</tspan> &lt; 0</text><text x="196" y="94">α</text><text x="54" y="14">C<tspan baseline-shift="sub" font-size="7">M</tspan></text>
+        </svg>
+        <h4><span>Slope +, C<sub>M0</sub> +</span> <span class="pill unstable">neither</span></h4>
+        <p>Unstable and only balanced at negative lift. At every useful angle of attack the moment is nose-up and growing. This is what happens when the CG is moved behind the neutral point on a normal airplane.</p>
+      </article>
+    </div>
+
+    <div class="ref-grid">
+      <div class="ref-card">
+        <h3>How the line moves</h3>
+        <ul>
+          <li><strong>Rotate = stability change.</strong> h<sub>cg</sub>, h<sub>ac,wb</sub>, a, a<sub>t</sub>, ∂ε/∂α and V<sub>H</sub> appear in the slope. Moving the CG only changes the slope, so the line pivots about C<sub>M0</sub> on the vertical axis. CG forward: steeper, so α<sub>e</sub> drops and V<sub>trim</sub> rises.</li>
+          <li><strong>Shift = trim change.</strong> i<sub>t</sub> (elevator, trim tab), C<sub>Mac,wb</sub> and ε<sub>0</sub> only appear in C<sub>M0</sub>, so the line moves up or down parallel to itself. Up elevator (larger i<sub>t</sub>) shifts it up, so α<sub>e</sub> grows and the airplane trims slower. That is how a pilot picks a trim speed.</li>
+          <li><strong>V<sub>H</sub> and a<sub>t</sub> do both.</strong> They steepen the slope and raise C<sub>M0</sub>, so α<sub>e</sub> can move either way. Compute both before you answer.</li>
+          <li><strong>Wing only vs tail only (slide 22).</strong> The wing-body line usually slopes up (destabilizing) and starts negative (camber). The tail line slopes down (stabilizing) and starts positive (download from i<sub>t</sub>). The airplane is their sum; the explorer draws all three.</li>
+          <li><strong>Neutral point (slide 27).</strong> Slide the CG aft and the line flattens. The CG position where it is exactly flat is h<sub>NP</sub>.</li>
+        </ul>
+      </div>
+      <div class="ref-card">
+        <h3>Reading C<sub>Mac,wb</sub> and h<sub>ac</sub> off the airfoil charts</h3>
+        <ul>
+          <li>Each airfoil in the data package has two pages. The <strong>second (“continued”) page</strong> has c<sub>d</sub> vs c<sub>l</sub> on top and <strong>c<sub>m,a.c.</sub> vs c<sub>l</sub></strong> on the bottom. That bottom curve is a nearly flat line: read its value in the linear range. For NACA 2412 it sits at about −0.045; symmetric 00xx sections sit at 0.</li>
+          <li>The small legend table on the same page lists the <strong>a.c. position x/c</strong> for each Reynolds number (NACA 2412: 0.239–0.247), which is close to the quarter chord. Pick the row nearest your Re.</li>
+          <li>The <strong>first page</strong> shows c<sub>l</sub> vs α and c<sub>m,c/4</sub> vs α. c<sub>m,c/4</sub> is the moment about the quarter chord, not the a.c. They are nearly equal only because the a.c. is close to c/4.</li>
+          <li>Use the first page’s lift-curve slope a<sub>0</sub> to get the 3-D slope: a = a<sub>0</sub> / (1 + 57.3a<sub>0</sub>/(πeAR)) per degree.</li>
+          <li>In these problems, take C<sub>Mac,wb</sub> ≈ the airfoil’s c<sub>m,a.c.</sub>. Negative values (positive camber) pull C<sub>M0</sub> down, which is why the tail has to push down to trim.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 class="sub-h">What each parameter does (slide 21, with the math behind it)</h3>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Change</th><th>Slope <span class="nocase">∂C<sub>M,cg</sub>/∂α<sub>a</sub></span> (stability)</th><th>Intercept C<sub>M0</sub> (trim)</th><th>Trim <span class="nocase">α<sub>e</sub></span> and V<sub>trim</sub></th><th>How you’d do it</th></tr></thead>
+        <tbody>
+          <tr><td><b>CG forward</b> (h<sub>cg</sub> ↓)</td><td><span class="eff up">more negative: more stable</span></td><td><span class="eff mix">slightly ↑ (longer l<sub>t</sub> raises V<sub>H</sub>)</span></td><td>α<sub>e</sub> ↓, V<sub>trim</sub> ↑</td><td class="examples">Move fuel, payload or batteries forward</td></tr>
+          <tr><td><b>Bigger tail volume</b> (V<sub>H</sub> ↑)</td><td><span class="eff up">more negative: more stable</span></td><td><span class="eff mix">↑ when i<sub>t</sub> + ε<sub>0</sub> &gt; 0</span></td><td>Both terms grow. For the C172 numbers α<sub>e</sub> barely moves (4.74° → 4.80° for V<sub>H</sub> 0.6 → 0.7).</td><td class="examples">More tail area, longer tail arm, or a smaller wing area or chord</td></tr>
+          <tr><td><b>Tail lift slope</b> (a<sub>t</sub> ↑)</td><td><span class="eff up">more negative: more stable</span></td><td><span class="eff mix">↑ when i<sub>t</sub> + ε<sub>0</sub> &gt; 0</span></td><td>Usually α<sub>e</sub> ↓; check both terms</td><td class="examples">Higher tail aspect ratio or span efficiency</td></tr>
+          <tr><td><b>Wing lift slope</b> (a ↑)</td><td><span class="eff mix">changes by (h<sub>cg</sub> − h<sub>ac,wb</sub>) per unit a: destabilizing if the CG is behind the wing-body ac, stabilizing if ahead</span></td><td><span class="eff none">no effect</span></td><td>Opposite of the slope change</td><td class="examples">Higher aspect ratio or span efficiency</td></tr>
+          <tr><td><b>Less downwash</b> (∂ε/∂α ↓)</td><td><span class="eff up">more negative: more stable</span></td><td><span class="eff none">no effect</span></td><td>α<sub>e</sub> ↓, V<sub>trim</sub> ↑</td><td class="examples">Tail farther aft, or higher, out of the wing’s wake</td></tr>
+          <tr><td><b>Wing-body ac aft</b> (h<sub>ac,wb</sub> ↑)</td><td><span class="eff up">more negative: more stable</span></td><td><span class="eff none">no effect</span></td><td>α<sub>e</sub> ↓, V<sub>trim</sub> ↑</td><td class="examples">Sweep, or an airfoil with an aft ac. Moving the whole wing moves the CG too.</td></tr>
+          <tr><td><b>More tail incidence</b> (i<sub>t</sub> ↑)</td><td><span class="eff none">no effect</span></td><td><span class="eff up">↑</span></td><td>α<sub>e</sub> ↑, V<sub>trim</sub> ↓</td><td class="examples">Up elevator or nose-up trim tab; stabilizer incidence</td></tr>
+          <tr><td><b>Less camber</b> (C<sub>Mac,wb</sub> less negative)</td><td><span class="eff none">no effect</span></td><td><span class="eff up">↑</span></td><td>α<sub>e</sub> ↑, V<sub>trim</sub> ↓</td><td class="examples">Less cambered or reflexed airfoil (how flying wings trim)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="hint" style="margin-top:10px">The slide states the wing-lift-slope effect as “if you are stable, increasing a improves stability.” The equation shows the condition precisely: ∂(slope)/∂a = h<sub>cg</sub> − h<sub>ac,wb</sub>. Increasing a only helps when the CG is ahead of the wing-body aerodynamic center.</p>
+  </div>
+</section>
+
+<!-- ======================= WORKED PROBLEMS ======================= -->
+<section id="problems">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">04 · Worked problems</span>
+      <h2>Practice Set 1, problems 10–12</h2>
+      <p class="lede">The longitudinal static stability problems from Workout Problem Set 1, solved step by step with the equation-sheet equations. Use these to check your work against the posted solutions, and load each one into the explorer to see what the numbers look like.</p>
+    </div>
+
+    <article class="prob">
+      <header class="prob-head">
+        <span class="eyebrow">Problem 10 · LO 9.6, 9.7</span>
+        <h3>Cessna 172: is it longitudinally stable?</h3>
+        <button type="button" class="btn ghost" data-load-trim="c172">Load into the explorer</button>
+      </header>
+      <div class="prob-grid">
+        <div class="prob-given">
+          <h4>Given</h4>
+          <ul class="kv">
+            <li><span>a</span><span>0.078 /deg</span></li>
+            <li><span>a<sub>t</sub></span><span>0.06 /deg</span></li>
+            <li><span>V<sub>H</sub></span><span>0.6</span></li>
+            <li><span>h<sub>cg</sub></span><span>0.77</span></li>
+            <li><span>h<sub>ac,wb</sub></span><span>0.65</span></li>
+            <li><span>∂ε/∂α</span><span>0.4</span></li>
+          </ul>
+          <h4>Find</h4>
+          <p>∂C<sub>M,cg</sub>/∂α<sub>a</sub>, and whether the airplane is stable.</p>
+          <h4>Equation</h4>
+          <div class="eq"><span class="fr"><span>∂C<sub>M,cg</sub></span><span>∂α<sub>a</sub></span></span> = a[(h<sub>cg</sub> − h<sub>ac,wb</sub>) − <span class="fr"><span>a<sub>t</sub></span><span>a</span></span>V<sub>H</sub>(1 − <span class="fr"><span>∂ε</span><span>∂α</span></span>)]</div>
+        </div>
+        <div class="prob-solve">
+          <h4>Solve</h4>
+          <ol class="work">
+            <li>Wing-body moment arm: h<sub>cg</sub> − h<sub>ac,wb</sub> = 0.77 − 0.65 = <b>0.120</b>. Positive, so the CG is behind the wing-body ac and the wing term is destabilizing.</li>
+            <li>Lift-slope ratio: a<sub>t</sub>/a = 0.06/0.078 = <b>0.769</b>. Both are per degree, so the ratio has no units.</li>
+            <li>Tail term: (a<sub>t</sub>/a)V<sub>H</sub>(1 − ∂ε/∂α) = 0.769 × 0.6 × (1 − 0.4) = <b>0.277</b>.</li>
+            <li>Bracket: 0.120 − 0.277 = <b>−0.157</b>.</li>
+            <li>Multiply by a: 0.078 × (−0.157) = <b>−0.01224 /deg</b>.</li>
+          </ol>
+          <div class="answer"><span class="eyebrow">Answer</span><p>∂C<sub>M,cg</sub>/∂α<sub>a</sub> ≈ <b>−0.0122 per degree</b>. It is negative, so the C172 is <b class="c-stable">longitudinally statically stable</b>.</p></div>
+          <p class="note"><b>What it means:</b> the tail term (0.277) beats the wing term (0.120). The wing alone would pitch the airplane further nose-up after a gust; the tail is what makes it stable. If a and a<sub>t</sub> were per radian, the answer would come out per radian (−0.701/rad), with the same sign.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="prob">
+      <header class="prob-head">
+        <span class="eyebrow">Problem 11 · LO 9.6, 9.7, 9.8, 9.10</span>
+        <h3>Cessna 172: static margin, trim angle of attack and trim velocity</h3>
+        <button type="button" class="btn ghost" data-load-trim="c172">Load into the explorer</button>
+      </header>
+      <div class="prob-grid">
+        <div class="prob-given">
+          <h4>Given (plus problem 10)</h4>
+          <ul class="kv">
+            <li><span>W</span><span>2000 lb</span></li>
+            <li><span>S</span><span>174 ft²</span></li>
+            <li><span>C<sub>Mac,wb</sub></span><span>−0.05</span></li>
+            <li><span>i<sub>t</sub></span><span>3°</span></li>
+            <li><span>ε<sub>0</sub></span><span>0</span></li>
+            <li><span>ρ (sea level)</span><span>0.002377 slug/ft³</span></li>
+          </ul>
+          <h4>Find (in this order)</h4>
+          <p>Static margin → trim angle of attack α<sub>e</sub> → trim velocity.</p>
+          <h4>Equations</h4>
+          <div class="eq">h<sub>NP</sub> = h<sub>ac,wb</sub> + V<sub>H</sub><span class="fr"><span>a<sub>t</sub></span><span>a</span></span>(1 − <span class="fr"><span>∂ε</span><span>∂α</span></span>),  SM = h<sub>NP</sub> − h<sub>cg</sub></div>
+          <div class="eq">C<sub>M0</sub> = C<sub>Mac,wb</sub> + V<sub>H</sub>a<sub>t</sub>(i<sub>t</sub> + ε<sub>0</sub>),  α<sub>e</sub> = <span class="fr"><span>−C<sub>M0</sub></span><span>∂C<sub>M,cg</sub>/∂α</span></span></div>
+          <div class="eq">L = W = ½ρV²S C<sub>L</sub>,  C<sub>L</sub> = aα<sub>e</sub></div>
+        </div>
+        <div class="prob-solve">
+          <h4>Solve</h4>
+          <ol class="work">
+            <li><b>Neutral point:</b> h<sub>NP</sub> = 0.65 + 0.6 × 0.769 × 0.6 = 0.65 + 0.277 = <b>0.927</b>.</li>
+            <li><b>Static margin:</b> SM = 0.927 − 0.77 = <b>0.157</b>, so the CG is 15.7% of c̄ ahead of the neutral point. Check: −a·SM = −0.078 × 0.157 = −0.01224 /deg, which matches problem 10.</li>
+            <li><b>Intercept:</b> C<sub>M0</sub> = −0.05 + 0.6 × 0.06 × (3 + 0) = −0.05 + 0.108 = <b>+0.058</b>. Positive, so the airplane is trimmable. The degrees in a<sub>t</sub> (per degree) and i<sub>t</sub> (degrees) cancel.</li>
+            <li><b>Trim angle:</b> α<sub>e</sub> = −0.058 / (−0.01224) = <b>4.74°</b>. Positive, as it must be for a stable and trimmable airplane.</li>
+            <li><b>Trim lift coefficient:</b> C<sub>L</sub> = aα<sub>e</sub> = 0.078 × 4.74 = <b>0.370</b>. α<sub>e</sub> is an absolute angle, so there is no zero-lift offset.</li>
+            <li><b>Trim velocity:</b> V = √(2W/(ρSC<sub>L</sub>)) = √(2 × 2000 / (0.002377 × 174 × 0.370)) = √(26 167) = <b>161.8 ft/s</b>. Using 1 knot = 1.69 ft/s: <b>95.7 knots</b>.</li>
+          </ol>
+          <div class="answer"><span class="eyebrow">Answer</span><p>SM ≈ <b>0.157 (15.7% c̄)</b>, α<sub>e</sub> ≈ <b>4.74°</b>, V<sub>trim</sub> ≈ <b>162 ft/s ≈ 96 kt</b> at sea level.</p></div>
+          <p class="note"><b>Sanity check:</b> the lecture’s table lists a static margin of 19% for a Cessna 172, and 96 kt is a reasonable trimmed speed for a 2000 lb C172 at sea level. <b>Why this order:</b> SM is just the slope rearranged (a free check on problem 10), and V<sub>trim</sub> needs α<sub>e</sub>, which needs both the slope and C<sub>M0</sub>.</p>
+          <p class="note"><b>Common mistakes:</b> dropping the minus sign in α<sub>e</sub>; mixing a per-degree a<sub>t</sub> with i<sub>t</sub> in radians; using h values as percentages (0.77, not 77); forgetting that C<sub>L</sub> = aα<sub>e</sub> needs a and α<sub>e</sub> in matching units.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="prob">
+      <header class="prob-head">
+        <span class="eyebrow">Problem 12 · tail volume coefficients</span>
+        <h3>Sopwith Camel: horizontal and vertical tail volume coefficients</h3>
+        <button type="button" class="btn ghost" id="load-camel">Try a Camel-like fin in the design lab</button>
+      </header>
+      <div class="prob-grid">
+        <div class="prob-given">
+          <h4>Given (from the figure)</h4>
+          <ul class="kv">
+            <li><span>AR</span><span>4.11</span></li>
+            <li><span>S (both wings)</span><span>165 ft²</span></li>
+            <li><span>chord, λ</span><span>4.5 ft, 1.0</span></li>
+            <li><span>S<sub>v</sub> / S<sub>h</sub></span><span>7.75 / 24.5 ft²</span></li>
+            <li><span>x<sub>cg</sub></span><span>3.5 ft</span></li>
+            <li><span>x<sub>ac,HT</sub> / x<sub>ac,VT</sub></span><span>16 / 17 ft</span></li>
+          </ul>
+          <h4>Equations</h4>
+          <div class="eq">V<sub>H</sub> = <span class="fr"><span>l<sub>t</sub>S<sub>t</sub></span><span>c̄ S</span></span>   (equation sheet)</div>
+          <div class="eq">V<sub>V</sub> = <span class="fr"><span>l<sub>v</sub>S<sub>v</sub></span><span>b S</span></span>   (same idea for the fin)</div>
+          <p class="hint">The vertical tail uses span b instead of c̄ because yawing moments are nondimensionalized with span: C<sub>n</sub> = N / (q S b).</p>
+        </div>
+        <div class="prob-solve">
+          <h4>Solve</h4>
+          <ol class="work">
+            <li><b>Mean aerodynamic chord:</b> c̄ = (2/3)c<sub>r</sub>(1 + λ + λ²)/(1 + λ) = (2/3)(4.5)(3/2) = <b>4.5 ft</b>. A rectangular wing’s MAC is its chord.</li>
+            <li><b>Span:</b> b = √(AR·S) = √(4.11 × 165) = <b>26.0 ft</b>. Don’t use S/c = 36.7 ft: S counts both wings of the biplane.</li>
+            <li><b>Tail arms from the CG</b> (ΣM<sub>cg,t</sub> = −L<sub>t</sub>l<sub>t</sub> measures from the CG): l<sub>t</sub> = 16 − 3.5 = <b>12.5 ft</b>, l<sub>v</sub> = 17 − 3.5 = <b>13.5 ft</b>.</li>
+            <li><b>Horizontal:</b> V<sub>H</sub> = (12.5)(24.5) / ((4.5)(165)) = 306.3 / 742.5 = <b>0.41</b>.</li>
+            <li><b>Vertical:</b> V<sub>V</sub> = (13.5)(7.75) / ((26.0)(165)) = 104.6 / 4297 = <b>0.024</b>.</li>
+          </ol>
+          <div class="answer"><span class="eyebrow">Answer</span><p>V<sub>H</sub> ≈ <b>0.41</b>, V<sub>V</sub> ≈ <b>0.024</b>. If your solution measures the arms from the M.A.C. line at 2.25 ft instead of the CG, you get 0.45 and 0.027. Both are still low, so the conclusion is the same.</p></div>
+          <div class="table-wrap compact-t">
+            <table class="data">
+              <thead><tr><th>Typical values (Raymer)</th><th>V<sub>H</sub></th><th>V<sub>V</sub></th></tr></thead>
+              <tbody>
+                <tr><td>Sailplane</td><td>0.50</td><td>0.02</td></tr>
+                <tr><td>Homebuilt</td><td>0.50</td><td>0.04</td></tr>
+                <tr><td>General aviation, single engine</td><td>0.70</td><td>0.04</td></tr>
+                <tr><td>Jet fighter</td><td>0.40</td><td>0.07</td></tr>
+                <tr><td>Jet transport</td><td>1.00</td><td>0.09</td></tr>
+                <tr><td><b>Sopwith Camel (this problem)</b></td><td><b>0.41</b></td><td><b>0.024</b></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="note"><b>Longitudinal:</b> a small V<sub>H</sub> puts the neutral point close behind the CG, so the static margin is small and the stick is light and sensitive. The airplane is very agile in pitch but easy to over-control. A short tail arm also means little pitch damping, so the short-period motion is less damped.</p>
+          <p class="note"><b>Lateral-directional:</b> V<sub>V</sub> is about 60% of a typical light airplane’s. That means weak weathercock stability (C<sub>nβ</sub>) and weak yaw damping (C<sub>nr</sub>). Expect a <b>poorly damped Dutch roll</b> and easy departure into <b>spins</b>, which the Camel was notorious for. The spinning rotary engine added gyroscopic pitch-yaw coupling on top. The <b>spiral</b> mode is not the worry here: a small fin makes the spiral <em>more</em> stable (upper-left of the design lab’s stability map).</p>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
 <!-- ======================= 4. YAW ======================= -->
 <section id="yaw">
   <div class="wrap">
     <div class="sec-head">
-      <span class="sec-num">03 · Directional</span>
+      <span class="sec-num">05 · Directional</span>
       <h2>Yaw stability: the weathervane</h2>
     </div>
     <div class="sec-grid">
@@ -183,7 +609,7 @@
           <span class="eyebrow">Fin vs rudder</span>
           <p>The fixed fin gives <em>stability</em>. The rudder hinged to it gives <em>control</em>. Pilots use the rudder to keep sideslip at zero (“step on the ball”), not to steer. The airplane turns by banking its lift vector.</p>
         </div>
-        <p>Too little fin gives <strong>directional divergence</strong>: the airplane swaps ends. Too much fin compared with the dihedral effect gives <strong>spiral divergence</strong>. That tradeoff is the heart of lateral-directional design; see sections 05 and 07.</p>
+        <p>Too little fin gives <strong>directional divergence</strong>: the airplane swaps ends. Too much fin compared with the dihedral effect gives <strong>spiral divergence</strong>. That tradeoff is the heart of lateral-directional design; see sections 08 and 09.</p>
       </div>
       <div class="panel">
         <canvas id="yaw-canvas" class="ar-4-3" aria-label="Top view of an airplane in sideslip with fin and fuselage side forces"></canvas>
@@ -195,11 +621,11 @@
         </div>
         <div class="controls">
           <div class="ctl">
-            <label for="yaw-beta">Sideslip β <output id="yaw-beta-out"></output></label>
+            <label for="yaw-beta"><span>Sideslip β</span> <output id="yaw-beta-out"></output></label>
             <input type="range" id="yaw-beta" min="-20" max="20" step="1" value="10">
           </div>
           <div class="ctl">
-            <label for="yaw-fin">Vertical fin size <output id="yaw-fin-out"></output></label>
+            <label for="yaw-fin"><span>Vertical fin size</span> <output id="yaw-fin-out"></output></label>
             <input type="range" id="yaw-fin" min="0" max="2" step="0.05" value="1">
           </div>
         </div>
@@ -214,7 +640,7 @@
 <section id="roll">
   <div class="wrap">
     <div class="sec-head">
-      <span class="sec-num">04 · Lateral</span>
+      <span class="sec-num">06 · Lateral</span>
       <h2>Roll stability: why dihedral levels the wings</h2>
     </div>
     <div class="sec-grid flip">
@@ -229,15 +655,15 @@
         </div>
         <div class="controls">
           <div class="ctl">
-            <label for="roll-phi">Bank angle φ <output id="roll-phi-out"></output></label>
+            <label for="roll-phi"><span>Bank angle φ</span> <output id="roll-phi-out"></output></label>
             <input type="range" id="roll-phi" min="-30" max="30" step="1" value="15">
           </div>
           <div class="ctl">
-            <label for="roll-gamma">Geometric dihedral Γ <output id="roll-gamma-out"></output></label>
+            <label for="roll-gamma"><span>Geometric dihedral Γ</span> <output id="roll-gamma-out"></output></label>
             <input type="range" id="roll-gamma" min="-10" max="15" step="0.5" value="5">
           </div>
           <div class="ctl">
-            <label for="roll-sweep">Wing sweepback Λ <output id="roll-sweep-out"></output></label>
+            <label for="roll-sweep"><span>Wing sweepback Λ</span> <output id="roll-sweep-out"></output></label>
             <input type="range" id="roll-sweep" min="0" max="45" step="1" value="0">
           </div>
           <div class="ctl">
@@ -283,7 +709,7 @@
 <section id="coupling">
   <div class="wrap">
     <div class="sec-head">
-      <span class="sec-num">05 · Cross-coupling</span>
+      <span class="sec-num">07 · Cross-coupling</span>
       <h2>What on one axis makes a moment on another</h2>
       <p class="lede">For small disturbances, pitch stays mostly on its own. Roll and yaw don’t: sideslip, roll rate and yaw rate each create <em>both</em> rolling and yawing moments. That’s why they are studied together as <strong>lateral-directional</strong> dynamics.</p>
     </div>
@@ -325,7 +751,7 @@
 <section id="modes">
   <div class="wrap">
     <div class="sec-head">
-      <span class="sec-num">06 · Dynamic modes</span>
+      <span class="sec-num">08 · Dynamic modes</span>
       <h2>The three lateral-directional modes</h2>
       <p class="lede">Linearize the equations of motion and the lateral-directional response splits into three natural motions, the <strong>eigenvalues</strong> of the system. Any disturbance excites some mix of them. A mode is stable when its eigenvalue has a negative real part.</p>
     </div>
@@ -372,7 +798,7 @@
 <section id="lab">
   <div class="wrap">
     <div class="sec-head">
-      <span class="sec-num">07 · Design lab</span>
+      <span class="sec-num">09 · Design lab</span>
       <h2>Design an airplane, then disturb it</h2>
       <p class="lede">Pick the wing and tail layout, choose a disturbance, and watch the linearized six-degree-of-freedom response. Eigenvalues, time histories and the stability map update as you drag.</p>
     </div>
@@ -423,15 +849,15 @@
           <div class="panel-title"><h3>Design</h3></div>
           <div class="controls">
             <div class="ctl">
-              <label for="lab-gamma">Geometric dihedral Γ <output id="lab-gamma-out"></output></label>
+              <label for="lab-gamma"><span>Geometric dihedral Γ</span> <output id="lab-gamma-out"></output></label>
               <input type="range" id="lab-gamma" min="-10" max="15" step="0.5" value="7">
             </div>
             <div class="ctl">
-              <label for="lab-sweep">Sweepback Λ <output id="lab-sweep-out"></output></label>
+              <label for="lab-sweep"><span>Sweepback Λ</span> <output id="lab-sweep-out"></output></label>
               <input type="range" id="lab-sweep" min="0" max="45" step="1" value="0">
             </div>
             <div class="ctl">
-              <label for="lab-fin">Vertical tail size <output id="lab-fin-out"></output></label>
+              <label for="lab-fin"><span>Vertical tail size</span> <output id="lab-fin-out"></output></label>
               <input type="range" id="lab-fin" min="0" max="2" step="0.05" value="1">
             </div>
             <div class="ctl">
@@ -477,13 +903,13 @@
 <section id="design">
   <div class="wrap">
     <div class="sec-head">
-      <span class="sec-num">08 · Design features</span>
+      <span class="sec-num">10 · Design features</span>
       <h2>What each design choice does to stability</h2>
       <p class="lede">“More stable” depends on which mode you mean. Here is each feature’s effect on roll (dihedral effect), yaw (weathercock), and the spiral and Dutch roll modes.</p>
     </div>
     <div class="table-wrap">
       <table class="data">
-        <thead><tr><th>Feature</th><th>Dihedral effect C<sub>lβ</sub></th><th>Weathercock C<sub>nβ</sub></th><th>Spiral mode</th><th>Dutch roll</th><th>Seen on</th></tr></thead>
+        <thead><tr><th>Feature</th><th>Dihedral effect <span class="nocase">C<sub>lβ</sub></span></th><th>Weathercock <span class="nocase">C<sub>nβ</sub></span></th><th>Spiral mode</th><th>Dutch roll</th><th>Seen on</th></tr></thead>
         <tbody>
           <tr><td><b>Dihedral</b> (tips up)</td><td><span class="eff up">↑ more</span></td><td><span class="eff none">—</span></td><td><span class="eff up">more stable</span></td><td><span class="eff down">less damped if overdone</span></td><td class="examples">Piper PA-28 (7°), Boeing 737 (6°), RC trainers and gliders (polyhedral)</td></tr>
           <tr><td><b>Anhedral</b> (tips down)</td><td><span class="eff down">↓ less</span></td><td><span class="eff none">—</span></td><td><span class="eff down">less stable</span></td><td><span class="eff up">better damped</span></td><td class="examples">Harrier, C-17, An-124, F-104. All already had excess dihedral effect from a high wing, sweep or T-tail.</td></tr>
@@ -508,7 +934,7 @@
 <section id="quiz">
   <div class="wrap">
     <div class="sec-head">
-      <span class="sec-num">09 · Check yourself</span>
+      <span class="sec-num">11 · Check yourself</span>
       <h2>Stable, unstable, or neither?</h2>
       <p class="lede">Scenario questions in the style of an intro exam. Pick an answer to see the reasoning.</p>
       <p class="score" id="quiz-score">Score: 0 / 0</p>
@@ -521,7 +947,7 @@
 <section id="reference">
   <div class="wrap">
     <div class="sec-head">
-      <span class="sec-num">10 · Cheat sheet</span>
+      <span class="sec-num">12 · Cheat sheet</span>
       <h2>Signs, modes and rules of thumb</h2>
     </div>
     <div class="table-wrap">
@@ -555,6 +981,35 @@
     </div>
     <div class="ref-grid">
       <div class="ref-card">
+        <h3>Longitudinal stability and trim (equation sheet)</h3>
+        <div class="eq"><span class="fr"><span>∂C<sub>M,cg</sub></span><span>∂α<sub>a</sub></span></span> = a[(h<sub>cg</sub> − h<sub>ac,wb</sub>) − <span class="fr"><span>a<sub>t</sub></span><span>a</span></span>V<sub>H</sub>(1 − <span class="fr"><span>∂ε</span><span>∂α</span></span>)] = −a(SM)</div>
+        <div class="eq">C<sub>M0</sub> = C<sub>Mac,wb</sub> + V<sub>H</sub>a<sub>t</sub>(i<sub>t</sub> + ε<sub>0</sub>),   α<sub>e</sub> = −C<sub>M0</sub> / (∂C<sub>M,cg</sub>/∂α<sub>a</sub>)</div>
+        <div class="eq">h<sub>NP</sub> = h<sub>ac,wb</sub> + V<sub>H</sub><span class="fr"><span>a<sub>t</sub></span><span>a</span></span>(1 − <span class="fr"><span>∂ε</span><span>∂α</span></span>),   SM = h<sub>NP</sub> − h<sub>cg</sub></div>
+        <div class="eq">V<sub>H</sub> = <span class="fr"><span>l<sub>t</sub>S<sub>t</sub></span><span>c̄ S</span></span>,   V<sub>V</sub> = <span class="fr"><span>l<sub>v</sub>S<sub>v</sub></span><span>b S</span></span>,   V<sub>trim</sub> = √(2W / (ρSaα<sub>e</sub>))</div>
+        <p class="hint">Stable: slope &lt; 0. Trimmable: C<sub>M0</sub> &gt; 0. Usable: α<sub>stall</sub> ≥ α<sub>e</sub> ≥ α<sub>Vmax</sub>.</p>
+      </div>
+      <div class="ref-card">
+        <h3>Typical static margins (lecture slide 28)</h3>
+        <div class="table-wrap compact-t">
+          <table class="data">
+            <thead><tr><th>Aircraft</th><th>Static margin</th></tr></thead>
+            <tbody>
+              <tr><td>Transport aircraft</td><td>5% to 10%</td></tr>
+              <tr><td>Fighters, inherently stable / relaxed stability</td><td>5% / 0% to −15%</td></tr>
+              <tr><td>Cessna 172</td><td>19%</td></tr>
+              <tr><td>Learjet 35</td><td>13%</td></tr>
+              <tr><td>Boeing 747</td><td>27%</td></tr>
+              <tr><td>P-51 Mustang</td><td>5%</td></tr>
+              <tr><td>F-106</td><td>7%</td></tr>
+              <tr><td>F-16A / F-16C</td><td>−2% / 1%</td></tr>
+              <tr><td>X-29</td><td>−33%</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="ref-grid">
+      <div class="ref-card">
         <h3>Rules of thumb</h3>
         <ul>
           <li>Static margin of 5–20% MAC for light airplanes. CG aft of the neutral point means unstable in pitch.</li>
@@ -582,7 +1037,7 @@
 
 <footer>
   <div class="wrap">
-    <p>About the model: the design lab integrates the linearized lateral-directional equations (sideslip, roll rate, yaw rate, bank) with baseline derivatives loosely based on a Navion-class light airplane from Nelson’s <em>Flight Stability and Automatic Control</em>. Sliders change the derivatives using simple rules of thumb, so the trends are faithful and the exact numbers are illustrative. The pitch, yaw and roll demos use reduced one- and two-degree-of-freedom versions of the same ideas. Handling-quality thresholds are from MIL-F-8785C (Class I, Category B, Level 1).</p>
+    <p>About the model: the design lab integrates the linearized lateral-directional equations (sideslip, roll rate, yaw rate, bank) with baseline derivatives loosely based on a Navion-class light airplane from Nelson’s <em>Flight Stability and Automatic Control</em>. Sliders change the derivatives using simple rules of thumb, so the trends are faithful and the exact numbers are illustrative. The pitch, yaw and roll demos use reduced one- and two-degree-of-freedom versions of the same ideas. Handling-quality thresholds are from MIL-F-8785C (Class I, Category B, Level 1). The trim section and worked problems use the ASEN 2502 equation sheet (v2.0), the Longitudinal Stability lecture and Practice Set 1; typical tail volume coefficients are from Raymer, <em>Aircraft Design: A Conceptual Approach</em>.</p>
   </div>
 </footer>
 
@@ -592,6 +1047,7 @@
 <script src="js/axes.js"></script>
 <script src="js/static-dynamic.js"></script>
 <script src="js/pitch.js"></script>
+<script src="js/trim.js"></script>
 <script src="js/yaw.js"></script>
 <script src="js/roll.js"></script>
 <script src="js/coupling.js"></script>

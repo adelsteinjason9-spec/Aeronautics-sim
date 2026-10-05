@@ -13,6 +13,8 @@ Open `index.html` in any modern browser. There is no build step and no dependenc
 | Axes | 3D airplane showing the x/y/z body axes, the moments L/M/N, and the control surface that drives each rotation. Drag to orbit. |
 | Static vs dynamic | Ball-on-a-track model of `I·θ̈ + c·θ̇ + k·θ = 0`. Change stiffness (static stability) and damping (dynamic stability). |
 | Pitch | Move the CG and tail size; see the neutral point, static margin, the Cm–α curve and a gust response. |
+| Trim | Free-body diagram, the equation-sheet derivation of the trim line (intercept C_M0 and slope ∂C_M,cg/∂α), a trim-diagram explorer with every course parameter, live equation trace (slope → NP → SM → C_M0 → α_e → C_L → V_trim) and “what happens if” buttons, plus a guide to reading trim diagrams and NACA airfoil charts. |
+| Worked problems | ASEN 2502 Practice Set 1 problems 10–12 (Cessna 172 stability and trim, Sopwith Camel tail volume coefficients) solved step by step. |
 | Yaw | Top view in sideslip: fin vs fuselage side forces, Cnβ, and a “let go” weathervane response. |
 | Roll | Rear view: how bank creates sideslip and how dihedral, wing position and sweep turn that into a restoring rolling moment. |
 | Cross-coupling | Cause → effect matrix for the lateral-directional derivatives (Clβ, Cnβ, Clp, Cnp, Clr, Cnr, aileron, rudder). |
@@ -39,4 +41,5 @@ Durand–Kerner. Handling-quality thresholds follow MIL-F-8785C (Class I, Catego
 - `js/util.js` – canvas/animation loop, charts, linear-algebra helpers
 - `js/plane3d.js` – small flat-shaded 3D airplane renderer
 - `js/model.js` – lateral-directional model, simulation and mode identification
+- `js/trim.js` – trim diagram explorer using the ASEN 2502 equation-sheet model
 - `js/*.js` – one script per interactive section

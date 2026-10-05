@@ -65,6 +65,12 @@
     changed(true, true);
   }
   for (const b of presetBtns) b.addEventListener('click', () => applyPreset(PRESETS.find((p) => p.id === b.dataset.id)));
+  ASL.labApply = (d, dist = 'gust', dur = 20) => {
+    applyPreset({ id: 'custom', d: Object.assign({ yd: false }, d), dist, dur });
+    document.getElementById('lab').scrollIntoView({ behavior: ASL.reducedMotion ? 'auto' : 'smooth', block: 'start' });
+  };
+  const camel = document.getElementById('load-camel');
+  if (camel) camel.addEventListener('click', () => ASL.labApply({ gamma: 3, pos: 'mid', sweep: 0, fin: 0.6 }, 'gust', 20));
 
   function syncPresetChips(fromPreset) {
     if (!fromPreset) {

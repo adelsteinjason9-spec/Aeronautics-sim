@@ -8,13 +8,17 @@
   const readouts = document.getElementById('pitch-readouts');
   const pill = document.getElementById('pitch-pill');
 
-  const XLE = 0.95, CHORD = 1.75, CM0 = 0.08, A_DEG = 4.8 * DEG; // lift slope per degree
+  const XLE = 0.95, CHORD = 1.75;
+  // Course model (ASEN 2502 equation sheet) for a generic light airplane, angles in degrees:
+  // dCM/da = a[(h_cg - h_acwb) - (a_t/a) V_H (1 - de/da)],  CM0 = CMac_wb + V_H a_t (i_t + eps0)
+  const A = 0.08, AT = 0.06, HAC = 0.25, DEDA = 0.4, CMAC = -0.05, IT = 3, EPS0 = 0;
   const TSIM = 8, DT = 0.02;
   const state = { cg: 0.25, vh: 0.6, t: 0, sim: null, running: false };
 
-  const np = () => 0.18 + 0.42 * state.vh;
+  const np = () => HAC + state.vh * (AT / A) * (1 - DEDA);
   const sm = () => np() - state.cg;
-  const cma = () => -A_DEG * sm(); // per degree
+  const cma = () => -A * sm(); // per degree, equals a[(h_cg - h_acwb) - (a_t/a)V_H(1 - de/da)]
+  const cm0 = () => CMAC + state.vh * AT * (IT + EPS0);
 
   function simulate() {
     const k = 60 * sm(), c = 0.5 + 3.5 * state.vh;
@@ -37,12 +41,12 @@
 
   function update() {
     const S = sm();
-    const trim = S > 0.002 ? (CM0 / (A_DEG * S)) : null;
+    const trim = S > 0.002 && cm0() > 0 ? (cm0() / (A * S)) : null;
     readouts.innerHTML = [
       ['Neutral point', `${ASL.fmt(np() * 100, 0)}% MAC`],
       ['Static margin', `${ASL.fmt(S * 100, 0, true)}% MAC`],
-      ['C<sub>mα</sub>', `${ASL.fmt(cma(), 4, true)} /deg`],
-      ['Trim α', trim !== null && trim < 25 ? `${ASL.fmt(trim, 1)}°` : 'none &gt; 0'],
+      ['∂C<sub>M,cg</sub>/∂α', `${ASL.fmt(cma(), 4, true)} /deg`],
+      ['C<sub>M0</sub> → trim α<sub>e</sub>', `${ASL.fmt(cm0(), 3, true)} → ${trim !== null && trim < 25 ? ASL.fmt(trim, 1) + '°' : 'none'}`],
     ].map(([k, v]) => `<div class="readout"><span class="k">${k}</span><span class="v">${v}</span></div>`).join('');
     let cls, txt;
     if (S > 0.05) { cls = 'stable'; txt = 'Statically stable'; }
@@ -200,10 +204,11 @@
     const px = 50, py = 12, pw = w - px - 14, ph = h - py - 28;
     const xr = [-4, 14], yr = [-0.36, 0.36];
     const S = sm(), slope = cma();
+    const CM0 = cm0();
     const line = [[xr[0], CM0 + slope * xr[0]], [xr[1], CM0 + slope * xr[1]]];
     ASL.chart(ctx, {
       x: px, y: py, w: pw, h: ph, xr, yr, xTicks: [-4, 0, 4, 8, 12], yTicks: [-0.3, -0.15, 0, 0.15, 0.3],
-      xLabel: 'angle of attack α (deg)', yLabel: 'Cm  (+ = nose up)', xZero: true,
+      xLabel: 'angle of attack α (deg)', yLabel: 'C_M,cg  (+ = nose up)', xZero: true,
       yFmt: (v) => ASL.fmt(v, 2),
       before: (c, X, Y) => {
         c.fillStyle = ASL.rgba('--unstable', 0.05); c.fillRect(px, py, pw, Y(0) - py);
