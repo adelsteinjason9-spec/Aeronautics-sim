@@ -535,3 +535,7 @@ details.assume ul { margin: 8px 0 0; padding-left: 1.2em; display: flex; flex-di
 .step .se { display: flex; flex-direction: column; gap: 0; }
 .step .se .num { color: var(--ink-2); font-size: 0.88rem; }
 @media (min-width: 921px) { .prob-given { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 64px); align-self: start; } }
+
+/* link between the two labs, at the right end of the top nav */
+.crosslink { font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent); text-decoration: none; white-space: nowrap; padding: 5px 9px; border: 1px solid var(--line); border-radius: 6px; }
+.crosslink:hover { background: var(--surface-2); }

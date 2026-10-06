@@ -1,0 +1,973 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lift &amp; Drag Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=B612+Mono:wght@400;700&family=B612:wght@400;700&display=swap">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/aero.css">
+</head>
+<body>
+
+<nav class="topnav" aria-label="Sections">
+  <div class="wrap">
+    <span class="brand">Lift &amp; Drag Lab</span>
+    <div class="navlinks">
+      <a href="#tunnel">Pressure &amp; shear</a>
+      <a href="#forces">Force frames</a>
+      <a href="#cp">CP vs AC</a>
+      <a href="#coef">Coefficients</a>
+      <a href="#charts">Airfoil charts</a>
+      <a href="#bl">Boundary layers</a>
+      <a href="#sep">Separation</a>
+      <a href="#wing">Finite wings</a>
+      <a href="#polar">Drag polar</a>
+      <a href="#problems">Worked problems</a>
+      <a href="#quiz">Quiz</a>
+      <a href="#reference">Cheat sheet</a>
+    </div>
+    <a class="crosslink" id="link-stability" href="index.html">Stability Lab →</a>
+  </div>
+</nav>
+
+<main>
+<!-- ======================= HERO: SMOKE TUNNEL ======================= -->
+<section id="tunnel" class="hero">
+  <div class="wrap hero-grid">
+    <div class="prose">
+      <span class="eyebrow">ASEN 2502 · Aero forces, viscous flow, drag, finite wings</span>
+      <h1>Lift &amp; Drag Lab</h1>
+      <p class="lede">Air can only touch a wing in two ways: it <strong>pushes</strong> on the surface (pressure) and it <strong>rubs</strong> along it (shear). Add both up over the whole surface and you get one resultant force R. Everything else in this page, lift, drag, coefficients, boundary layers, stall, induced drag, is a way of splitting R up or explaining where its pieces come from.</p>
+      <ul class="tunnel-legend" aria-label="Legend">
+        <li><i style="background:#7fb0ff"></i>suction (C<sub>p</sub> &lt; 0) pulls outward</li>
+        <li><i style="background:#ff8aa6"></i>pressure (C<sub>p</sub> &gt; 0) pushes inward</li>
+        <li><i style="background:#ffffff"></i>resultant R and its components</li>
+      </ul>
+      <p class="hint">The airfoil is a Joukowski section, the classic exact potential-flow solution. Streaks show the flow speeding up over the top. In “ideal flow” mode there is no viscosity, so the integrated pressure gives lift and <em>exactly zero</em> drag: d’Alembert’s paradox. Switch to “real flow” to add the drag that shear and separation produce.</p>
+    </div>
+    <div class="panel">
+      <canvas id="tun-canvas" class="tunnel ar-16-10 tall-mobile" aria-label="Smoke-tunnel view of flow around an airfoil with surface pressure arrows and the resultant aerodynamic force split into components"></canvas>
+      <div class="controls">
+        <div class="ctl"><label for="tun-a"><span>Angle of attack α</span> <output id="tun-a-out"></output></label><input type="range" id="tun-a" min="-4" max="14" step="0.5" value="6"></div>
+        <div class="ctl">
+          <span class="lbl">Flow</span>
+          <div class="seg" id="tun-mode" role="group" aria-label="Flow model">
+            <button type="button" data-value="ideal" aria-pressed="false">Ideal flow</button>
+            <button type="button" data-value="real" aria-pressed="true">Real flow</button>
+          </div>
+        </div>
+      </div>
+      <div class="row between">
+        <div class="seg" id="tun-frame" role="group" aria-label="Components to show">
+          <button type="button" data-value="wind" aria-pressed="true">Lift &amp; drag</button>
+          <button type="button" data-value="body" aria-pressed="false">Normal &amp; axial</button>
+          <button type="button" data-value="none" aria-pressed="false">Resultant only</button>
+        </div>
+        <span class="hint">drag drawn ×10</span>
+      </div>
+      <div class="eqline" id="tun-read" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 01 FORCES ======================= -->
+<section id="forces">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">01 · Aero forces (FM1–FM3)</span>
+      <h2>Two sources, two reference frames, four forces</h2>
+    </div>
+    <div class="sec-grid">
+      <div class="prose">
+        <p><strong>Pressure</strong> acts <em>perpendicular</em> to the surface. <strong>Shear stress</strong> τ<sub>w</sub> acts <em>tangent</em> to it, in the direction the air drags the surface. Integrate both over the whole body and you get the resultant aerodynamic force R. Where you split R depends on which reference you pick:</p>
+        <ul>
+          <li><strong>Body frame</strong> (Lilienthal; missiles and projectiles): <strong>normal force N</strong> perpendicular to the chord, <strong>axial force A</strong> along the chord.</li>
+          <li><strong>Wind frame</strong> (the Wright brothers; wings): <strong>lift L</strong> perpendicular to the freestream V<sub>∞</sub>, <strong>drag D</strong> parallel to V<sub>∞</sub>.</li>
+        </ul>
+        <p>The two frames differ only by the angle of attack α, the angle between the chord and the relative wind:</p>
+        <div class="eq big">L = N cos α − A sin α</div>
+        <div class="eq big">D = N sin α + A cos α</div>
+        <p>Use the hero above with “Normal &amp; axial” selected: the same R, measured against the chord instead of the wind.</p>
+        <div class="callout">
+          <span class="eyebrow">Sign check</span>
+          <p>At positive α, the axial force A on an airfoil is usually small and can even point <em>forward</em> (leading-edge suction). Lift is still almost exactly N, because cos α ≈ 1 for small angles.</p>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-title"><h3>The four forces and their reference directions</h3></div>
+        <div class="fbd-wrap">
+          <svg class="fbd" viewBox="0 0 600 300" role="img" aria-label="Airplane in a climb with lift perpendicular to the relative wind, drag parallel to it, thrust along the thrust line and weight toward the center of the earth">
+            <defs>
+              <marker id="fa-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink-2)"/></marker>
+              <marker id="fa-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker>
+              <marker id="fa-ind" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ind)"/></marker>
+              <marker id="fa-par" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--par)"/></marker>
+            </defs>
+            <line class="ref" x1="40" y1="188" x2="560" y2="188"/>
+            <text x="490" y="204">horizon</text>
+            <g transform="rotate(12 300 160)">
+              <path class="foil" d="M200 160 C 210 146 240 142 300 143 L 400 148 L 430 150 L 400 156 L 300 168 C 240 172 210 172 200 160Z"/>
+              <path class="foil" d="M395 150 L 425 120 L 440 120 L 432 151Z"/>
+              <line class="ref" x1="150" y1="158" x2="470" y2="158"/>
+              <text x="400" y="176">chord / body axis</text>
+            </g>
+            <line class="arr acc" x1="40" y1="200" x2="140" y2="214" marker-end="url(#fa-acc)"/>
+            <text class="acc" x="24" y="236">V∞ (relative wind)</text>
+            <line class="arr ind" x1="300" y1="160" x2="314" y2="62" marker-end="url(#fa-ind)"/>
+            <text class="ind" x="322" y="62">L ⟂ V∞</text>
+            <line class="arr par" x1="300" y1="160" x2="372" y2="170" marker-end="url(#fa-par)"/>
+            <text class="par" x="378" y="168">D ∥ V∞</text>
+            <line class="arr" x1="300" y1="160" x2="212" y2="141" marker-end="url(#fa-ink)"/>
+            <text x="96" y="128">T along thrust line</text>
+            <line class="arr" x1="300" y1="160" x2="300" y2="262" marker-end="url(#fa-ink)"/>
+            <text x="306" y="276">W toward earth’s center</text>
+            <text x="330" y="294">climbing 8°, nose 12° up, so α = 4°</text>
+          </svg>
+        </div>
+        <table class="mini-table">
+          <thead><tr><th>Force</th><th>Defined relative to</th><th>Direction</th></tr></thead>
+          <tbody>
+            <tr><td class="c-ind"><b>Lift L</b></td><td>Relative wind V<sub>∞</sub></td><td>Perpendicular to V<sub>∞</sub></td></tr>
+            <tr><td class="c-par"><b>Drag D</b></td><td>Relative wind V<sub>∞</sub></td><td>Parallel to V<sub>∞</sub>, opposing motion</td></tr>
+            <tr><td><b>Thrust T</b></td><td>Thrust line (engine axis)</td><td>Along the thrust line</td></tr>
+            <tr><td><b>Weight W</b></td><td>Gravity</td><td>Toward the center of the earth</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 02 CP vs AC ======================= -->
+<section id="cp">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">02 · Moments (FM4)</span>
+      <h2>Center of pressure vs aerodynamic center</h2>
+    </div>
+    <div class="sec-grid flip">
+      <div class="panel">
+        <canvas id="cp-canvas" class="ar-16-9" aria-label="Airfoil showing the resultant at the moving center of pressure and at the fixed aerodynamic center with a constant moment"></canvas>
+        <div class="controls">
+          <div class="ctl"><label for="cp-a"><span>Angle of attack α</span> <output id="cp-a-out"></output></label><input type="range" id="cp-a" min="-1" max="14" step="0.25" value="4"></div>
+          <div class="ctl">
+            <span class="lbl">Airfoil</span>
+            <div class="seg" id="cp-af" role="group" aria-label="Airfoil">
+              <button type="button" data-value="0009" aria-pressed="false">0009 symmetric</button>
+              <button type="button" data-value="2412" aria-pressed="true">2412</button>
+              <button type="button" data-value="4412" aria-pressed="false">4412</button>
+            </div>
+          </div>
+        </div>
+        <canvas id="cp-plot" class="ar-5-2" aria-label="Center of pressure location versus angle of attack"></canvas>
+      </div>
+      <div class="prose">
+        <p>Forces alone aren’t enough for stability and control; we also need the <strong>pitching moment</strong> (nose-up positive), and that depends on which point you take moments about.</p>
+        <ul>
+          <li><strong>Center of pressure (CP):</strong> the point where the resultant acts with <em>zero</em> moment, for a given α and V<sub>∞</sub>.</li>
+          <li><strong>Aerodynamic center (AC):</strong> the point where the moment <em>does not change with α</em>. It is found experimentally: about c/4 subsonic and c/2 supersonic.</li>
+        </ul>
+        <p>Both describe the same force, so they are linked: <span class="mono">x<sub>cp</sub>/c = x<sub>ac</sub>/c − c<sub>m,ac</sub>/c<sub>l</sub></span>.</p>
+        <p>Drag the angle of attack on a cambered section and watch the CP run off toward the trailing edge as c<sub>l</sub> shrinks. Near zero lift it goes to infinity. That is why we don’t use the CP much: it moves. The AC with a constant c<sub>m,ac</sub> is fixed, which is why stability analysis puts the lift at the AC.</p>
+        <div class="callout">
+          <span class="eyebrow">Camber sets the moment</span>
+          <p>c<sub>m,ac</sub> is negative (nose-down) for positively cambered airfoils and zero for symmetric ones. For a symmetric airfoil the CP and AC sit at the same point at every α.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 03 COEFFICIENTS ======================= -->
+<section id="coef">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">03 · Aerodynamic coefficients (FM5, FM8)</span>
+      <h2>Lift is not the lift coefficient</h2>
+    </div>
+    <div class="sec-grid">
+      <div class="prose">
+        <p>The force on a wing depends on freestream pressure, velocity, density, temperature (compressibility), viscosity, size, shape and orientation. Buckingham’s Pi theorem collapses that list into a few dimensionless groups. The coefficients depend only on <strong>shape, angle of attack, Reynolds number and Mach number</strong>; size and speed are pulled out through q<sub>∞</sub>S:</p>
+        <div class="eq">L = c<sub>l</sub> q<sub>∞</sub> S,   D = c<sub>d</sub> q<sub>∞</sub> S,   M = c<sub>m</sub> q<sub>∞</sub> S c,   q<sub>∞</sub> = ½ρV<sub>∞</sub>²</div>
+        <p>Think of the lift coefficient as how <em>hard</em> the shape is working to make lift. In steady level flight lift equals weight, so the lift stays the same however you fly. Slow down and the wing has to work harder: C<sub>L</sub> = W/(q<sub>∞</sub>S) rises until it hits C<sub>L,max</sub> and the wing stalls.</p>
+        <div class="callout warn">
+          <span class="eyebrow">The most common error</span>
+          <p>Lift and lift coefficient are different things, and so are drag and drag coefficient. A 2,200 lb Cessna makes 2,200 lb of lift in level flight at every speed. Its C<sub>L</sub> is 0.32 at 140 mph and climbs past 1 near stall.</p>
+        </div>
+        <p><strong>Dynamic similarity:</strong> match Reynolds number and Mach number between a model and the real airplane and the coefficients carry over directly. The catch: matching both at once is usually impossible in a small tunnel (Practice Set problem 5).</p>
+      </div>
+      <div class="stack">
+        <div class="panel">
+          <div class="panel-title"><h3>Level flight: same lift, changing C<sub>L</sub></h3></div>
+          <canvas id="co-plot" class="ar-16-9" aria-label="Lift coefficient required for level flight versus airspeed"></canvas>
+          <div class="controls">
+            <div class="ctl"><label for="co-v"><span>Airspeed</span> <output id="co-v-out"></output></label><input type="range" id="co-v" min="40" max="200" step="1" value="140"></div>
+            <div class="ctl"><label for="co-h"><span>Altitude</span> <output id="co-h-out"></output></label><input type="range" id="co-h" min="0" max="20000" step="500" value="8000"></div>
+            <div class="ctl"><label for="co-w"><span>Weight W</span> <output id="co-w-out"></output></label><input type="range" id="co-w" min="1200" max="3000" step="25" value="2200"></div>
+            <div class="ctl"><label for="co-s"><span>Wing area S</span> <output id="co-s-out"></output></label><input type="range" id="co-s" min="100" max="300" step="1" value="174"></div>
+          </div>
+          <div class="eqline wrap" id="co-read"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-title"><h3>Dynamic similarity check</h3><span class="hint">match Re, then see what Mach you get</span></div>
+          <div class="controls">
+            <div class="ctl"><label for="sim-hf"><span>Full scale altitude</span> <output id="sim-hf-out"></output></label><input type="range" id="sim-hf" min="0" max="30000" step="1000" value="10000"></div>
+            <div class="ctl"><label for="sim-vf"><span>Full scale speed</span> <output id="sim-vf-out"></output></label><input type="range" id="sim-vf" min="50" max="400" step="5" value="150"></div>
+            <div class="ctl"><label for="sim-c"><span>Full scale chord</span> <output id="sim-c-out"></output></label><input type="range" id="sim-c" min="1" max="20" step="0.5" value="5"></div>
+            <div class="ctl"><label for="sim-sc"><span>Model scale</span> <output id="sim-sc-out"></output></label><input type="range" id="sim-sc" min="0.02" max="1" step="0.01" value="0.1"></div>
+            <div class="ctl"><label for="sim-ht"><span>Tunnel altitude</span> <output id="sim-ht-out"></output></label><input type="range" id="sim-ht" min="0" max="10000" step="500" value="5000"></div>
+          </div>
+          <div id="sim-read" class="stack" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 04 AIRFOIL CHARTS ======================= -->
+<section id="charts">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">04 · 2-D airfoil data (FM6, APD6)</span>
+      <h2>Reading the NACA airfoil charts</h2>
+      <p class="lede">Every airfoil in your data package gets two pages: lift (and c<sub>m,c/4</sub>) against α, then drag (and c<sub>m,a.c.</sub>) against c<sub>l</sub>. The curves below are smooth fits to those charts so you can practice reading them. For homework, always read the real chart.</p>
+    </div>
+    <div class="panel">
+      <div class="row between">
+        <div class="chips" id="ch-af" role="group" aria-label="Airfoil"></div>
+        <div class="seg" id="ch-re" role="group" aria-label="Reynolds number">
+          <button type="button" data-value="3e6" aria-pressed="false">Re 3×10⁶</button>
+          <button type="button" data-value="6e6" aria-pressed="true">Re 6×10⁶</button>
+          <button type="button" data-value="9e6" aria-pressed="false">Re 9×10⁶</button>
+        </div>
+      </div>
+      <div class="two">
+        <canvas id="ch-lift" class="ar-4-3" aria-label="Section lift coefficient and quarter-chord moment coefficient versus angle of attack"></canvas>
+        <canvas id="ch-drag" class="ar-4-3" aria-label="Section drag coefficient versus lift coefficient with skin friction and pressure drag shading"></canvas>
+      </div>
+      <div class="ctl"><label for="ch-a"><span>Read at angle of attack α</span> <output id="ch-a-out"></output></label><input type="range" id="ch-a" min="-8" max="22" step="0.25" value="6"></div>
+      <div class="readouts" id="ch-read"></div>
+      <p class="hint" id="ch-note"></p>
+    </div>
+    <div class="ref-grid">
+      <div class="ref-card">
+        <h3>Page 1: the lift curve (c<sub>l</sub> vs α)</h3>
+        <ol class="howto">
+          <li><strong>Zero-lift angle α<sub>L=0</sub>:</strong> where the line crosses c<sub>l</sub> = 0. Zero for symmetric sections; negative for positive camber.</li>
+          <li><strong>Lift-curve slope a<sub>0</sub>:</strong> pick two points on the straight part, Δc<sub>l</sub>/Δα. Thin-airfoil theory says 2π per radian ≈ 0.11 per degree.</li>
+          <li><strong>c<sub>l,max</sub> and stall angle:</strong> the top of the curve, where separation stops lift from growing.</li>
+          <li><strong>c<sub>m,c/4</sub></strong> uses the left-hand moment scale. It is the moment about the quarter chord, nearly flat until stall.</li>
+          <li>Use the symbols to pick the Reynolds number closest to yours; the flapped and rough-surface curves are separate sets.</li>
+        </ol>
+      </div>
+      <div class="ref-card">
+        <h3>Page 2: the drag polar (c<sub>d</sub> vs c<sub>l</sub>)</h3>
+        <ol class="howto">
+          <li><strong>Find c<sub>l</sub> first</strong> (from page 1 at your α), then go up to the drag curve for your Re. The x-axis is c<sub>l</sub>, not α.</li>
+          <li>This c<sub>d</sub> is the <strong>profile drag</strong>: skin friction plus pressure drag. It contains no induced drag (2-D, no wingtips).</li>
+          <li>At the bottom of the curve, drag is mostly <span class="c-fric">skin friction</span>. The rise away from it is mostly <span class="c-pdrag">pressure drag</span> as the boundary layer thickens and separates.</li>
+          <li><strong>c<sub>m,a.c.</sub></strong> is the flat line at the bottom, and the a.c. position x/c sits in the legend table.</li>
+          <li>Higher Re: thinner boundary layer, lower c<sub>d</sub>, higher c<sub>l,max</sub>. Laminar sections (6-series) show a low-drag “bucket”.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 05 BOUNDARY LAYERS ======================= -->
+<section id="bl">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">05 · Viscous effects and boundary layers (VBL1–VBL6)</span>
+      <h2>Viscosity, Reynolds number and the boundary layer</h2>
+    </div>
+    <div class="sec-grid">
+      <div class="prose">
+        <p><strong>Viscosity</strong> is a fluid’s internal friction, its resistance to shearing. Air sticks to a surface (the no-slip condition), so right at the wall the flow speed is zero. It climbs back to the outer speed across a thin <strong>boundary layer</strong>. The shear stress at the wall is <span class="mono">τ<sub>w</sub> = μ (du/dy)<sub>wall</sub></span> for a Newtonian fluid like air, and τ<sub>w</sub> integrated over the surface is <strong>skin-friction drag</strong>.</p>
+        <p>Dynamic viscosity μ of a gas <em>rises</em> with temperature. In the standard atmosphere it falls as you climb through the troposphere, then stays constant in the isothermal layer above 36,152 ft.</p>
+        <p>The <strong>Reynolds number</strong> compares inertia to viscosity and governs viscous flow, the way Mach governs compressibility:</p>
+        <div class="eq big">Re = <span class="fr"><span>ρVx</span><span>μ</span></span></div>
+        <p class="hint">Use the whole length L for the global Re<sub>L</sub>, or the distance x from the leading edge for the local Re<sub>x</sub>.</p>
+        <ul>
+          <li><span class="c-lam"><strong>Laminar</strong></span> boundary layer: smooth, parallel streamlines; thin; low skin friction.</li>
+          <li><span class="c-turb"><strong>Turbulent</strong></span> boundary layer: eddies mix fast air down toward the wall, giving a fuller velocity profile, a thicker layer and <em>more</em> skin friction.</li>
+          <li><strong>Transition</strong> happens at x<sub>cr</sub>, where the local Re<sub>x</sub> reaches the critical value, about 5×10⁵ for a flat plate. If x<sub>cr</sub> is longer than the body, the whole boundary layer stays laminar.</li>
+        </ul>
+        <div class="callout warn">
+          <span class="eyebrow">Common concept error</span>
+          <p>Transition is <strong>not</strong> separation, and neither one is stall. Transition is laminar turning turbulent. Separation is the flow leaving the surface. Stall is when separation has grown enough that lift stops rising.</p>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="chips" id="bl-presets" role="group" aria-label="Examples"></div>
+        <canvas id="bl-canvas" class="ar-16-9" aria-label="Flat plate boundary layer with laminar region, transition point and turbulent region, plus velocity profiles"></canvas>
+        <div class="row between">
+          <div class="seg" id="bl-units" role="group" aria-label="Units">
+            <button type="button" data-value="en" aria-pressed="true">English</button>
+            <button type="button" data-value="si" aria-pressed="false">SI</button>
+          </div>
+          <div class="seg" id="bl-fluid" role="group" aria-label="Fluid">
+            <button type="button" data-value="air" aria-pressed="true">Air (std atm)</button>
+            <button type="button" data-value="water" aria-pressed="false">Water</button>
+          </div>
+        </div>
+        <div class="controls">
+          <div class="ctl"><label for="bl-h"><span>Altitude</span> <output id="bl-h-out"></output></label><input type="range" id="bl-h" min="0" max="40000" step="500" value="0"></div>
+          <div class="ctl"><label for="bl-v"><span>Velocity V</span> <output id="bl-v-out"></output></label><input type="range" id="bl-v" min="0" max="1" step="0.001" value="0.5"></div>
+          <div class="ctl"><label for="bl-l"><span>Length (chord) L</span> <output id="bl-l-out"></output></label><input type="range" id="bl-l" min="0" max="1" step="0.001" value="0.5"></div>
+        </div>
+        <div class="readouts" id="bl-read"></div>
+        <p class="hint">δ and C<sub>f</sub> use Anderson’s flat-plate results (laminar δ = 5.0x/√Re<sub>x</sub>, C<sub>f</sub> = 1.328/√Re; turbulent δ = 0.37x/Re<sub>x</sub><sup>0.2</sup>, C<sub>f</sub> = 0.074/Re<sup>0.2</sup>). They are not on your equation sheet but show the laminar vs turbulent difference.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 06 SEPARATION ======================= -->
+<section id="sep">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">06 · Separation and profile drag (APD1–APD5)</span>
+      <h2>Adverse pressure gradients, separation and stall</h2>
+    </div>
+    <div class="sec-grid flip">
+      <div class="panel">
+        <canvas id="sep-air" class="ar-16-9" aria-label="Airfoil with boundary layer, transition and separation point and separated wake"></canvas>
+        <canvas id="sep-plots" class="ar-16-9" aria-label="Upper surface velocity and pressure coefficient along the chord"></canvas>
+        <div class="controls">
+          <div class="ctl"><label for="sep-a"><span>Angle of attack α</span> <output id="sep-a-out"></output></label><input type="range" id="sep-a" min="0" max="22" step="0.25" value="8"></div>
+          <div class="ctl">
+            <span class="lbl">Boundary layer</span>
+            <div class="seg" id="sep-bl" role="group" aria-label="Boundary layer state">
+              <button type="button" data-value="turb" aria-pressed="true">Turbulent (high Re)</button>
+              <button type="button" data-value="lam" aria-pressed="false">Mostly laminar (low Re)</button>
+            </div>
+          </div>
+        </div>
+        <div class="row" id="sep-pill"></div>
+        <div class="two">
+          <canvas id="sep-cl" class="ar-4-3" aria-label="Lift curve with the current operating point"></canvas>
+          <div class="stack">
+            <span class="hint">Profile drag at this α</span>
+            <div class="split" id="sep-split" aria-hidden="true"></div>
+            <div class="legend" id="sep-legend"></div>
+            <div class="readouts" id="sep-read"></div>
+          </div>
+        </div>
+      </div>
+      <div class="prose">
+        <p>Over the top of an airfoil the flow speeds up to a peak near the leading edge (low pressure, a <strong>favorable</strong> gradient), then slows toward the trailing edge, where pressure rises again: an <strong>adverse pressure gradient</strong>.</p>
+        <p>The slow air at the bottom of the boundary layer has little momentum, and viscosity has been draining it all along. Pushed against rising pressure, it stops and then reverses. The flow lifts off the surface: <strong>separation</strong>.</p>
+        <ul>
+          <li>Both laminar and turbulent boundary layers can separate, and separation can happen before transition.</li>
+          <li>A <span class="c-turb">turbulent</span> layer <strong>resists</strong> separation longer, because mixing keeps feeding momentum to the wall.</li>
+          <li><strong>Effect on lift:</strong> the upper-surface suction collapses behind the separation point, so lift drops below the attached-flow value.</li>
+          <li><strong>Effect on drag:</strong> the rear of the airfoil no longer gets its pressure back, so the forward-facing pressure loses its counterpart. The net rearward force is <span class="c-pdrag"><strong>pressure drag</strong></span> (form drag).</li>
+          <li><strong>Stall</strong> is separation that has grown until lift <em>stops increasing</em> with α. Separation can exist without stall.</li>
+        </ul>
+        <p><strong>Profile drag</strong> c<sub>d</sub> = <span class="c-fric">skin friction</span> + <span class="c-pdrag">pressure drag</span>. Both are viscous effects, and both live on the 2-D airfoil chart.</p>
+        <p class="hint">The demo uses a teaching model: upper-surface speed from thin-airfoil trends, and a Kirchhoff/Beddoes–Leishman separation point that sets lift. The trends are right; the exact numbers are illustrative.</p>
+      </div>
+    </div>
+
+    <div class="ref-grid">
+      <div class="ref-card">
+        <h3>Bluff vs streamlined at the same height</h3>
+        <p>A 1 in cylinder and a 1 ft chord NACA 0009 (also about 1 in thick), both 1 ft long at sea level (lecture slide 25, Hoerner). Nearly all of the cylinder’s drag is pressure drag from its huge separated wake.</p>
+        <div class="ctl"><label for="bs-v"><span>Airspeed</span> <output id="bs-v-out"></output></label><input type="range" id="bs-v" min="20" max="200" step="1" value="100"></div>
+        <div class="cmp" id="bs-bars"></div>
+        <p class="hint">Cylinder C<sub>d</sub> = 1.17 on frontal area (Re 10⁴–10⁵); NACA 0009 c<sub>d</sub> = 0.0055 on chord.</p>
+      </div>
+      <div class="ref-card">
+        <h3>Why golf balls have dimples</h3>
+        <canvas id="golf-canvas" class="ar-16-9" aria-label="Sphere drag coefficient versus Reynolds number for smooth and dimpled balls"></canvas>
+        <div class="ctl"><label for="golf-v"><span>Ball speed</span> <output id="golf-v-out"></output></label><input type="range" id="golf-v" min="5" max="100" step="1" value="60"></div>
+        <p id="golf-read"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 07 FINITE WINGS ======================= -->
+<section id="wing">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">07 · Finite wings (FW1, FW2)</span>
+      <h2>Wingtips, downwash and induced drag</h2>
+    </div>
+    <div class="sec-grid">
+      <div class="prose">
+        <p>A real wing ends. High pressure under the wing leaks around the tips toward the low pressure on top, rolling up into <strong>wingtip vortices</strong>. Between the tips the vortices push air down: <strong>downwash</strong>. That is also the wake turbulence that light airplanes have to avoid behind heavy ones.</p>
+        <p>The downwash tilts the local relative wind down by the <strong>induced angle</strong> α<sub>i</sub>. That has two effects:</p>
+        <ol class="chain">
+          <li>The section sees a smaller <strong>effective angle of attack</strong>, α<sub>eff</sub> = α − α<sub>i</sub>, so the wing makes less lift at the same geometric α. The 3-D lift curve is flatter.</li>
+          <li>Lift is perpendicular to the <em>local</em> wind, so it tilts back by α<sub>i</sub>. Its rearward component is <strong>induced drag</strong>, drag that exists only because the wing is making lift.</li>
+        </ol>
+        <div class="eq">α<sub>i</sub> = <span class="fr"><span>C<sub>L</sub></span><span>πeAR</span></span> (rad),   C<sub>D,i</sub> = C<sub>L</sub>α<sub>i</sub> = <span class="fr"><span>C<sub>L</sub>²</span><span>πeAR</span></span></div>
+        <div class="eq">a = <span class="fr"><span>a<sub>0</sub></span><span>1 + 57.3a<sub>0</sub>/(πeAR)</span></span> (a<sub>0</sub> per degree),   C<sub>L</sub> = a(α − α<sub>L=0</sub>)</div>
+        <p>The 2-D and 3-D lift curves cross zero at the <strong>same α<sub>L=0</sub></strong>: no lift means no downwash and no correction. Near stall, the 3-D wing reaches its maximum a few degrees later and slightly lower (C<sub>L,max</sub> ≈ 0.9 c<sub>l,max</sub> for a straight wing).</p>
+      </div>
+      <div class="panel">
+        <canvas id="fw-tilt" class="ar-16-10" aria-label="Wing section with freestream, downwash, effective relative wind, lift tilted back and induced drag"></canvas>
+        <div class="controls">
+          <div class="ctl"><label for="fw-a"><span>Geometric α</span> <output id="fw-a-out"></output></label><input type="range" id="fw-a" min="-2" max="16" step="0.25" value="6"></div>
+          <div class="ctl"><label for="fw-ar"><span>Aspect ratio AR</span> <output id="fw-ar-out"></output></label><input type="range" id="fw-ar" min="2" max="30" step="0.1" value="7.5"></div>
+          <div class="ctl"><label for="fw-e"><span>Span efficiency e</span> <output id="fw-e-out"></output></label><input type="range" id="fw-e" min="0.5" max="1" step="0.01" value="0.8"></div>
+          <div class="ctl"><span class="lbl">Airfoil</span><select class="sel" id="fw-af" aria-label="Airfoil"></select></div>
+        </div>
+        <canvas id="fw-curve" class="ar-16-9" aria-label="2-D airfoil lift curve and 3-D wing lift curve"></canvas>
+        <div class="eqline" id="fw-read" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <h3 class="sub-h">Planform, lift distribution and span efficiency (FW1)</h3>
+    <div class="sec-grid flip">
+      <div class="panel">
+        <div class="chips" id="pf-presets" role="group" aria-label="Planforms"></div>
+        <canvas id="pf-canvas" class="ar-16-9" aria-label="Half-wing planform with spanwise lift distribution compared to elliptical and local lift coefficient showing where stall starts"></canvas>
+        <div class="controls">
+          <div class="ctl"><label for="pf-taper"><span>Taper ratio λ = c<sub>t</sub>/c<sub>r</sub></span> <output id="pf-taper-out"></output></label><input type="range" id="pf-taper" min="0" max="1.5" step="0.01" value="1"></div>
+          <div class="ctl"><label for="pf-ar"><span>Aspect ratio AR</span> <output id="pf-ar-out"></output></label><input type="range" id="pf-ar" min="3" max="20" step="0.1" value="7.5"></div>
+          <div class="ctl"><label for="pf-twist"><span>Washout (tip twist)</span> <output id="pf-twist-out"></output></label><input type="range" id="pf-twist" min="0" max="6" step="0.5" value="0"></div>
+        </div>
+        <canvas id="pf-delta" class="ar-3-1" aria-label="Induced drag factor delta versus taper ratio with the current wing marked"></canvas>
+        <div class="row" id="pf-pill"></div>
+      </div>
+      <div class="prose">
+        <p>Prandtl’s lifting-line theory says an <strong>elliptical lift distribution</strong> gives constant downwash across the span and the least induced drag for a given span and lift: e = 1. Any other distribution has e = 1/(1 + δ) &lt; 1. Full-scale airplanes run about e = 0.7–0.95.</p>
+        <ul>
+          <li><strong>Taper:</strong> a taper ratio around 0.35–0.4 comes closest to elliptical. Rectangular wings (λ = 1) are a few percent worse; pointed wings (λ → 0) are much worse.</li>
+          <li><strong>Where it stalls first:</strong> the section with the highest local c<sub>l</sub> stalls first. A rectangular wing stalls at the <em>root</em>, so the ailerons near the tips keep working, which is why trainers like the Cessna 172 use them. Highly tapered and swept wings tend to stall at the <em>tips</em>.</li>
+          <li><strong>Twist:</strong> washout (less incidence at the tip) moves the stall inboard without giving up taper. The F/A-18 uses twist; the XF-91 tried inverse taper instead, which hurt span efficiency, roll rate and weight.</li>
+          <li><strong>Elliptical wings</strong> (Spitfire) are efficient but stall evenly along the span, are hard to build, leave little room inside, and complicate control surfaces.</li>
+          <li><strong>Aspect ratio:</strong> induced drag ∝ 1/AR. Supersonic airplanes run 2–4 (F-104 2.45, F-15 3.0), transports 8–12 (A350 9.03), the U-2 14.3, gliders 20–50 (ETA 51.3). High AR costs structural weight and roll rate.</li>
+        </ul>
+        <p class="hint">The lift distribution uses Schrenk’s approximation (average of the planform shape and an ellipse); δ uses the Nita &amp; Scholz (2012) fit for an unswept planar wing, extrapolated beyond λ = 1. Washout is approximate.</p>
+      </div>
+    </div>
+
+    <div class="ref-grid">
+      <div class="ref-card">
+        <h3>Non-planar wings (slide 23, Kroo/NASA)</h3>
+        <p>Multipliers on e for an elliptically loaded planar wing. If your wing doesn’t start at e = 1, multiply its e by the factor.</p>
+        <div class="table-wrap compact-t">
+          <table class="data">
+            <thead><tr><th>Configuration</th><th>e factor</th><th>Configuration</th><th>e factor</th></tr></thead>
+            <tbody>
+              <tr><td>Box wing</td><td>1.46</td><td>C-wing</td><td>1.45</td></tr>
+              <tr><td>Winglets</td><td>1.41</td><td>End plates</td><td>1.38</td></tr>
+              <tr><td>Biplane</td><td>1.36</td><td>X-wing</td><td>1.33</td></tr>
+              <tr><td>Split tips</td><td>1.32</td><td>Winglets with endplates</td><td>1.20</td></tr>
+              <tr><td>Joint tips</td><td>1.05</td><td>Large dihedral</td><td>1.03</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="ref-card">
+        <h3>Why aren’t all airplanes box wings?</h3>
+        <ul>
+          <li>Induced drag depends on C<sub>L</sub>, e <em>and</em> AR. A biplane’s higher e doesn’t make up for doubling the wing area, and neither wing works as well as it would alone.</li>
+          <li>For a fixed wing area, more span (higher AR) usually beats a winglet: Practice Set problem 8 works it out. The Boeing 777X chose a longer span with folding tips instead of winglets.</li>
+          <li>The 737 carries big winglets because gate width limits its span. F-16s carry wingtip missiles in peacetime partly because the fins act like winglets.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 08 DRAG POLAR ======================= -->
+<section id="polar">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">08 · Aircraft drag polar (FW3–FW5)</span>
+      <h2>From wing drag polar to whole-aircraft drag polar</h2>
+      <p class="lede">Lowercase means 2-D, uppercase means 3-D. The two polars look alike but count drag differently. It’s all about accounting.</p>
+    </div>
+    <div class="two">
+      <div class="panel">
+        <h3>Wing drag polar</h3>
+        <div class="eq big">C<sub>D,wing</sub> = c<sub>d</sub> + <span class="fr"><span>C<sub>L</sub>²</span><span>π e AR</span></span></div>
+        <ul class="prose" style="padding-left:1.2em;margin:0">
+          <li><strong>c<sub>d</sub></strong>, profile drag, from the 2-D chart: skin friction, pressure drag at zero lift, and pressure drag variation with lift. It is the airfoil’s viscous drag.</li>
+          <li><strong>C<sub>L</sub>²/(πeAR)</strong>, induced drag: only the increase in drag due to the finite span (downwash).</li>
+          <li><strong>e</strong> = span efficiency factor (planform; 1 for elliptical).</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>Whole-aircraft drag polar</h3>
+        <div class="eq big">C<sub>D</sub> = C<sub>D0</sub> + <span class="fr"><span>C<sub>L</sub>²</span><span>π e<sub>0</sub> AR</span></span> = C<sub>D0</sub> + kC<sub>L</sub>²</div>
+        <div class="eq">k = <span class="fr"><span>1</span><span>π e<sub>0</sub> AR</span></span></div>
+        <ul class="prose" style="padding-left:1.2em;margin:0">
+          <li><strong>C<sub>D0</sub></strong>, parasite or zero-lift drag: all drag that is <em>independent</em> of lift, for <em>all</em> components (skin friction and zero-lift pressure drag, protuberance, interference, wave). It does <em>not</em> include pressure drag that varies with lift. Treated as constant below about Mach 0.7.</li>
+          <li><strong>kC<sub>L</sub>²</strong>, lift-dependent drag (often loosely called “induced drag”): all drag that depends on lift, from every component, including pressure drag variation with lift.</li>
+          <li><strong>e<sub>0</sub></strong> = Oswald efficiency factor: wing induced drag plus the other lift-dependent effects (fuselage and so on), so e<sub>0</sub> &lt; e.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:18px">
+      <div class="panel-title"><h3>Drag breakdown: whole aircraft (slide 28)</h3></div>
+      <div class="dtree">
+        <div class="dnode root"><span class="t">Aircraft drag  C<sub>D</sub></span></div>
+        <div class="lvl two-col">
+          <div class="dnode par"><span class="t">Parasite (zero-lift) drag  C<sub>D0</sub></span>
+            <ul>
+              <li>Skin friction drag <span class="tag-v">viscous</span></li>
+              <li>Pressure drag at zero lift <span class="tag-v">viscous</span></li>
+              <li>Wave drag (transonic and supersonic) <span class="tag-i">inviscid</span></li>
+              <li>“All else”: protuberance (excrescence) and interference drag</li>
+            </ul>
+          </div>
+          <div class="dnode ind"><span class="t">Lift-dependent drag  kC<sub>L</sub>²</span>
+            <ul>
+              <li>Induced drag (downwash) <span class="tag-i">inviscid</span></li>
+              <li>All other lift-dependent drag, including pressure drag variation with lift <span class="tag-v">viscous</span></li>
+            </ul>
+          </div>
+        </div>
+        <p class="hint">Interference drag: measure the fuselage alone and the wing alone, then together. The together number is bigger, and the difference is interference drag.</p>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:18px" id="dp-panel">
+      <div class="panel-title"><h3>Drag polar explorer</h3><div class="chips" id="dp-ac" role="group" aria-label="Aircraft"></div></div>
+      <div class="two">
+        <canvas id="dp-polar" class="ar-4-3" aria-label="Aircraft drag polar, drag coefficient versus lift coefficient, with parasite and lift-dependent parts and the maximum L/D tangent"></canvas>
+        <canvas id="dp-drag" class="ar-4-3" aria-label="Drag versus airspeed showing parasite, induced and total drag"></canvas>
+      </div>
+      <div class="legend" style="margin-top:10px">
+        <span><i class="line" style="background:var(--par)"></i><span class="t">parasite: C<sub>D0</sub>; drag C<sub>D0</sub>qS ∝ V²</span></span>
+        <span><i class="line" style="background:var(--ind)"></i><span class="t">lift-dependent: kC<sub>L</sub>²; drag kW²/(qS) ∝ 1/V²</span></span>
+        <span><i class="line" style="background:var(--ink)"></i>total</span>
+        <span><i class="line" style="background:var(--accent)"></i><span class="t">(L/D)<sub>max</sub> tangent and minimum drag</span></span>
+      </div>
+      <div class="controls">
+        <div class="ctl"><label for="dp-cd0"><span>C<sub>D0</sub></span> <output id="dp-cd0-out"></output></label><input type="range" id="dp-cd0" min="0.008" max="0.06" step="0.001" value="0.032"></div>
+        <div class="ctl"><label for="dp-k"><span>k = 1/(πe<sub>0</sub>AR)</span> <output id="dp-k-out"></output></label><input type="range" id="dp-k" min="0.02" max="0.2" step="0.0001" value="0.058"></div>
+        <div class="ctl"><label for="dp-w"><span>Weight W</span> <output id="dp-w-out"></output></label><input type="range" id="dp-w" min="1000" max="5000" step="50" value="2200"></div>
+        <div class="ctl"><label for="dp-s"><span>Wing area S</span> <output id="dp-s-out"></output></label><input type="range" id="dp-s" min="80" max="400" step="0.1" value="174"></div>
+        <div class="ctl"><label for="dp-h"><span>Altitude</span> <output id="dp-h-out"></output></label><input type="range" id="dp-h" min="0" max="25000" step="500" value="8000"></div>
+        <div class="ctl"><label for="dp-v"><span>Airspeed</span> <output id="dp-v-out"></output></label><input type="range" id="dp-v" min="60" max="400" step="0.1" value="205.4"></div>
+      </div>
+      <div class="readouts" id="dp-read"></div>
+      <p class="hint" id="dp-note"></p>
+    </div>
+    <div class="ref-grid">
+      <div class="ref-card">
+        <h3>What the shapes mean</h3>
+        <ul>
+          <li>The polar is a parabola that starts at C<sub>D0</sub> when C<sub>L</sub> = 0 (the simplified form assumes minimum drag at zero lift).</li>
+          <li>The line from the origin tangent to the polar touches it at <strong>(L/D)<sub>max</sub> = 1/(2√(kC<sub>D0</sub>))</strong>, where C<sub>L</sub> = √(C<sub>D0</sub>/k). That is the point where parasite and lift-dependent drag are equal.</li>
+          <li>In dimensional drag vs V, parasite drag grows with V² and induced drag falls with 1/V². Slow flight is dominated by induced drag, fast flight by parasite drag. An A300 has about 90% induced drag at takeoff and about 25% in cruise (slide 34).</li>
+          <li>Cambered-airfoil form (lab design code, not exams): C<sub>D</sub> = C<sub>D0</sub> + k<sub>1</sub>C<sub>L</sub>² + k<sub>2</sub>C<sub>L</sub>, with k<sub>2</sub> = −2k<sub>1</sub>C<sub>L,minD</sub>, so minimum drag sits at a positive lift.</li>
+        </ul>
+      </div>
+      <div class="ref-card">
+        <h3>Drag polar examples (subsonic, Brandt)</h3>
+        <div class="table-wrap compact-t">
+          <table class="data" id="dp-table">
+            <thead><tr><th>Aircraft</th><th>C<sub>D0</sub></th><th>k</th><th>(L/D)<sub>max</sub></th><th>C<sub>L</sub> at (L/D)<sub>max</sub></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 09 WORKED PROBLEMS ======================= -->
+<section id="problems">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">09 · Worked problems</span>
+      <h2>Practice Set 1, problems 4–9, and the lecture examples</h2>
+      <p class="lede">Each one uses the equation sheet and the data package tables. Chart readings are marked ≈; yours may differ a little, so carry your own reading through. The “Open in…” buttons load each problem into the matching explorer.</p>
+    </div>
+
+    <article class="prob">
+      <header class="prob-head">
+        <span class="eyebrow">Problem 4 · FM4, FM7, VBL2, VBL3, VBL5, VBL6</span>
+        <h3>P-51 “Voodoo”: wing geometry, Reynolds number and laminar fraction</h3>
+        <button type="button" class="btn ghost" data-load="bl:p51">Open in the boundary-layer explorer</button>
+      </header>
+      <div class="prob-grid">
+        <div class="prob-given">
+          <h4>Given</h4>
+          <ul class="kv">
+            <li><span>b</span><span>37.0 ft</span></li>
+            <li><span>c<sub>r</sub>, λ</span><span>9.2 ft, 0.5</span></li>
+            <li><span>V</span><span>531.53 mph</span></li>
+            <li><span>Sea level</span><span>ρ = 0.002377, μ = 3.737×10⁻⁷</span></li>
+          </ul>
+          <h4>Equations</h4>
+          <div class="eq">S = <span class="fr"><span>b</span><span>2</span></span>c<sub>r</sub>(1 + λ),  AR = <span class="fr"><span>b²</span><span>S</span></span></div>
+          <div class="eq">c̄ = <span class="fr"><span>2</span><span>3</span></span>c<sub>r</sub><span class="fr"><span>1 + λ + λ²</span><span>1 + λ</span></span>,  ȳ = <span class="fr"><span>b</span><span>6</span></span><span class="fr"><span>1 + 2λ</span><span>1 + λ</span></span></div>
+          <div class="eq">Re = <span class="fr"><span>ρVc̄</span><span>μ</span></span>,  x<sub>cr</sub> = <span class="fr"><span>Re<sub>cr</sub>μ</span><span>ρV</span></span>,  Re<sub>cr</sub> ≈ 5×10⁵</div>
+        </div>
+        <div class="prob-solve">
+          <h4>Solve</h4>
+          <ol class="work">
+            <li>c<sub>t</sub> = λc<sub>r</sub> = <b>4.6 ft</b>; S = (37/2)(9.2)(1.5) = <b>255.3 ft²</b>; AR = 37²/255.3 = <b>5.36</b>.</li>
+            <li>c̄ = (2/3)(9.2)(1 + 0.5 + 0.25)/(1.5) = <b>7.16 ft</b>; ȳ = (37/6)(2/1.5) = <b>8.22 ft</b> from the centerline. Unswept, so the MAC’s a.c. sits at c̄/4 behind its leading edge.</li>
+            <li>V = 531.53 × 1.467 = <b>779.8 ft/s</b>.</li>
+            <li>Re = (0.002377)(779.8)(7.16)/(3.737×10⁻⁷) = <b>3.55×10⁷</b>.</li>
+            <li>x<sub>cr</sub> = (5×10⁵)(3.737×10⁻⁷)/((0.002377)(779.8)) = <b>0.101 ft ≈ 1.2 in</b>, which is <b>1.4%</b> of the MAC.</li>
+          </ol>
+          <div class="answer"><span class="eyebrow">Answer</span><p>S ≈ 255 ft², AR ≈ 5.36, c̄ ≈ 7.16 ft at ȳ ≈ 8.22 ft, Re ≈ 3.5×10⁷, and only about <b>1.4%</b> of the MAC is laminar by the flat-plate estimate.</p></div>
+          <p class="note">The real P-51 laminar-flow airfoil kept a favorable pressure gradient over much of the chord, so it held laminar flow much longer than a flat plate would. The flat-plate number is a lower bound.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="prob">
+      <header class="prob-head">
+        <span class="eyebrow">Problem 5 · FP1.2, FM5, FM7, FM8, VBL2, VBL3</span>
+        <h3>Matching Reynolds number in a 1/10-scale tunnel test</h3>
+        <button type="button" class="btn ghost" data-load="sim:p5">Open in the similarity check</button>
+      </header>
+      <div class="prob-grid">
+        <div class="prob-given">
+          <h4>Given</h4>
+          <ul class="kv">
+            <li><span>Full scale</span><span>10,000 ft, 150 kt</span></li>
+            <li><span>c (full)</span><span>5 ft</span></li>
+            <li><span>Model</span><span>1/10, c = 0.5 ft</span></li>
+            <li><span>Tunnel</span><span>Boulder, 5,000 ft</span></li>
+          </ul>
+          <h4>Equation</h4>
+          <div class="eq">Re<sub>model</sub> = Re<sub>full</sub>  ⟹  V<sub>m</sub> = Re<sub>full</sub><span class="fr"><span>μ<sub>m</sub></span><span>ρ<sub>m</sub>c<sub>m</sub></span></span>,   M = <span class="fr"><span>V</span><span>a</span></span></div>
+        </div>
+        <div class="prob-solve">
+          <h4>Solve</h4>
+          <ol class="work">
+            <li>10,000 ft: ρ = 0.001756, μ = 3.534×10⁻⁷, a = 1077.4 ft/s. V = 150 × 1.69 = <b>253.5 ft/s</b>.</li>
+            <li>Re<sub>full</sub> = (0.001756)(253.5)(5)/(3.534×10⁻⁷) = <b>6.30×10⁶</b>; M<sub>full</sub> = 253.5/1077.4 = <b>0.235</b>.</li>
+            <li>5,000 ft: ρ = 0.002048, μ = 3.637×10⁻⁷, a = 1097.1 ft/s.</li>
+            <li>V<sub>m</sub> = (6.30×10⁶)(3.637×10⁻⁷)/((0.002048)(0.5)) = <b>2,237 ft/s</b>.</li>
+            <li>M<sub>m</sub> = 2237/1097.1 = <b>2.04</b>.</li>
+          </ol>
+          <div class="answer"><span class="eyebrow">Answer</span><p>The tunnel would need about <b>2,240 ft/s, Mach 2.0</b>. The model would be supersonic, with shock waves the real airplane (M ≈ 0.24) never sees, so you can’t match Re and Mach together this way.</p></div>
+          <p class="note">The fixes are expensive: a full-scale tunnel (NASA’s National Full-Scale Aerodynamics Complex), a pressurized or cryogenic tunnel that raises ρ/μ, or a different fluid.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="prob">
+      <header class="prob-head">
+        <span class="eyebrow">Problem 6 · FM5, FM6, APD1, APD2</span>
+        <h3>Learjet NACA 65-210 at α = 6°, Re = 9×10⁶</h3>
+        <button type="button" class="btn ghost" data-load="chart:p6">Open in the chart reader</button>
+      </header>
+      <div class="prob-grid">
+        <div class="prob-given">
+          <h4>Given</h4>
+          <ul class="kv">
+            <li><span>Airfoil</span><span>NACA 65-210 (pp. 23–24)</span></li>
+            <li><span>α, Re</span><span>6°, 9.0×10⁶</span></li>
+          </ul>
+          <h4>How to read it</h4>
+          <p>Page 23: follow α = 6° up to the clean lift line and read c<sub>l</sub>. Take two points on the straight part for a<sub>0</sub>. Page 24: at that c<sub>l</sub>, go up to the ◇ (9×10⁶) curve and read c<sub>d</sub>.</p>
+        </div>
+        <div class="prob-solve">
+          <h4>Solve</h4>
+          <ol class="work">
+            <li>Lift line: c<sub>l</sub> = 0 at α ≈ −1.5° and c<sub>l</sub> ≈ 0.8 at α = 6°, so <b>c<sub>l</sub> ≈ 0.80</b>.</li>
+            <li>a<sub>0</sub> = Δc<sub>l</sub>/Δα ≈ (0.80 − 0)/(6 − (−1.5)) ≈ <b>0.107 per degree</b> (close to 2π/rad = 0.11/°).</li>
+            <li>Drag polar at c<sub>l</sub> = 0.8, Re 9×10⁶: <b>c<sub>d</sub> ≈ 0.0074</b>.</li>
+            <li>The drag bucket minimum is ≈ 0.0036, and at minimum drag almost all of it is skin friction. Assume friction stays near that value, so at 6° the rest, 0.0074 − 0.0036 ≈ 0.0038, is pressure drag.</li>
+          </ol>
+          <div class="answer"><span class="eyebrow">Answer</span><p>c<sub>l</sub> ≈ 0.80, a<sub>0</sub> ≈ 0.107/°, c<sub>d</sub> ≈ 0.0074. Roughly <b>half skin friction, half pressure drag</b> at 6°, versus almost all skin friction at the bottom of the bucket.</p></div>
+          <p class="note">There is no single exact answer for the split. What matters is the reasoning: friction is roughly constant, and the rise off the bucket is pressure drag from the thickening, separating boundary layer.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="prob">
+      <header class="prob-head">
+        <span class="eyebrow">Problem 7 · FW1, FW2</span>
+        <h3>Learjet wing: C<sub>L</sub>, C<sub>D</sub> and the induced share</h3>
+        <button type="button" class="btn ghost" data-load="wing:p7">Open in the finite-wing explorer</button>
+      </header>
+      <div class="prob-grid">
+        <div class="prob-given">
+          <h4>Given</h4>
+          <ul class="kv">
+            <li><span>S, AR</span><span>21.5 m², 5</span></li>
+            <li><span>e</span><span>0.9</span></li>
+            <li><span>α</span><span>6°</span></li>
+            <li><span>From #6</span><span>a<sub>0</sub> ≈ 0.107/°, α<sub>L=0</sub> ≈ −1.5°, c<sub>d</sub> ≈ 0.0074</span></li>
+          </ul>
+          <h4>Equations</h4>
+          <div class="eq">a = <span class="fr"><span>a<sub>0</sub></span><span>1 + 57.3a<sub>0</sub>/(πeAR)</span></span>,  C<sub>L</sub> = a(α − α<sub>L=0</sub>)</div>
+          <div class="eq">C<sub>D</sub> = c<sub>d</sub> + <span class="fr"><span>C<sub>L</sub>²</span><span>πeAR</span></span></div>
+        </div>
+        <div class="prob-solve">
+          <h4>Solve</h4>
+          <ol class="work">
+            <li>πeAR = π(0.9)(5) = <b>14.14</b>.</li>
+            <li>a = 0.107/(1 + 57.3 × 0.107/14.14) = 0.107/1.434 = <b>0.0746 per degree</b>.</li>
+            <li>C<sub>L</sub> = 0.0746 × (6 − (−1.5)) = <b>0.560</b>, lower than the airfoil’s 0.80 at the same angle.</li>
+            <li>C<sub>D,i</sub> = 0.560²/14.14 = <b>0.0222</b>; C<sub>D</sub> = 0.0074 + 0.0222 = <b>0.0296</b>.</li>
+            <li>Induced share = 0.0222/0.0296 = <b>75%</b>.</li>
+          </ol>
+          <div class="answer"><span class="eyebrow">Answer</span><p>C<sub>L</sub> ≈ 0.56, C<sub>D</sub> ≈ 0.030, and about <b>three quarters</b> of the wing drag is induced. That is expected for a low-aspect-ratio wing at a fairly high lift coefficient.</p></div>
+          <p class="note">The problem says to reuse c<sub>d</sub> from #6 (read at c<sub>l</sub> = 0.8). Strictly, the wing’s sections work at about C<sub>L</sub> ≈ 0.56, where c<sub>d</sub> ≈ 0.006. That would push the induced share to about 79%.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="prob">
+      <header class="prob-head">
+        <span class="eyebrow">Problem 8 · FW1</span>
+        <h3>More span or winglets?</h3>
+      </header>
+      <div class="prob-grid">
+        <div class="prob-given">
+          <h4>Given</h4>
+          <ul class="kv">
+            <li><span>S</span><span>20 m² (held constant)</span></li>
+            <li><span>b, e</span><span>10 m, 0.7</span></li>
+            <li><span>W, V</span><span>13,600 N, 50 m/s</span></li>
+            <li><span>Altitude</span><span>3 km: ρ = 0.90926</span></li>
+            <li><span>A</span><span>b + 2 m</span></li>
+            <li><span>B</span><span>e × 1.41</span></li>
+          </ul>
+          <h4>Equation</h4>
+          <div class="eq">D<sub>i</sub> = q S <span class="fr"><span>C<sub>L</sub>²</span><span>πeAR</span></span>,  C<sub>L</sub> = <span class="fr"><span>W</span><span>qS</span></span>  (same for both options)</div>
+        </div>
+        <div class="prob-solve">
+          <h4>Solve</h4>
+          <ol class="work">
+            <li>q = ½(0.90926)(50²) = <b>1,136.6 Pa</b>; C<sub>L</sub> = 13,600/(1,136.6 × 20) = <b>0.598</b>.</li>
+            <li>Baseline: AR = 10²/20 = 5. D<sub>i</sub> = (1,136.6)(20)(0.598²)/(π × 0.7 × 5) = <b>740 N</b>.</li>
+            <li>Option A: b = 12 m, AR = 144/20 = 7.2. D<sub>i</sub> = <b>514 N</b> (−30.6%).</li>
+            <li>Option B: e = 0.7 × 1.41 = 0.987. D<sub>i</sub> = <b>525 N</b> (−29.1%).</li>
+          </ol>
+          <div class="answer"><span class="eyebrow">Answer</span><p><b>Option A</b>, the longer span, gives the bigger cut. Since D<sub>i</sub> ∝ 1/(eAR), compare the multipliers directly: AR × 1.44 beats e × 1.41.</p></div>
+          <p class="note">Winglets win when span is capped (gate width, hangars) or when the added bending moment of a longer wing costs too much structure.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="prob">
+      <header class="prob-head">
+        <span class="eyebrow">Problem 9 · PQ3, FW3, FW4, FW5</span>
+        <h3>Cessna 180 at 155 kt, 10,000 ft: C<sub>L</sub>, C<sub>D</sub> and drag</h3>
+        <button type="button" class="btn ghost" data-load="polar:c180">Open in the drag polar explorer</button>
+      </header>
+      <div class="prob-grid">
+        <div class="prob-given">
+          <h4>Given</h4>
+          <ul class="kv">
+            <li><span>c<sub>r</sub>, c<sub>t</sub></span><span>5′4″, 3′7″</span></li>
+            <li><span>b</span><span>35′10″</span></li>
+            <li><span>C<sub>D0</sub>, e<sub>0</sub></span><span>0.034, 0.7</span></li>
+            <li><span>W</span><span>2,850 lb</span></li>
+            <li><span>10,000 ft</span><span>ρ = 0.001756</span></li>
+          </ul>
+          <h4>Equations</h4>
+          <div class="eq">S = <span class="fr"><span>b</span><span>2</span></span>(c<sub>r</sub> + c<sub>t</sub>),  C<sub>L</sub> = <span class="fr"><span>W</span><span>qS</span></span>,  C<sub>D</sub> = C<sub>D0</sub> + <span class="fr"><span>C<sub>L</sub>²</span><span>πe<sub>0</sub>AR</span></span>,  D = C<sub>D</sub>qS</div>
+        </div>
+        <div class="prob-solve">
+          <h4>Solve</h4>
+          <ol class="work">
+            <li>Convert: c<sub>r</sub> = 5.333 ft, c<sub>t</sub> = 3.583 ft, b = 35.833 ft. S = (35.833/2)(8.917) = <b>159.8 ft²</b>; AR = 35.833²/159.8 = <b>8.04</b>.</li>
+            <li>V = 155 × 1.69 = <b>262.0 ft/s</b>; q = ½(0.001756)(262.0²) = <b>60.25 lb/ft²</b>.</li>
+            <li>C<sub>L</sub> = 2,850/(60.25 × 159.8) = <b>0.296</b>.</li>
+            <li>C<sub>D</sub> = 0.034 + 0.296²/(π × 0.7 × 8.04) = 0.034 + 0.00496 = <b>0.0390</b>.</li>
+            <li>D = 0.0390 × 60.25 × 159.8 = <b>375 lb</b>: 327 lb parasite and 48 lb lift-dependent.</li>
+          </ol>
+          <div class="answer"><span class="eyebrow">Answer</span><p>C<sub>L</sub> ≈ 0.296, C<sub>D</sub> ≈ 0.0390, D ≈ <b>375 lb</b>. At max cruise speed, parasite drag is about 87% of the total.</p></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="prob">
+      <header class="prob-head">
+        <span class="eyebrow">Lecture example · Finite Wings slide 36</span>
+        <h3>Cessna 172 wing alone: C<sub>L</sub>, α, C<sub>D</sub> and wing drag</h3>
+        <button type="button" class="btn ghost" data-load="wing:c172">Open in the finite-wing explorer</button>
+      </header>
+      <div class="prob-grid">
+        <div class="prob-given">
+          <h4>Given</h4>
+          <ul class="kv">
+            <li><span>e, b, S</span><span>0.74, 36.1 ft, 174 ft²</span></li>
+            <li><span>V, h</span><span>140 mph, 8,000 ft</span></li>
+            <li><span>W</span><span>2,200 lb</span></li>
+            <li><span>8,000 ft</span><span>ρ = 0.001869</span></li>
+            <li><span>Airfoil</span><span>NACA 2412, Re ≈ 5×10⁶</span></li>
+          </ul>
+        </div>
+        <div class="prob-solve">
+          <h4>Solve</h4>
+          <ol class="work">
+            <li>AR = 36.1²/174 = <b>7.49</b>. V = 140 × 1.467 = 205.4 ft/s; q = ½(0.001869)(205.4²) = <b>39.42 lb/ft²</b>.</li>
+            <li>C<sub>L</sub> = 2,200/(39.42 × 174) = <b>0.321</b>.</li>
+            <li>From the 2412 chart (pp. 9–10): a<sub>0</sub> ≈ 0.105/°, α<sub>L=0</sub> ≈ −2.1°. a = 0.105/(1 + 57.3 × 0.105/(π × 0.74 × 7.49)) = <b>0.0780/°</b>.</li>
+            <li>α = C<sub>L</sub>/a + α<sub>L=0</sub> = 0.321/0.0780 − 2.1 = <b>2.0°</b>.</li>
+            <li>c<sub>d</sub> at c<sub>l</sub> ≈ 0.32, Re 5.7×10⁶ curve ≈ <b>0.0062</b>. C<sub>D</sub> = 0.0062 + 0.321²/(π × 0.74 × 7.49) = 0.0062 + 0.0059 = <b>0.0121</b>.</li>
+            <li>D<sub>wing</sub> = 0.0121 × 39.42 × 174 = <b>83 lb</b>.</li>
+          </ol>
+          <div class="answer"><span class="eyebrow">Answer</span><p>C<sub>L</sub> ≈ 0.32 at α ≈ 2.0°, C<sub>D,wing</sub> ≈ 0.012, wing drag ≈ <b>83 lb</b>.</p></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="prob">
+      <header class="prob-head">
+        <span class="eyebrow">Lecture example · Finite Wings slide 37</span>
+        <h3>Cessna 172 whole aircraft: total drag, wing share, and AR = 10</h3>
+        <button type="button" class="btn ghost" data-load="polar:c172">Open in the drag polar explorer</button>
+      </header>
+      <div class="prob-grid">
+        <div class="prob-given">
+          <h4>Given</h4>
+          <ul class="kv">
+            <li><span>e<sub>0</sub>, C<sub>D0</sub></span><span>0.73, 0.032</span></li>
+            <li><span>b, S, W</span><span>36.1 ft, 174 ft², 2,200 lb</span></li>
+            <li><span>V, h</span><span>140 mph, 8,000 ft</span></li>
+          </ul>
+        </div>
+        <div class="prob-solve">
+          <h4>Solve</h4>
+          <ol class="work">
+            <li>Same q and C<sub>L</sub> as above: q = 39.42 lb/ft², C<sub>L</sub> = 0.321, AR = 7.49.</li>
+            <li>C<sub>D</sub> = 0.032 + 0.321²/(π × 0.73 × 7.49) = 0.032 + 0.0060 = <b>0.0380</b>; D = 0.0380 × 39.42 × 174 = <b>261 lb</b>.</li>
+            <li>Wing share = 83/261 = <b>32%</b>. The fuselage, tail, gear and everything else make the other two thirds.</li>
+            <li>AR = 10 with S and e<sub>0</sub> fixed: C<sub>D</sub> = 0.032 + 0.321²/(π × 0.73 × 10) = 0.0365, so D ≈ <b>250 lb</b>.</li>
+          </ol>
+          <div class="answer"><span class="eyebrow">Answer</span><p>D ≈ <b>261 lb</b>, of which the wing is about 32%. Raising AR to 10 saves only about 10 lb here, because at 140 mph parasite drag dominates.</p></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="prob">
+      <header class="prob-head">
+        <span class="eyebrow">Lecture example · Viscous Effects slide 28</span>
+        <h3>Hand-launched glider: Reynolds number in air and in a water tunnel</h3>
+        <button type="button" class="btn ghost" data-load="bl:glider">Open in the boundary-layer explorer</button>
+      </header>
+      <div class="prob-grid">
+        <div class="prob-given">
+          <h4>Given</h4>
+          <ul class="kv">
+            <li><span>b, λ, c<sub>r</sub></span><span>1 m, 0.8, 0.1 m</span></li>
+            <li><span>V</span><span>15 m/s</span></li>
+            <li><span>Boulder, 2 km</span><span>ρ = 1.0066, μ = 1.73×10⁻⁵</span></li>
+            <li><span>Water</span><span>ρ = 1000, μ = 0.001002</span></li>
+          </ul>
+        </div>
+        <div class="prob-solve">
+          <h4>Solve</h4>
+          <ol class="work">
+            <li>c̄ = (2/3)(0.1)(1 + 0.8 + 0.64)/(1.8) = <b>0.0904 m</b>.</li>
+            <li>Air: Re = (1.0066)(15)(0.0904)/(1.73×10⁻⁵) = <b>7.9×10⁴</b>. That is far below 5×10⁵, so the whole chord is laminar, and low-Re laminar separation is the risk.</li>
+            <li>Water: Re = (1000)(15)(0.0904)/(0.001002) = <b>1.35×10⁶</b>. x<sub>cr</sub> = (5×10⁵)(0.001002)/((1000)(15)) = 0.0334 m, so about <b>37%</b> laminar, then turbulent.</li>
+          </ol>
+          <div class="answer"><span class="eyebrow">Answer</span><p>Re ≈ 79,000 in air (all laminar) vs ≈ 1.4 million in water (transition at about 37% chord). Same model, same speed, completely different boundary layer.</p></div>
+          <p class="note">This is why the lecture recommends chords over 100 mm, thin low-camber sections and rounded leading edges for small gliders: keep Re up and avoid fully separated laminar flow.</p>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ======================= 10 QUIZ ======================= -->
+<section id="quiz">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">10 · Check yourself</span>
+      <h2>Concept questions</h2>
+      <p class="lede">The distinctions these lectures care most about: coefficient vs force, transition vs separation vs stall, 2-D vs 3-D, e vs e<sub>0</sub>.</p>
+      <p class="score" id="quiz-score">Score: 0 / 0</p>
+    </div>
+    <div class="quiz" id="quiz-list"></div>
+  </div>
+</section>
+
+<!-- ======================= 11 REFERENCE ======================= -->
+<section id="reference">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">11 · Cheat sheet</span>
+      <h2>Equations, typical values and the usual traps</h2>
+    </div>
+    <div class="ref-grid">
+      <div class="ref-card">
+        <h3>Forces and coefficients</h3>
+        <div class="eq">L = N cos α − A sin α,   D = N sin α + A cos α</div>
+        <div class="eq">l = c<sub>l</sub>q S,  d = c<sub>d</sub>q S,  m = c<sub>m</sub>q S c,   q = ½ρV²</div>
+        <div class="eq">c<sub>l</sub> = a<sub>0</sub>(α − α<sub>L=0</sub>),   a<sub>0</sub> ≈ 2π/rad ≈ 0.11/°</div>
+        <div class="eq">x<sub>cp</sub> = x<sub>ac</sub> − (c<sub>m,ac</sub>/c<sub>l</sub>)c</div>
+      </div>
+      <div class="ref-card">
+        <h3>Viscous flow</h3>
+        <div class="eq">Re = ρVx/μ,   x<sub>cr</sub> = Re<sub>cr</sub>μ/(ρV),   Re<sub>cr</sub> ≈ 5×10⁵ (flat plate)</div>
+        <div class="eq">τ<sub>w</sub> = μ(du/dy)<sub>wall</sub></div>
+        <div class="eq">laminar: δ = 5.0x/√Re<sub>x</sub>, C<sub>f</sub> = 1.328/√Re</div>
+        <div class="eq">turbulent: δ = 0.37x/Re<sub>x</sub><sup>0.2</sup>, C<sub>f</sub> = 0.074/Re<sup>0.2</sup></div>
+        <p class="hint">Profile drag c<sub>d</sub> = skin friction + pressure (form) drag. Both viscous.</p>
+      </div>
+      <div class="ref-card">
+        <h3>Wing geometry and finite wings</h3>
+        <div class="eq">S = (b/2)c<sub>r</sub>(1 + λ),  λ = c<sub>t</sub>/c<sub>r</sub>,  AR = b²/S</div>
+        <div class="eq">c̄ = (2/3)c<sub>r</sub>(1 + λ + λ²)/(1 + λ),  ȳ = (b/6)(1 + 2λ)/(1 + λ)</div>
+        <div class="eq">a = a<sub>0</sub>/(1 + 57.3a<sub>0</sub>/(πeAR)) per °,  C<sub>L</sub> = a(α − α<sub>L=0</sub>)</div>
+        <div class="eq">α<sub>eff</sub> = α − α<sub>i</sub> = α − C<sub>L</sub>/(πeAR),   C<sub>D,wing</sub> = c<sub>d</sub> + C<sub>L</sub>²/(πeAR)</div>
+      </div>
+      <div class="ref-card">
+        <h3>Aircraft drag polar</h3>
+        <div class="eq">C<sub>D</sub> = C<sub>D0</sub> + kC<sub>L</sub>²,  k = 1/(πe<sub>0</sub>AR)</div>
+        <div class="eq">C<sub>D</sub> = C<sub>D0</sub> + k<sub>1</sub>C<sub>L</sub>² + k<sub>2</sub>C<sub>L</sub>,  k<sub>2</sub> = −2k<sub>1</sub>C<sub>L,minD</sub> (lab only)</div>
+        <div class="eq">(L/D)<sub>max</sub> = 1/(2√(kC<sub>D0</sub>)) at C<sub>L</sub> = √(C<sub>D0</sub>/k)</div>
+        <p class="hint">e (span efficiency, wing only, 0.7–0.95) vs e<sub>0</sub> (Oswald, whole airplane, smaller).</p>
+      </div>
+      <div class="ref-card">
+        <h3>Typical values</h3>
+        <ul>
+          <li>a.c. ≈ c/4 subsonic, c/2 supersonic. c<sub>m,ac</sub>: 0 symmetric, about −0.045 for a 2412, −0.09 for a 4412.</li>
+          <li>Boundary-layer thickness: millimeters on a fighter wing, centimeters on a 1 m glider chord, about 1 m on a 200 m ship.</li>
+          <li>Span efficiency e = 0.7–0.95; taper ≈ 0.35–0.4 is closest to elliptical.</li>
+          <li>AR: supersonic 2–4, transports 8–12, gliders 20–50.</li>
+          <li>C<sub>D0</sub>: about 0.032 for a Cessna 172, 0.017 for a 747.</li>
+        </ul>
+      </div>
+      <div class="ref-card">
+        <h3>The usual traps</h3>
+        <ul>
+          <li>Lift ≠ lift coefficient. In level flight L = W at every speed; C<sub>L</sub> changes.</li>
+          <li>Transition ≠ separation ≠ stall.</li>
+          <li>Lowercase (c<sub>l</sub>, c<sub>d</sub>) is 2-D airfoil; uppercase (C<sub>L</sub>, C<sub>D</sub>) is 3-D wing or airplane. The 2-D chart c<sub>d</sub> has no induced drag.</li>
+          <li>Read c<sub>d</sub> against c<sub>l</sub>, not α.</li>
+          <li>a<sub>0</sub> per degree goes with the 57.3 form of the 3-D slope equation; per radian goes without it.</li>
+          <li>Re uses the right length: the MAC for a wing, the diameter for a sphere or cylinder.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Sources: ASEN 2502 lectures (Aero Forces; Viscous Effects and Boundary Layers; Separation and Airfoil Profile Drag; Finite Wings and Drag Polar), the ASEN 2502 Supplemental Data Package (standard atmosphere tables and NACA charts from Abbott &amp; von Doenhoff), and the ASEN 2502 equation sheet. Airfoil curves are smooth fits to those charts; the separation demo uses a Kirchhoff/Beddoes–Leishman separation model; lift distributions use Schrenk’s approximation; span efficiency uses the Nita &amp; Scholz (2012) fit. Drag polar examples are from Brandt via the Finite Wings lecture. Sphere drag curves are schematic, after the golf-ball data on lecture slide 24.</p>
+  </div>
+</footer>
+
+<script src="js/util.js"></script>
+<script src="js/aero/data.js"></script>
+<script src="js/aero/tunnel.js"></script>
+<script src="js/aero/cp.js"></script>
+<script src="js/aero/coef.js"></script>
+<script src="js/aero/chart.js"></script>
+<script src="js/aero/bl.js"></script>
+<script src="js/aero/sep.js"></script>
+<script src="js/aero/wing.js"></script>
+<script src="js/aero/polar.js"></script>
+<script src="js/aero/quiz.js"></script>
+</body>
+</html>
