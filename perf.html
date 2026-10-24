@@ -1,0 +1,954 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Performance &amp; Structures Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=B612+Mono:wght@400;700&family=B612:wght@400;700&display=swap">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/perf.css">
+</head>
+<body>
+
+<nav class="topnav" aria-label="Sections">
+  <div class="wrap">
+    <span class="brand">Performance Lab</span>
+    <div class="navlinks">
+      <a href="#demo">Demonstrator</a>
+      <a href="#sluf">SLUF</a>
+      <a href="#tr">Thrust required</a>
+      <a href="#pr">Power required</a>
+      <a href="#engines">Engine types</a>
+      <a href="#avail">Propulsion models</a>
+      <a href="#glide">Glide</a>
+      <a href="#loads">Loads</a>
+      <a href="#construction">Construction</a>
+      <a href="#wing">Wing structure</a>
+      <a href="#span">Span loading</a>
+      <a href="#aeroel">Aeroelasticity</a>
+      <a href="#materials">Materials</a>
+      <a href="#problems">Worked problems</a>
+      <a href="#quiz">Quiz</a>
+      <a href="#reference">Cheat sheet</a>
+    </div>
+    <div class="crosslinks">
+      <a class="crosslink" id="link-stability" href="index.html">Stability →</a>
+      <a class="crosslink" id="link-aero" href="aero.html">Lift &amp; Drag →</a>
+    </div>
+  </div>
+</nav>
+
+<main>
+<!-- ======================= HERO: DEMONSTRATOR ======================= -->
+<section id="demo" class="hero">
+  <div class="wrap hero-grid">
+    <div class="prose">
+      <span class="eyebrow">ASEN 2502 · Thrust &amp; power curves, propulsion, structures</span>
+      <h1>Performance &amp; Structures Lab</h1>
+      <p class="lede">In straight and level, unaccelerated flight (SLUF), thrust equals drag and lift equals weight. Two curves then decide almost everything: what the airplane <strong>needs</strong> (required) and what the engine can <strong>give</strong> (available). Where they cross and how far apart they are gives the top speed, the slowest level speed, the best climb and the most efficient cruise.</p>
+      <div class="legend">
+        <span><i class="line" style="background:var(--ink)"></i><span class="t">required: T<sub>R</sub> = D, or P<sub>R</sub> = DV</span></span>
+        <span><i class="line" style="background:var(--par)"></i><span class="t">parasite part</span></span>
+        <span><i class="line" style="background:var(--ind)"></i><span class="t">lift-dependent part</span></span>
+        <span><i class="line" style="background:var(--avail)"></i><span class="t">available: T<sub>A</sub> or P<sub>A</sub></span></span>
+        <span><i class="line" style="background:var(--accent)"></i><span class="t">performance points</span></span>
+      </div>
+      <p class="hint">Every curve assumes SLUF at one altitude, one weight and one configuration. Change any of those and you get a new set of curves. Press “Freeze” to keep the current curves as dashed lines, then move a slider to compare, the way the course’s Excel demonstrator compares Aircraft 1 and Aircraft 2.</p>
+    </div>
+    <div class="panel">
+      <div class="row between">
+        <div class="chips" id="dm-ac" role="group" aria-label="Aircraft"></div>
+        <div class="seg" id="dm-view" role="group" aria-label="Curves to show">
+          <button type="button" data-value="thrust" aria-pressed="true">Thrust</button>
+          <button type="button" data-value="power" aria-pressed="false">Power</button>
+        </div>
+      </div>
+      <canvas id="dm-canvas" class="ar-16-10 tall-mobile" aria-label="Thrust or power required and available versus airspeed, with the maximum and minimum level speeds, L/D max, minimum power required and maximum excess thrust or power marked"></canvas>
+      <div class="controls">
+        <div class="ctl"><label for="dm-h"><span>Altitude</span> <output id="dm-h-out"></output></label><input type="range" id="dm-h" min="0" max="40000" step="500" value="8000"></div>
+        <div class="ctl"><label for="dm-w"><span>Weight</span> <output id="dm-w-out"></output></label><input type="range" id="dm-w" min="1600" max="2550" step="10" value="2200"></div>
+        <div class="ctl"><label for="dm-thr"><span>Throttle</span> <output id="dm-thr-out"></output></label><input type="range" id="dm-thr" min="20" max="100" step="1" value="100"></div>
+        <div class="ctl">
+          <span class="lbl">Configuration</span>
+          <div class="seg" id="dm-cfg" role="group" aria-label="Configuration">
+            <button type="button" data-value="clean" aria-pressed="true">Clean</button>
+            <button type="button" data-value="dirty" aria-pressed="false">Dirty (gear + flaps)</button>
+          </div>
+        </div>
+      </div>
+      <div class="row between">
+        <div class="btnrow">
+          <button type="button" class="btn" id="dm-freeze">Freeze as dashed</button>
+          <button type="button" class="btn ghost" id="dm-clear">Clear frozen curves</button>
+        </div>
+        <span class="hint" id="dm-frozen"></span>
+      </div>
+      <div class="readouts wide" id="dm-read" aria-live="polite"></div>
+      <p class="hint" id="dm-note"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 01 SLUF ======================= -->
+<section id="sluf">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">01 · SLUF and the 2-D equations of motion (TP1, TP2)</span>
+      <h2>From six degrees of freedom to T = D and L = W</h2>
+      <p class="lede">A rigid airplane has six degrees of freedom: three translations (x, y, z) and three rotations (roll, pitch, yaw). The body axes, moments and control surfaces are the same ones you met in stability; the <a href="index.html#axes" id="link-axes">Stability Lab axes section</a> has the 3-D view. Performance throws most of that away on purpose.</p>
+    </div>
+    <div class="sec-grid">
+      <div class="prose">
+        <h3>The simplifying assumptions</h3>
+        <ul>
+          <li>Treat the airplane as a <strong>rigid-body point mass</strong>: translations only, no rotations.</li>
+          <li><strong>No lateral translation</strong> (2-D, symmetric flight) and <strong>no wind</strong>.</li>
+          <li><strong>Steady, unaccelerated flight (SUF)</strong>: all accelerations are zero, so dV/dt = 0 and there is no curved path (V²/r = 0).</li>
+          <li><strong>Level (SLUF)</strong>: flight path angle θ ≈ 0. The thrust line is close to the flight path, so the thrust angle α<sub>T</sub> ≈ 0.</li>
+        </ul>
+        <div class="eq">General 2-D, along the path:  T cos α<sub>T</sub> − D − W sin θ = m <span class="fr"><span>dV</span><span>dt</span></span></div>
+        <div class="eq">General 2-D, across the path:  L + T sin α<sub>T</sub> − W cos θ = m <span class="fr"><span>V²</span><span>r</span></span></div>
+        <div class="eq">SUF (α<sub>T</sub> ≈ 0):  T = D + W sin θ,   L = W cos θ</div>
+        <div class="eq big">SLUF:  T = D,   L = W</div>
+        <div class="callout warn">
+          <span class="eyebrow">When α<sub>T</sub> ≈ 0 fails</span>
+          <p>High angle of attack (slow flight, takeoff rotation), thrust-vectoring fighters, and engines mounted at a big angle to the flight path. Set α<sub>T</sub> to 15° in the diagram: part of the thrust now holds the airplane up, so the wing needs less lift.</p>
+        </div>
+        <div class="two">
+          <div class="ref-card">
+            <h4>Static performance (no accelerations)</h4>
+            <ul><li>Range</li><li>Endurance</li><li>Rate of climb, time to climb</li><li>Ceilings</li><li>Maximum velocity</li></ul>
+          </div>
+          <div class="ref-card">
+            <h4>Dynamic performance</h4>
+            <ul><li>Takeoff and landing</li><li>Turning</li><li>Energy maneuverability</li></ul>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-title"><h3>Forces in steady flight</h3><span class="pill stable" id="eom-pill">SLUF</span></div>
+        <div class="fbd-wrap" id="eom-fbd"></div>
+        <div class="controls">
+          <div class="ctl"><label for="eom-th"><span>Flight path angle θ</span> <output id="eom-th-out"></output></label><input type="range" id="eom-th" min="-10" max="20" step="0.5" value="0"></div>
+          <div class="ctl"><label for="eom-at"><span>Thrust angle α<sub>T</sub></span> <output id="eom-at-out"></output></label><input type="range" id="eom-at" min="0" max="20" step="0.5" value="0"></div>
+          <div class="ctl"><label for="eom-v"><span>Airspeed</span> <output id="eom-v-out"></output></label><input type="range" id="eom-v" min="70" max="140" step="1" value="105"></div>
+        </div>
+        <div class="eqline wrap" id="eom-read" aria-live="polite"></div>
+        <p class="hint">Cessna 172 numbers: W = 2,200 lb at 8,000 ft with the lecture drag polar. The diagram solves the two SUF equations for T and L at each setting.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 02 THRUST REQUIRED ======================= -->
+<section id="tr">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">02 · Thrust required and L/D<sub>max</sub> (TP3, TP4, TP7)</span>
+      <h2>Thrust required is just drag</h2>
+      <p class="lede">You don’t need to reproduce the derivation, but you do need to see that the thrust-required curve is the drag of the airplane in SLUF, and that it has two parts that move in opposite directions as you speed up.</p>
+    </div>
+    <div class="sec-grid">
+      <div class="prose">
+        <h3>Three equations, one curve</h3>
+        <ol class="howto">
+          <li>Level flight: L = W = C<sub>L</sub>qS, so <strong>C<sub>L</sub> = W/(qS)</strong>. Slower flight means a bigger C<sub>L</sub>.</li>
+          <li>Drag polar: C<sub>D</sub> = C<sub>D0</sub> + kC<sub>L</sub>².</li>
+          <li>Drag: D = C<sub>D</sub>qS = qSC<sub>D0</sub> + kC<sub>L</sub>²qS. Put in C<sub>L</sub> from step 1:</li>
+        </ol>
+        <div class="eq big">T<sub>R</sub> = D = <span class="c-par">½ρV²SC<sub>D0</sub></span> + <span class="c-ind"><span class="fr"><span>2kW²</span><span>ρV²S</span></span></span></div>
+        <p><span class="c-par"><strong>Parasite drag</strong></span> grows with V². <span class="c-ind"><strong>Drag due to lift</strong></span> falls with 1/V², because at high speed you need only a small C<sub>L</sub>. Their sum has a minimum.</p>
+        <div class="eq">T<sub>R</sub> = <span class="fr"><span>W</span><span>L/D</span></span> = <span class="fr"><span>W</span><span>C<sub>L</sub>/C<sub>D</sub></span></span>,  so  T<sub>R,min</sub> = <span class="fr"><span>W</span><span>(L/D)<sub>max</sub></span></span></div>
+        <div class="eq big">L/D<sub>max</sub> occurs at  C<sub>D0</sub> = kC<sub>L</sub>²  →  C<sub>L</sub> = √(C<sub>D0</sub>/k)</div>
+        <div class="eq big">(L/D)<sub>max</sub> = <span class="fr"><span>1</span><span>2√(kC<sub>D0</sub>)</span></span></div>
+        <p>In words: <strong>at the speed for L/D<sub>max</sub>, parasite drag equals drag due to lift.</strong> The speed itself comes from L = W: V<sub>L/D</sub> = √(2W/(ρSC<sub>L</sub>)).</p>
+        <div class="callout warn">
+          <span class="eyebrow">Don’t confuse the thrust curve with the drag polar</span>
+          <p>The drag polar (right chart) is C<sub>L</sub> against C<sub>D</sub>. L/D<sub>max</sub> is where a line from the origin just touches it. The thrust curve (left chart) is pounds against airspeed. L/D<sub>max</sub> is its lowest point. Same flight condition, two different pictures; drag the speed slider and watch the dot move on both.</p>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="row between">
+          <div class="chips" id="tr-ac" role="group" aria-label="Aircraft"></div>
+          <span class="pill neutral" id="tr-pill">At L/D max</span>
+        </div>
+        <canvas id="tr-curve" class="ar-16-9" aria-label="Thrust required versus airspeed with parasite and lift-dependent parts and the current speed marked"></canvas>
+        <canvas id="tr-polar" class="ar-16-9" aria-label="Drag polar, lift coefficient versus drag coefficient, with the tangent from the origin and the current point"></canvas>
+        <div class="controls">
+          <div class="ctl"><label for="tr-v"><span>Airspeed</span> <output id="tr-v-out"></output></label><input type="range" id="tr-v" min="0" max="1" step="0.001" value="0.4"></div>
+        </div>
+        <div class="readouts wide" id="tr-read" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 03 POWER REQUIRED ======================= -->
+<section id="pr">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">03 · Power required and the backside of the power curve (TP5)</span>
+      <h2>Power is thrust times speed</h2>
+      <p class="lede">Multiply every point on the thrust curve by its airspeed and you get the power-required curve. The V³ in the parasite term skews it, so its lowest point sits at a lower speed than L/D<sub>max</sub>.</p>
+    </div>
+    <div class="sec-grid flip">
+      <div class="panel">
+        <div class="row between">
+          <div class="chips" id="pr-ac" role="group" aria-label="Aircraft"></div>
+          <span class="pill neutral" id="pr-pill">Front side</span>
+        </div>
+        <canvas id="pr-curve" class="ar-16-10" aria-label="Power required versus airspeed with the minimum power point, the tangent from the origin at L/D max, and the backside region shaded"></canvas>
+        <div class="controls">
+          <div class="ctl"><label for="pr-v"><span>Airspeed</span> <output id="pr-v-out"></output></label><input type="range" id="pr-v" min="0" max="1" step="0.001" value="0.35"></div>
+        </div>
+        <div class="readouts wide" id="pr-read" aria-live="polite"></div>
+      </div>
+      <div class="prose">
+        <div class="eq big">P<sub>R</sub> = T<sub>R</sub>V = <span class="c-par">½ρV³SC<sub>D0</sub></span> + <span class="c-ind"><span class="fr"><span>2kW²</span><span>ρVS</span></span></span></div>
+        <div class="eq big">P<sub>R,min</sub> occurs at  3C<sub>D0</sub> = kC<sub>L</sub>²  →  C<sub>L</sub> = √(3C<sub>D0</sub>/k)</div>
+        <p>In words: <strong>at minimum power required, drag due to lift is three times parasite drag.</strong> Since C<sub>L</sub> is √3 times bigger than at L/D<sub>max</sub>, the speed is smaller by 3<sup>1/4</sup>:</p>
+        <div class="eq">V<sub>P<sub>R</sub>,min</sub> = V<sub>L/D</sub> / 3<sup>1/4</sup> ≈ 0.76 V<sub>L/D</sub></div>
+        <p>To derive it yourself (not done in class): T<sub>R</sub> = W·C<sub>D</sub>/C<sub>L</sub>, P<sub>R</sub> = T<sub>R</sub>V, and V = √(2W/(ρSC<sub>L</sub>)) from W = C<sub>L</sub>qS. That gives P<sub>R</sub> ∝ C<sub>D</sub>/C<sub>L</sub><sup>3/2</sup>, smallest where C<sub>L</sub><sup>3/2</sup>/C<sub>D</sub> is largest.</p>
+        <p>A line from the origin to any point on the P<sub>R</sub> curve has slope P<sub>R</sub>/V = T<sub>R</sub>. The flattest such line just touches the curve at <strong>L/D<sub>max</sub></strong>, which is why the tangent marks it.</p>
+        <div class="callout">
+          <span class="eyebrow">The backside of the power curve</span>
+          <p>Faster than V<sub>P<sub>R</sub>,min</sub> (the front side), slowing down needs less power, which is what you expect. Slower than it (the backside, shaded), slowing down needs <em>more</em> power, because drag due to lift is climbing faster than parasite drag is falling. On the backside, raising the nose to slow down makes the airplane sink unless you add power. Slow approaches to landing live here, and so do many stall-and-sink accidents.</p>
+        </div>
+        <p class="hint">Jets are usually discussed with thrust curves and props with power curves, because a jet’s thrust and a prop’s power stay roughly constant with speed (section 05).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 04 ENGINE TYPES ======================= -->
+<section id="engines">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">04 · Propulsion systems (PROP1–PROP3, JET1–JET3)</span>
+      <h2>A lot of air a little faster, or a little air a lot faster</h2>
+      <p class="lede">Every engine makes thrust by speeding up air. Props and big fans move a lot of air and speed it up a little: low <strong>specific thrust</strong> (thrust per unit mass flow, T/ṁ) and low <strong>specific fuel consumption</strong>. Turbojets and ramjets move less air and speed it up a lot: high specific thrust, high SFC. In this class “prop” means piston props and turboprops, and “jet” means anything with an inlet around the fan.</p>
+    </div>
+    <div class="sec-grid">
+      <div class="panel">
+        <div class="chips" id="en-type" role="group" aria-label="Engine type"></div>
+        <canvas id="en-canvas" class="ar-16-9" aria-label="Animated cross-section of the selected engine type with the bypass and core air streams"></canvas>
+        <div class="legend">
+          <span><i class="line" style="background:var(--jet)"></i><span class="t">air that bypasses the core (propeller or fan stream)</span></span>
+          <span><i class="line" style="background:var(--par)"></i><span class="t">core air: compressed, burned, expanded</span></span>
+        </div>
+        <dl class="facts" id="en-info"></dl>
+      </div>
+      <div class="prose">
+        <h3>Why moving more air is more efficient</h3>
+        <p>Thrust is the change in the air’s momentum: <strong>T ≈ ṁ(V<sub>e</sub> − V<sub>∞</sub>)</strong>, where V<sub>e</sub> is the exit velocity. The same thrust can come from a big ṁ with a small velocity change or a small ṁ with a big one. The kinetic energy left in the exhaust, ½ṁ(V<sub>e</sub> − V<sub>∞</sub>)², is wasted, and it grows with the square of the velocity change. So for the same thrust, accelerating more air by less wastes less energy and burns less fuel.</p>
+        <div class="panel">
+          <div class="panel-title"><h3>Same thrust, different mass flow</h3><div class="chips" id="mo-presets" role="group" aria-label="Mass flow examples"></div></div>
+          <div class="controls">
+            <div class="ctl"><label for="mo-mdot"><span>Mass flow ṁ</span> <output id="mo-mdot-out"></output></label><input type="range" id="mo-mdot" min="0" max="1" step="0.001" value="0.5"></div>
+            <div class="ctl"><label for="mo-v0"><span>Flight speed V<sub>∞</sub></span> <output id="mo-v0-out"></output></label><input type="range" id="mo-v0" min="50" max="280" step="5" value="230"></div>
+          </div>
+          <div class="cmp" id="mo-bars"></div>
+          <div class="eqline wrap" id="mo-read" aria-live="polite"></div>
+        </div>
+        <p class="hint">Thrust is held at 100 kN (about one airliner engine at cruise climb). η<sub>prop</sub> = 2/(1 + V<sub>e</sub>/V<sub>∞</sub>) is the Froude propulsive efficiency, the fraction of the jet power that becomes useful thrust power TV<sub>∞</sub>. Pressure thrust and fuel mass are ignored.</p>
+      </div>
+    </div>
+
+    <h3 class="sub-h">Propulsion cycle comparison (slide 37)</h3>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Cycle</th><th>Specific thrust (T/ṁ)</th><th>Specific fuel consumption</th><th>Uses</th></tr></thead>
+        <tbody>
+          <tr><td>Ramjet / scramjet</td><td><b class="c-stable">Great:</b> no compressor to power, so all the air’s energy goes to thrust.</td><td><b class="c-unstable">Horrible:</b> not efficient, especially at low speed.</td><td>High Mach (ramjet M &gt; 3, scramjet M &gt; 5): missiles, hypersonic vehicles.</td></tr>
+          <tr><td>Afterburning turbojet</td><td><b class="c-stable">Good:</b> some energy goes to the compressor, so not all mass flow makes thrust.</td><td><b class="c-unstable">Bad:</b> thrust comes from a big velocity increase through the core, which takes a lot of fuel.</td><td>Early supersonic aircraft and supersonic missiles.</td></tr>
+          <tr><td>Afterburning turbofan</td><td><b class="c-marginal">OK:</b> energy runs the compressor and a bypass fan.</td><td><b class="c-stable">Good:</b> bypass air moves more mass for the same fuel, and fresh bypass air feeds the afterburner.</td><td>Most current fighters: supersonic thrust with better efficiency than a turbojet.</td></tr>
+          <tr><td>High-bypass turbofan</td><td><b class="c-unstable">Bad:</b> a lot of energy goes to the big fan; thrust is limited by fan tip speed at high speed.</td><td><b class="c-stable">Great:</b> huge mass flow for little fuel. Moving a lot of air a little is more efficient than the reverse.</td><td>Subsonic to transonic, long range and endurance: airliners, cargo, special mission aircraft, cruise missiles.</td></tr>
+          <tr><td>Turboprop / piston prop</td><td><b class="c-unstable">Horrible:</b> like a high-bypass fan without an inlet, so prop tip speed limits are reached earlier.</td><td><b class="c-stable">Great:</b> at low speeds, for the same reason as the high-bypass fan.</td><td>Low subsonic, long range and endurance where speed matters less: commuters, cargo, trainers.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sec-grid" style="margin-top:28px">
+      <div class="prose">
+        <h3>Pick the engine for the mission (PROP1)</h3>
+        <p>The chart shows roughly how fast each type can usefully go (Raymer’s propulsion system speed limits). The order from bottom to top is also the order of <strong>increasing specific thrust and increasing SFC</strong>. Pick the lowest bar that still reaches your design Mach number, and you get the best fuel efficiency that can do the job.</p>
+        <ul>
+          <li>Trainer or commuter cruising at M 0.3–0.5: piston prop or turboprop.</li>
+          <li>Airliner at M 0.8–0.85: high-bypass turbofan.</li>
+          <li>Fighter that must reach M 1.6–2: low-bypass turbofan with afterburner.</li>
+          <li>Cruise at M 3–5 or above: ramjet or scramjet, which need another engine (or a booster) to get up to speed.</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <canvas id="en-mach" class="ar-16-10" aria-label="Horizontal bars showing the useful Mach range of each propulsion type, from piston props to rockets"></canvas>
+        <p class="hint">Approximate ranges after Raymer, <em>Aircraft Design</em>, Fig. 10.2. AB = afterburning. The scramjet’s upper end is still being researched.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 05 PROPULSION MODELS ======================= -->
+<section id="avail">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">05 · Thrust and power available models (PROP4–PROP6, JET4–JET5)</span>
+      <h2>How thrust and power available change with speed and altitude</h2>
+      <p class="lede">The course uses three simple models. All of them scale with the density ratio σ = ρ<sub>alt</sub>/ρ<sub>SL</sub>: thinner air means less mass flow, so less thrust and power.</p>
+    </div>
+    <div class="sec-grid">
+      <div class="prose">
+        <h3 class="c-prop">Propeller-driven aircraft</h3>
+        <p>Piston engines are rated in <strong>shaft (brake) horsepower</strong>, which already includes the engine’s thermal efficiency. Convert to ft·lb/s or watts: <strong>1 hp = 550 ft·lb/s = 746 W</strong>. The propeller turns shaft power into thrust power with efficiency η<sub>p</sub> (≈ 0.8 as a rule of thumb; modern 6-blade turboprops do better).</p>
+        <div class="eq">P<sub>A</sub> = η<sub>p</sub>P<sub>shaft</sub>,   P<sub>A,alt</sub> = η<sub>p</sub>P<sub>shaft,SL</sub>(ρ<sub>alt</sub>/ρ<sub>SL</sub>)</div>
+        <div class="eq">T<sub>A,alt</sub> = P<sub>shaft,SL</sub> <span class="fr"><span>ρ<sub>alt</sub></span><span>ρ<sub>SL</sub></span></span> <span class="fr"><span>η<sub>p</sub></span><span>V<sub>∞</sub></span></span></div>
+        <p>So prop <strong>power available is roughly constant with speed</strong>, and <strong>thrust available decreases with speed</strong>. It is largest at zero speed (the simple formula blows up there; real static thrust is finite) and falls off fast as the tip speed approaches sonic. That’s why props are discussed in terms of power, not thrust.</p>
+        <h3 class="c-jet">Jet aircraft</h3>
+        <div class="eq">Turbojet / turbofan:  T<sub>A,alt</sub> = T<sub>A,SL</sub>(ρ<sub>alt</sub>/ρ<sub>SL</sub>)</div>
+        <div class="eq"><span class="c-ab">Afterburning:</span>  T<sub>A,alt</sub> = T<sub>A,SL</sub>(ρ<sub>alt</sub>/ρ<sub>SL</sub>)(1 + 0.7M)</div>
+        <div class="eq">P<sub>A</sub> = T<sub>A</sub>V<sub>∞</sub></div>
+        <p>Jet <strong>thrust available is relatively constant with speed</strong> (the afterburning model rises with Mach number), so jet <strong>power available grows linearly with speed</strong>.</p>
+        <div class="callout">
+          <span class="eyebrow">Electric motors</span>
+          <p>The prop model works for electric motors too: use the motor’s shaft power. Unlike a piston engine, an electric motor doesn’t lose power with altitude (no air needed), so you would drop the σ factor on P<sub>shaft</sub>; the propeller still feels the thinner air.</p>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="row between">
+          <div class="chips" id="av-show" role="group" aria-label="Models to show"></div>
+          <div class="seg" id="av-view" role="group" aria-label="Quantity">
+            <button type="button" data-value="thrust" aria-pressed="true">Thrust available</button>
+            <button type="button" data-value="power" aria-pressed="false">Power available</button>
+          </div>
+        </div>
+        <canvas id="av-curve" class="ar-16-10" aria-label="Thrust or power available versus airspeed for a propeller, a turbojet or turbofan and an afterburning engine"></canvas>
+        <div class="controls">
+          <div class="ctl"><label for="av-h"><span>Altitude</span> <output id="av-h-out"></output></label><input type="range" id="av-h" min="0" max="40000" step="500" value="10000"></div>
+          <div class="ctl"><label for="av-v"><span>Read at airspeed</span> <output id="av-v-out"></output></label><input type="range" id="av-v" min="20" max="1000" step="0.5" value="253.5"></div>
+          <div class="ctl"><label for="av-shp"><span class="c-prop">Prop: shaft power at sea level</span> <output id="av-shp-out"></output></label><input type="range" id="av-shp" min="100" max="8000" step="5" value="5290"></div>
+          <div class="ctl"><label for="av-eta"><span class="c-prop">Prop efficiency η<sub>p</sub></span> <output id="av-eta-out"></output></label><input type="range" id="av-eta" min="0.5" max="0.92" step="0.01" value="0.8"></div>
+          <div class="ctl"><label for="av-tsl"><span class="c-jet">Jet: thrust at sea level</span> <output id="av-tsl-out"></output></label><input type="range" id="av-tsl" min="1000" max="40000" step="10" value="17460"></div>
+        </div>
+        <div class="readouts wide" id="av-read" aria-live="polite"></div>
+        <p class="hint">The afterburning curve uses the same sea-level thrust as the jet curve so you can compare shapes; a real afterburner rating is higher than the dry rating. Defaults are the C-295 (two 2,645 shp turboprops) and CRJ-200 (two 8,730 lb turbofans) from the lecture example.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 06 GLIDE ======================= -->
+<section id="glide">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">06 · Power-off glide (TP8)</span>
+      <h2>Glide angle, range and sink rate from the drag polar</h2>
+      <p class="lede">With no thrust, the only way to balance drag is to tilt the flight path down and let a component of weight pull the airplane forward. The Perlan 2 glider set its altitude records doing exactly this, riding mountain waves to 76,124 ft.</p>
+    </div>
+    <div class="sec-grid flip">
+      <div class="panel">
+        <div class="chips" id="gl-ac" role="group" aria-label="Aircraft"></div>
+        <canvas id="gl-hodo" class="ar-16-10" aria-label="Sink rate versus horizontal speed, with the best glide tangent from the origin and the minimum sink point"></canvas>
+        <canvas id="gl-path" class="ar-3-1" aria-label="Side view of the glide path from the current altitude to the ground"></canvas>
+        <div class="controls">
+          <div class="ctl"><label for="gl-h"><span>Starting height above ground</span> <output id="gl-h-out"></output></label><input type="range" id="gl-h" min="1000" max="30000" step="500" value="8000"></div>
+          <div class="ctl"><label for="gl-v"><span>Airspeed</span> <output id="gl-v-out"></output></label><input type="range" id="gl-v" min="0" max="1" step="0.001" value="0.3"></div>
+        </div>
+        <div class="readouts wide" id="gl-read" aria-live="polite"></div>
+      </div>
+      <div class="prose">
+        <div class="eq">Along the path:  D = W sin γ.   Perpendicular:  L = W cos γ</div>
+        <div class="eq big">tan γ = <span class="fr"><span>D</span><span>L</span></span> = <span class="fr"><span>1</span><span>L/D</span></span>,   R = <span class="fr"><span>h</span><span>tan γ</span></span> = h·(L/D)</div>
+        <div class="eq">Sink rate  V<sub>v</sub> = V sin γ</div>
+        <ul>
+          <li><strong>Flattest glide and longest range</strong> at (L/D)<sub>max</sub>: C<sub>D0</sub> = kC<sub>L</sub>². Range doesn’t depend on weight, only on L/D (weight changes the speed, not the angle).</li>
+          <li><strong>Minimum sink rate</strong> (longest time aloft) at the minimum-power condition: 3C<sub>D0</sub> = kC<sub>L</sub>². Sink rate × W is the power gravity supplies, so least power required means least sink.</li>
+          <li>On the hodograph (sink rate against horizontal speed), the line from the origin with the shallowest slope touches the curve at best glide. The top of the curve is minimum sink.</li>
+        </ul>
+        <p class="hint">Small-angle form: C<sub>L</sub> ≈ W/(qS). Range and time aloft use the starting density; a real glide speeds up slightly in true airspeed as it climbs down into denser air at the same C<sub>L</sub>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 07 LOADS ======================= -->
+<section id="loads">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">07 · Aircraft loads (STR1)</span>
+      <h2>What the structure has to survive</h2>
+      <p class="lede">Designers consider many loads: airloads (maneuvers, gusts, control deflections, buffet), inertia loads, power plant loads (thrust, torque, gyroscopic), landing, takeoff (catapult, aborts), taxi bumps, towing, jacking, pressurization, bird strikes and crashes. For wings, the one that usually sizes the structure is the <strong>lift load</strong> from maneuvers and gusts.</p>
+    </div>
+    <div class="dual">
+      <div class="panel">
+        <div class="panel-title"><h3>Transport (L-1011): critical loads</h3></div>
+        <table class="mini-table">
+          <thead><tr><th>Part</th><th>Critical load</th></tr></thead>
+          <tbody>
+            <tr><td>Wing</td><td>Positive maneuver and static gust (up-bending); negative maneuver and braking; positive dynamic gust</td></tr>
+            <tr><td>Wing root</td><td>Taxi: engine and fuel weight with no lift to hold it up</td></tr>
+            <tr><td>Aileron and outer wing</td><td>Aileron roll</td></tr>
+            <tr><td>Horizontal tail</td><td>Positive dynamic gust, negative maneuver, negative gust, buffet</td></tr>
+            <tr><td>Vertical tail</td><td>Yaw maneuver and lateral gust</td></tr>
+            <tr><td>Fuselage</td><td>Positive maneuver, landing, taxi, jacking and towing; lateral maneuver</td></tr>
+          </tbody>
+        </table>
+        <p class="hint">Gusts matter a lot for big, flexible transports. Even taxiing can size the wing root.</p>
+      </div>
+      <div class="panel">
+        <div class="panel-title"><h3>Fighter (X-29): critical loads</h3></div>
+        <table class="mini-table">
+          <thead><tr><th>Part</th><th>Critical load</th></tr></thead>
+          <tbody>
+            <tr><td>Inboard wing, canard, fuselage, nose boom</td><td>n<sub>z</sub> = 8.0g pull-up maneuver (buckling inboard)</td></tr>
+            <tr><td>Control surfaces</td><td>n<sub>z</sub> = 8g at M 0.90</td></tr>
+            <tr><td>Outboard wing</td><td>Stiffness (aeroelastic)</td></tr>
+            <tr><td>Canopy</td><td>Bird strike, operating pressure</td></tr>
+            <tr><td>Vertical tail, aft fuselage</td><td>Yaw at M 0.9; flutter and acoustic loads</td></tr>
+            <tr><td>Inlet duct</td><td>Duct waviness, hammershock</td></tr>
+            <tr><td>Landing gear</td><td>Spring back, drift landing, 3-point level landing at max sink</td></tr>
+          </tbody>
+        </table>
+        <p class="hint"><strong>Load factor n</strong> = L/W, the number of g’s. Most fighter structure is sized by the 8g pull-up, a <strong>maneuver load</strong>.</p>
+      </div>
+    </div>
+
+    <div class="sec-grid" style="margin-top:28px">
+      <div class="prose">
+        <h3>Load factor limits (FAR 23)</h3>
+        <table class="mini-table">
+          <thead><tr><th>Category</th><th>Positive limit</th><th>Negative limit</th></tr></thead>
+          <tbody>
+            <tr><td>Normal</td><td class="num">+3.8g</td><td class="num">−1.5g</td></tr>
+            <tr><td>Utility</td><td class="num">+4.5g</td><td class="num">−2.0g</td></tr>
+            <tr><td>Aerobatic</td><td class="num">+6.0g</td><td class="num">−3.0g</td></tr>
+            <tr><td>Flaps extended (typical)</td><td class="num">+1.5g</td><td class="num">0g</td></tr>
+          </tbody>
+        </table>
+        <p>These are <strong>limit loads</strong>, the most the airplane should ever see in service. The structure must carry 1.5 × the limit load (the <strong>ultimate load</strong>, a factor of safety of 1.5) without failing.</p>
+        <p>In a level, coordinated turn the wing has to hold up the weight <em>and</em> pull the airplane around the turn, so <strong>n = 1/cos φ</strong>. A 60° bank is 2g. A normal-category airplane hits its 3.8g limit at about 75° of bank.</p>
+        <p>The V-n diagram combines both limits. At low speed the wing stalls before it can make enough lift to overload the structure: n<sub>max</sub> = qSC<sub>L,max</sub>/W. Above the <strong>maneuvering speed V<sub>A</sub></strong> = V<sub>stall</sub>√n<sub>limit</sub>, a full pull can break the airplane instead.</p>
+      </div>
+      <div class="panel">
+        <div class="row between">
+          <div class="chips" id="vn-cat" role="group" aria-label="Category"></div>
+          <span class="pill stable" id="vn-pill">Inside the envelope</span>
+        </div>
+        <canvas id="vn-canvas" class="ar-16-10" aria-label="V-n diagram with stall curves, limit load factors, maneuvering speed and the current point"></canvas>
+        <div class="controls">
+          <div class="ctl"><label for="vn-v"><span>Airspeed</span> <output id="vn-v-out"></output></label><input type="range" id="vn-v" min="40" max="190" step="1" value="110"></div>
+          <div class="ctl"><label for="vn-phi"><span>Bank angle in a level turn</span> <output id="vn-phi-out"></output></label><input type="range" id="vn-phi" min="0" max="82" step="1" value="45"></div>
+        </div>
+        <div class="readouts wide" id="vn-read" aria-live="polite"></div>
+        <p class="hint">Cessna 172-like numbers at sea level: W = 2,200 lb, S = 174 ft², C<sub>L,max</sub> = 1.6 (and −0.8 inverted). The dive speed V<sub>D</sub> = 180 kt is illustrative.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 08 CONSTRUCTION ======================= -->
+<section id="construction">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">08 · Types of aircraft structure (STR3)</span>
+      <h2>Truss, monocoque and semi-monocoque</h2>
+    </div>
+    <div class="sec-grid">
+      <div class="panel">
+        <div class="chips" id="fu-type" role="group" aria-label="Construction type"></div>
+        <canvas id="fu-canvas" class="ar-16-9" aria-label="Drawing of a fuselage section built as a truss, a monocoque shell or a semi-monocoque shell"></canvas>
+        <div class="legend" id="fu-legend"></div>
+        <dl class="facts" id="fu-info"></dl>
+      </div>
+      <div class="prose">
+        <p><strong>Truss</strong> (welded steel tube, early aircraft and many light planes): longerons and diagonal web members carry everything. Strong and light, but the diagonals fill the inside and the shape needs a separate fairing.</p>
+        <p><strong>Monocoque</strong> (“single shell”): the skin carries all the stresses, held in shape by formers and bulkheads. Lots of internal space and a clean aerodynamic shape, but the skin has to be thick, so it’s heavy.</p>
+        <p><strong>Semi-monocoque</strong>, by far the most common: the skin still carries the airloads (and shear), while <strong>stringers</strong> (and sometimes heavier <strong>longerons</strong>) carry the bending, and the <strong>formers/frames</strong> keep the shape and take the torsion loads, per the lecture notes. Each part does one job well, so the shell can be thin.</p>
+        <h3>Where the heavy frames go</h3>
+        <p><strong>Bulkheads</strong> sit where big loads enter the fuselage: wing carry-through, landing gear, engine mounts, the tail, and the pressure bulkheads at each end of the cabin. Variations include keelsons (with longerons), stringer-only shells and longeron-only shells.</p>
+        <h3>Wing carry-through</h3>
+        <p>The wing doesn’t stop at the fuselage. Options are a <strong>wing-box carry-through</strong> (the box runs straight through), <strong>ring frames</strong> (heavy frames take the wing loads around the cabin), a <strong>bending beam</strong>, or a <strong>strut-braced</strong> wing like the Cessna 172. This is a big reason airliners are low-wing: passengers sit above the cargo hold, so the box passes under the cabin floor.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 09 WING STRUCTURE ======================= -->
+<section id="wing">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">09 · Wing structure and the torsion box (STR2, STR4)</span>
+      <h2>Spars, ribs, skin and stringers</h2>
+      <p class="lede">A typical wing is a <strong>two-spar box</strong>: front spar at 20–30% chord, rear spar at 60–70% chord, closed by the upper and lower skins. Fuel usually sits inside the box. The space ahead of and behind it holds the high-lift devices, their machinery and the control surfaces. Pick a part to see what it carries, then pick a load to see which parts react it.</p>
+    </div>
+    <div class="sec-grid">
+      <div class="panel">
+        <div class="chips" id="wb-part" role="group" aria-label="Wing component"></div>
+        <canvas id="wb-section" class="ar-16-9" aria-label="Wing cross-section showing front and rear spars with caps and webs, stringers, skin and a rib with lightening holes"></canvas>
+        <div class="row between">
+          <div class="seg" id="wb-load" role="group" aria-label="Load case">
+            <button type="button" data-value="none" aria-pressed="true">Parts only</button>
+            <button type="button" data-value="bend" aria-pressed="false">Bending</button>
+            <button type="button" data-value="shear" aria-pressed="false">Shear</button>
+            <button type="button" data-value="torsion" aria-pressed="false">Torsion</button>
+            <button type="button" data-value="pressure" aria-pressed="false">Air pressure</button>
+          </div>
+        </div>
+        <canvas id="wb-beam" class="ar-3-1" aria-label="Front view of the half wing as a cantilever beam bending under lift, with the upper spar cap in compression and the lower cap in tension"></canvas>
+        <div class="controls">
+          <div class="ctl"><label for="wb-n"><span>Load factor n</span> <output id="wb-n-out"></output></label><input type="range" id="wb-n" min="-1.5" max="3.8" step="0.1" value="2.5"></div>
+          <div class="ctl"><span class="lbl">Load path</span><div class="row"><button type="button" class="btn ghost" id="wb-path">Trace the load path</button></div></div>
+        </div>
+        <div class="stepper" id="wb-steps" aria-live="polite"></div>
+        <dl class="facts" id="wb-info"></dl>
+      </div>
+      <div class="prose">
+        <table class="mini-table">
+          <thead><tr><th>Part</th><th>Carries</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Spar caps</strong> (flanges)</td><td>Spanwise <strong>bending</strong> as axial loads: under lift the upper cap is in <span class="c-comp">compression</span> and the lower cap in <span class="c-tens">tension</span>.</td></tr>
+            <tr><td><strong>Shear webs</strong></td><td>Vertical <strong>shear</strong>. With the skins they close the torsion box.</td></tr>
+            <tr><td><strong>Web stiffeners</strong></td><td>Keep the thin web from <strong>buckling</strong>; also attach the ribs.</td></tr>
+            <tr><td><strong>Ribs</strong></td><td>Chordwise loads (bending, shear); <strong>maintain the airfoil shape</strong>; break the skin and stringers into short panels; feed air loads into the spars.</td></tr>
+            <tr><td><strong>Skin</strong></td><td>Takes the <strong>pressure (air) loads</strong> and passes them to the stringers and ribs; carries <strong>torsion</strong> as shear flow around the closed box; helps with bending.</td></tr>
+            <tr><td><strong>Stringers</strong> (stiffeners)</td><td>Stiffen the skin against buckling and carry part of the bending. Integrally stiffened skins machine them into the panel.</td></tr>
+          </tbody>
+        </table>
+        <div class="callout">
+          <span class="eyebrow">Why a closed box</span>
+          <p>An open section (a single spar, or a C shape) twists easily. Closing it with two webs and two skins makes a <strong>torsion box</strong>: torque flows around the perimeter as a nearly constant shear flow, and the box is many times stiffer in twist for the same material. That stiffness is what keeps aileron reversal and flutter (section 11) away.</p>
+        </div>
+        <p>On top of flight loads, the wing structure has to make room for high-lift devices, landing gear, fuel, hard points, nacelles, and sometimes variable sweep, folding tips or a delta planform.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 10 SPAN LOADING ======================= -->
+<section id="span">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">10 · Wing force distributions</span>
+      <h2>Why engines and fuel go in the wings</h2>
+      <p class="lede">The ideal lift distribution is elliptic, and real wings get close at their design condition. The ideal <em>weight</em> distribution would be elliptic too, so that each slice of wing carries its own weight and nothing bends. It isn’t: most of the weight is in the fuselage, so the lift has to be carried in to the root, and the root bending moment sizes the wing.</p>
+    </div>
+    <div class="sec-grid flip">
+      <div class="panel">
+        <div class="row between">
+          <div class="seg" id="sp-case" role="group" aria-label="Case">
+            <button type="button" data-value="flight" aria-pressed="true">In flight</button>
+            <button type="button" data-value="taxi" aria-pressed="false">Taxiing</button>
+          </div>
+          <span class="pill stable" id="sp-pill"></span>
+        </div>
+        <canvas id="sp-canvas" class="ar-4-3" aria-label="Half-span load, shear force and bending moment diagrams for a transport wing with engine and fuel weight"></canvas>
+        <div class="legend">
+          <span><i class="line" style="background:var(--ind)"></i><span class="t">lift</span></span>
+          <span><i class="line" style="background:var(--par)"></i><span class="t">weight × n</span></span>
+          <span><i class="line" style="background:var(--ink)"></i><span class="t">net load</span></span>
+          <span><i class="line" style="background:var(--ink-3)"></i><span class="t">dashed: bare wing (no fuel or engine on it)</span></span>
+        </div>
+        <div class="controls">
+          <div class="ctl"><label for="sp-n"><span>Load factor n</span> <output id="sp-n-out"></output></label><input type="range" id="sp-n" min="0.5" max="2.5" step="0.1" value="1"></div>
+          <div class="ctl"><label for="sp-eng"><span>Engine position</span> <output id="sp-eng-out"></output></label><input type="range" id="sp-eng" min="0" max="0.6" step="0.01" value="0.33"></div>
+          <div class="ctl"><label for="sp-fuel"><span>Fuel in the wings</span> <output id="sp-fuel-out"></output></label><input type="range" id="sp-fuel" min="0" max="100" step="1" value="70"></div>
+        </div>
+        <div class="readouts wide" id="sp-read" aria-live="polite"></div>
+      </div>
+      <div class="prose">
+        <p>Weight hung on the wing pushes down right where lift pushes up, so less lift has to be carried in to the root. That <strong>bending relief</strong> is why fuel is stored in the wings and why airliners hang their engines there: in flight, the engine’s weight offsets lift and the wing can be lighter.</p>
+        <p>The catch comes on the ground. While taxiing there is no lift, so the same engines and fuel bend the wing <em>down</em>, and bumps multiply it. The wing root of an airplane with wing-mounted engines has to be reinforced for taxi loads, which gives back part of the weight saving.</p>
+        <ul>
+          <li>Engine slider at 0 puts the engines on the fuselage (like a rear-engine bizjet): no relief in flight.</li>
+          <li>Moving the engines outboard gives more relief, until flutter, ground clearance and engine-out yaw push back.</li>
+          <li>Switch to “Taxiing” to see the root bending flip sign.</li>
+        </ul>
+        <p class="hint">Illustrative twin-jet transport: W = 500,000 lb, span 200 ft, taper 0.25, wing structure 50,000 lb, two 20,000 lb engines and nacelles, up to 200,000 lb of wing fuel spread in proportion to tank depth. The wing carries all the lift, with an elliptic distribution. Load factor multiplies lift and inertia together.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 11 AEROELASTICITY ======================= -->
+<section id="aeroel">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">11 · Aeroelasticity</span>
+      <h2>Aircraft structures are flexible</h2>
+      <p class="lede">Structures are designed and allowed to bend; a sailplane wing visibly flexes in flight. Aeroelasticity is what happens when air loads bend or twist the structure, and the bent structure changes the air loads.</p>
+    </div>
+    <div class="sec-grid">
+      <div class="prose">
+        <h3>High-speed control reversal (B-47)</h3>
+        <p>Lowering an aileron adds lift at the trailing edge, which also makes a nose-down pitching moment on that part of the wing. A flexible wing twists nose-down under that moment, which <em>removes</em> lift. Twist grows with dynamic pressure q, so at some <strong>reversal speed</strong> the twist cancels the aileron completely, and above it the net rolling moment is the opposite of what the pilot commanded. On the swept, very flexible B-47, crews were trained to use opposite aileron at high speed.</p>
+        <div class="eq">Aileron effectiveness  ≈  <span class="fr"><span>1 − q/q<sub>R</sub></span><span>1 − q/q<sub>D</sub></span></span>,   q<sub>R</sub> ∝ torsional stiffness</div>
+        <p class="hint">Typical-section model: q<sub>R</sub> is the reversal dynamic pressure and q<sub>D</sub> the torsional divergence pressure. Stiffening the wing (a closed torsion box) raises both. Spoilers, inboard ailerons and fly-by-wire mixing are the usual fixes.</p>
+      </div>
+      <div class="panel">
+        <canvas id="ar-curve" class="ar-16-9" aria-label="Aileron effectiveness versus airspeed falling to zero at the reversal speed"></canvas>
+        <canvas id="ar-sec" class="ar-3-1" aria-label="Wing section with the aileron deflected down, the extra lift and the nose-down twist"></canvas>
+        <div class="controls">
+          <div class="ctl"><label for="ar-k"><span>Torsional stiffness</span> <output id="ar-k-out"></output></label><input type="range" id="ar-k" min="40" max="200" step="1" value="100"></div>
+          <div class="ctl"><label for="ar-v"><span>Airspeed</span> <output id="ar-v-out"></output></label><input type="range" id="ar-v" min="0" max="650" step="1" value="300"></div>
+        </div>
+        <div class="readouts wide" id="ar-read" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <div class="sec-grid flip" style="margin-top:28px">
+      <div class="panel">
+        <div class="row between">
+          <span class="pill stable" id="fl-pill">Stable: disturbances die out</span>
+          <button type="button" class="btn" id="fl-kick">Hit it with a gust</button>
+        </div>
+        <canvas id="fl-canvas" class="ar-16-10" aria-label="Animated wing section bending and twisting after a gust, with a time history of plunge and pitch"></canvas>
+        <div class="controls">
+          <div class="ctl"><label for="fl-v"><span>Airspeed</span> <output id="fl-v-out"></output></label><input type="range" id="fl-v" min="0" max="500" step="1" value="200"></div>
+          <div class="ctl"><label for="fl-x"><span>Mass center behind the elastic axis</span> <output id="fl-x-out"></output></label><input type="range" id="fl-x" min="-10" max="20" step="0.5" value="5"></div>
+        </div>
+        <canvas id="fl-map" class="ar-3-1" aria-label="Flutter speed versus mass center position, with the current settings marked"></canvas>
+        <div class="readouts wide" id="fl-read" aria-live="polite"></div>
+      </div>
+      <div class="prose">
+        <h3>Flutter</h3>
+        <p>Flutter is a self-excited oscillation: bending and twisting couple through the air loads so that each cycle pulls energy out of the airstream. Below the <strong>flutter speed</strong> a gust dies out; above it the oscillation grows until something breaks, often in seconds. The lecture’s photo shows a large B-17 model losing its elevator to flutter.</p>
+        <p>The key ingredient is where the <strong>mass center</strong> sits relative to the <strong>hinge line</strong> (for a control surface) or the <strong>elastic axis</strong> (for a wing section). When the mass is <em>behind</em> it, the section’s inertia makes it twist the wrong way as it bounces, and flutter appears at a speed that drops as the mass moves aft. Moving the mass forward with a <strong>mass balance</strong> (like the PC-9’s horn balance) removes it. Slop or free play in the control linkage makes it worse.</p>
+        <p>Drag the mass center ahead of the elastic axis: the section no longer flutters, and the only speed limit left is torsional divergence, a static twist-off.</p>
+        <p class="hint">Model: 2-degree-of-freedom typical section (plunge and pitch) with quasi-steady Theodorsen aerodynamics (C(k) = 1), sea-level air, chord 2 m, elastic axis at 40% chord, natural frequencies 8.8 Hz in bending and 17.5 Hz in torsion. The animation runs in slow motion. Real flutter clearance uses unsteady aerodynamics and flight tests.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 12 MATERIALS ======================= -->
+<section id="materials">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">12 · Materials (STR5)</span>
+      <h2>Aluminium, steel, titanium and composites</h2>
+      <p class="lede">For a structure that has to fly, what matters is strength and stiffness <em>per unit weight</em>. Plotting those two against each other shows why airframes moved from aluminium toward composites, and a surprise: aluminium, steel and titanium all have almost the same stiffness per pound.</p>
+    </div>
+    <div class="sec-grid">
+      <div class="panel">
+        <canvas id="mt-ashby" class="ar-4-3" aria-label="Log-log chart of specific strength versus specific stiffness for aerospace metals, composites and woods"></canvas>
+        <div class="legend">
+          <span><i style="background:var(--metal)"></i><span class="t">metals</span></span>
+          <span><i style="background:var(--accent)"></i><span class="t">composites</span></span>
+          <span><i style="background:var(--wood)"></i><span class="t">woods (glider builds)</span></span>
+        </div>
+        <p class="hint">Typical room-temperature values; real numbers vary with alloy, temper, layup and grain. Composite values are for carbon/epoxy; “quasi-isotropic” is a layup that is equally stiff in all in-plane directions.</p>
+      </div>
+      <div class="prose">
+        <div class="table-wrap compact-t">
+          <table class="data">
+            <thead><tr><th>Material</th><th class="nocase">ρ (g/cm³)</th><th class="nocase">E (GPa)</th><th class="nocase">σ<sub>ult</sub> (MPa)</th><th class="nocase">E/ρ</th><th class="nocase">σ/ρ</th></tr></thead>
+            <tbody id="mt-table"></tbody>
+          </table>
+        </div>
+        <ul>
+          <li><strong>Aluminium:</strong> moderate cost; <strong>easy to fabricate, machine and form</strong>; good strength and stiffness; reasonable temperature capability, fracture toughness and corrosion resistance (with alloying). Not the strongest or the most heat-resistant option. Still the most common airframe metal.</li>
+          <li><strong>Steel alloys:</strong> high strength and stiffness; excellent <strong>impact strength</strong> (fracture toughness) and wear resistance; <strong>high temperature</strong> capability; good fatigue resistance; stainless resists corrosion. <strong>Heavy</strong>. Used where it’s worth the weight: carrier landing gear, the stainless XB-70.</li>
+          <li><strong>Titanium:</strong> <strong>high</strong> strength and stiffness, <strong>high</strong> temperature capability, high corrosion resistance, good toughness, low thermal strain, and <strong>light</strong> for its strength (almost steel strength at about 60% of steel’s weight). <strong>Fabrication (machining) issues</strong> and cost are the drawbacks. The SR-71 and the XB-1’s landing gear bulkhead.</li>
+          <li><strong>Composites:</strong> excellent specific strength and stiffness, excellent corrosion resistance, <strong>tailorable</strong> (directional) properties, excellent <strong>fatigue</strong> endurance. Issues: <strong>low toughness under impact</strong> (damage can hide inside the laminate), temperature and fluid absorption, and repair.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="sec-grid flip" style="margin-top:28px">
+      <div class="panel">
+        <canvas id="mt-share" class="ar-16-9" aria-label="Structural material share by weight for the Boeing 747, 777 and 787"></canvas>
+        <div class="legend" id="mt-share-legend"></div>
+      </div>
+      <div class="prose">
+        <h3>Shifting materials: 747 → 777 → 787</h3>
+        <p>The 747 (1960s) was about 81% aluminium and 1% composites. The 777 (1980s–90s) moved composites to 11%, mostly in the tail. The 787 (2000s) is about 50% composites by weight, including the fuselage barrels and wings, with titanium rising to 15% because it pairs well with carbon fiber: no galvanic corrosion, and a thermal expansion much closer to carbon fiber’s than aluminium’s.</p>
+        <h3>For your glider build</h3>
+        <ul>
+          <li>What are your main sources of load, and what is the load path from them to your main structure?</li>
+          <li>Do you need a spar, ribs, frames or longerons at your scale?</li>
+          <li>How will parts that move stay rigid in flight?</li>
+          <li>Where can you save weight without losing the strength you need?</li>
+          <li>Which material fits each part? Carbon rod spar caps, balsa or foam ribs, and film or fiberglass skin are common choices; their spots on the chart show why.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 13 WORKED PROBLEMS ======================= -->
+<section id="problems">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">13 · Worked problems</span>
+      <h2>The lecture examples, solved</h2>
+      <p class="lede">The two example problems from the slides, plus a Cessna 172 performance and glide example that uses the lecture drag polar. Atmosphere values come from the data package tables. The “Open in…” buttons load each case into the matching explorer.</p>
+    </div>
+
+    <article class="prob">
+      <header class="prob-head">
+        <span class="eyebrow">Lecture example · Thrust &amp; Power Curves slide 27 · TP6, TP7</span>
+        <h3>T-38 slowing down in level flight at 10,000 ft</h3>
+        <button type="button" class="btn ghost" data-load="demo:t38">Open in the demonstrator</button>
+      </header>
+      <div class="prob-grid">
+        <div class="prob-given">
+          <h4>Given</h4>
+          <ul class="kv">
+            <li><span>W</span><span>12,000 lb</span></li>
+            <li><span>S, AR</span><span>170 ft², 3.75</span></li>
+            <li><span>C<sub>D0</sub>, e<sub>0</sub></span><span>0.019, 0.606</span></li>
+            <li><span>T<sub>A,SL</sub></span><span>3,540 lb</span></li>
+            <li><span>a, C<sub>L,max</sub></span><span>0.07/°, 0.9</span></li>
+            <li><span>Airfoil</span><span>65A004.8 (symmetric)</span></li>
+            <li><span>10,000 ft</span><span>ρ = 0.001756</span></li>
+            <li><span>σ</span><span>0.7387</span></li>
+          </ul>
+          <h4>Equations</h4>
+          <div class="eq">k = <span class="fr"><span>1</span><span>πe<sub>0</sub>AR</span></span>,  T<sub>R</sub> = ½ρV²SC<sub>D0</sub> + <span class="fr"><span>2kW²</span><span>ρV²S</span></span>,  T<sub>A</sub> = T<sub>A,SL</sub>σ</div>
+          <div class="eq">C<sub>L</sub> = <span class="fr"><span>W</span><span>qS</span></span>,  α = <span class="fr"><span>C<sub>L</sub></span><span>a</span></span> (symmetric: α<sub>L=0</sub> = 0)</div>
+        </div>
+        <div class="prob-solve">
+          <h4>Solve</h4>
+          <ol class="work">
+            <li>k = 1/(π × 0.606 × 3.75) = <b>0.1401</b>. T<sub>A</sub> = 3,540 × 0.7387 = <b>2,615 lb</b>.</li>
+            <li>(a) Expect α to <strong>increase</strong> as the pilot slows down: L = W is fixed, q drops, so C<sub>L</sub> = W/(qS) must rise.</li>
+            <li>V<sub>max</sub>: set T<sub>R</sub> = T<sub>A</sub>. Multiplying by V² gives a quadratic in V²: 0.002836V⁴ − 2,615V² + 1.351×10⁸ = 0, so V² = 867,200 and <b>V<sub>max</sub> ≈ 931 ft/s</b> (M ≈ 0.86; the other root, 234 ft/s, is the thrust-limited minimum speed).</li>
+            <li>At V<sub>max</sub>: q = ½(0.001756)(931.2²) = 761.4 lb/ft², C<sub>L</sub> = 12,000/(761.4 × 170) = 0.0927, <b>α ≈ 1.3°</b>.</li>
+            <li>At L/D<sub>max</sub>: C<sub>L</sub> = √(C<sub>D0</sub>/k) = √(0.019/0.1401) = 0.368, <b>α ≈ 5.3°</b>, V = √(2W/(ρSC<sub>L</sub>)) = <b>467 ft/s</b>. α grew from 1.3° to 5.3°, as expected.</li>
+            <li>(b) (L/D)<sub>max</sub> = 1/(2√(kC<sub>D0</sub>)) = 9.69, so T<sub>R,min</sub> = 12,000/9.69 = 1,238 lb. Throttle = 1,238/2,615 = <b>47%</b>.</li>
+            <li>Bonus: V<sub>stall</sub> = √(2W/(ρSC<sub>L,max</sub>)) = √(24,000/(0.001756 × 170 × 0.9)) = <b>299 ft/s</b>, faster than the thrust limit of 234 ft/s.</li>
+          </ol>
+          <div class="answer"><span class="eyebrow">Answer</span><p>α rises from about 1.3° at V<sub>max</sub> ≈ 931 ft/s to 5.3° at V<sub>L/D</sub> ≈ 467 ft/s. L/D<sub>max</sub> needs about <b>47%</b> of the thrust available. The minimum level speed is <b>stall-limited</b> (299 ft/s), not thrust-limited.</p></div>
+          <p class="note">3,540 lb is treated as the airplane’s total thrust, as listed. M ≈ 0.86 at V<sub>max</sub> is near the edge of the constant-C<sub>D0</sub> assumption (about M 0.7), so the real top speed at this power setting would be a little lower.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="prob">
+      <header class="prob-head">
+        <span class="eyebrow">Lecture example · Propulsion 2 slide 42 · PROP6, JET5</span>
+        <h3>C-295 turboprop vs CRJ-200 turbofan: P<sub>A</sub> and T<sub>A</sub></h3>
+        <div class="btnrow">
+          <button type="button" class="btn ghost" data-load="avail:low">Open at 10k ft, 150 kt</button>
+          <button type="button" class="btn ghost" data-load="avail:high">Open at 30k ft, 400 kt</button>
+        </div>
+      </header>
+      <div class="prob-grid">
+        <div class="prob-given">
+          <h4>Given</h4>
+          <ul class="kv">
+            <li><span>C-295</span><span>2 × 2,645 shp, η<sub>p</sub> = 0.8</span></li>
+            <li><span>CRJ-200</span><span>2 × 8,730 lb</span></li>
+            <li><span>10,000 ft</span><span>σ = 0.7387</span></li>
+            <li><span>30,000 ft</span><span>σ = 0.3748</span></li>
+            <li><span>150 kt</span><span>253.5 ft/s</span></li>
+            <li><span>400 kt</span><span>676.0 ft/s</span></li>
+          </ul>
+          <h4>Equations</h4>
+          <div class="eq">Prop: P<sub>A</sub> = η<sub>p</sub>P<sub>shaft,SL</sub>σ,  T<sub>A</sub> = P<sub>A</sub>/V</div>
+          <div class="eq">Jet: T<sub>A</sub> = T<sub>A,SL</sub>σ,  P<sub>A</sub> = T<sub>A</sub>V</div>
+        </div>
+        <div class="prob-solve">
+          <h4>Solve</h4>
+          <ol class="work">
+            <li>C-295 shaft power: 2 × 2,645 = 5,290 hp = 5,290 × 550 = 2.910×10⁶ ft·lb/s. CRJ thrust: 2 × 8,730 = 17,460 lb.</li>
+            <li>10k ft, 150 kt: C-295 P<sub>A</sub> = 0.8 × 2.910×10⁶ × 0.7387 = <b>1.720×10⁶ ft·lb/s (3,126 hp)</b>, T<sub>A</sub> = 1.720×10⁶/253.5 = <b>6,783 lb</b>.</li>
+            <li>CRJ T<sub>A</sub> = 17,460 × 0.7387 = <b>12,899 lb</b>, P<sub>A</sub> = 12,899 × 253.5 = <b>3.270×10⁶ ft·lb/s (5,945 hp)</b>.</li>
+            <li>30k ft, 400 kt: C-295 P<sub>A</sub> = 0.8 × 2.910×10⁶ × 0.3748 = <b>8.725×10⁵ ft·lb/s (1,586 hp)</b>, T<sub>A</sub> = 8.725×10⁵/676.0 = <b>1,291 lb</b>.</li>
+            <li>CRJ T<sub>A</sub> = 17,460 × 0.3748 = <b>6,545 lb</b>, P<sub>A</sub> = 6,545 × 676.0 = <b>4.424×10⁶ ft·lb/s (8,044 hp)</b>.</li>
+          </ol>
+          <div class="answer"><span class="eyebrow">Answer</span><p>Going high and fast, the C-295’s thrust falls from 6,783 to 1,291 lb (power halves with density and thrust also drops with speed), while the CRJ keeps half its thrust (density only) and its power actually rises to 8,044 hp because P<sub>A</sub> = T<sub>A</sub>V. That’s why turboprops fly low and slow and turbofans high and fast.</p></div>
+          <p class="note">400 kt at 30,000 ft is beyond what the C-295 can really do (its prop would be near its tip-speed limit); the numbers show the model’s trend.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="prob">
+      <header class="prob-head">
+        <span class="eyebrow">Example · TP3–TP7 with the lecture drag polar</span>
+        <h3>Cessna 172 at 8,000 ft: L/D<sub>max</sub>, minimum power and top speed</h3>
+        <button type="button" class="btn ghost" data-load="demo:c172">Open in the demonstrator</button>
+      </header>
+      <div class="prob-grid">
+        <div class="prob-given">
+          <h4>Given</h4>
+          <ul class="kv">
+            <li><span>C<sub>D0</sub>, k</span><span>0.032, 0.058</span></li>
+            <li><span>W, S</span><span>2,200 lb, 174 ft²</span></li>
+            <li><span>8,000 ft</span><span>ρ = 0.001869</span></li>
+            <li><span>σ</span><span>0.7863</span></li>
+            <li><span>Engine</span><span>160 shp, η<sub>p</sub> = 0.8</span></li>
+            <li><span>C<sub>L,max</sub></span><span>1.6</span></li>
+          </ul>
+          <h4>Equations</h4>
+          <div class="eq">L/D<sub>max</sub>: C<sub>L</sub> = √(C<sub>D0</sub>/k);  P<sub>R,min</sub>: C<sub>L</sub> = √(3C<sub>D0</sub>/k)</div>
+          <div class="eq">V = √(2W/(ρSC<sub>L</sub>)),  P<sub>A</sub> = η<sub>p</sub>P<sub>shaft,SL</sub>σ</div>
+        </div>
+        <div class="prob-solve">
+          <h4>Solve</h4>
+          <ol class="work">
+            <li>L/D<sub>max</sub>: C<sub>L</sub> = √(0.032/0.058) = <b>0.743</b>, V = √(4,400/(0.001869 × 174 × 0.743)) = <b>135 ft/s (92 mph)</b>, (L/D)<sub>max</sub> = 11.6, T<sub>R,min</sub> = 2,200/11.6 = <b>190 lb</b>, P<sub>R</sub> = 190 × 135 = 25,600 ft·lb/s (46.5 hp).</li>
+            <li>P<sub>R,min</sub>: C<sub>L</sub> = √(3 × 0.032/0.058) = <b>1.287</b>, V = 135/3<sup>1/4</sup> = <b>103 ft/s (70 mph)</b>. Here C<sub>D</sub> = 4C<sub>D0</sub> = 0.128, L/D = 10.05, T<sub>R</sub> = 219 lb and <b>P<sub>R,min</sub> = 22,400 ft·lb/s (40.8 hp)</b>: more thrust than at L/D<sub>max</sub> but less power.</li>
+            <li>Stall: V<sub>stall</sub> = √(4,400/(0.001869 × 174 × 1.6)) = <b>92 ft/s</b>, below both speeds, so both points are flyable.</li>
+            <li>Power available: P<sub>A</sub> = 0.8 × 160 × 550 × 0.7863 = <b>55,400 ft·lb/s (100.6 hp)</b>, constant with speed.</li>
+            <li>V<sub>max</sub>: solve P<sub>R</sub>(V) = P<sub>A</sub> on the high-speed side: <b>V<sub>max</sub> ≈ 208 ft/s (142 mph)</b>.</li>
+            <li>Max excess power: P<sub>A</sub> − P<sub>R</sub> is largest where P<sub>R</sub> is smallest (P<sub>A</sub> is flat): 55,400 − 22,400 = 33,000 ft·lb/s, a preview of the best climb rate: (P<sub>A</sub> − P<sub>R</sub>)/W ≈ 15 ft/s ≈ 900 ft/min.</li>
+          </ol>
+          <div class="answer"><span class="eyebrow">Answer</span><p>L/D<sub>max</sub> at C<sub>L</sub> = 0.743 and 135 ft/s; minimum power at C<sub>L</sub> = 1.287 and 103 ft/s (0.76 × V<sub>L/D</sub>); top speed about 208 ft/s (142 mph).</p></div>
+          <p class="note">160 shp and η<sub>p</sub> = 0.8 are assumed typical values; the lecture gives only the drag polar.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="prob">
+      <header class="prob-head">
+        <span class="eyebrow">Example · TP8 (lab)</span>
+        <h3>Cessna 172 engine failure at 8,000 ft above the ground</h3>
+        <button type="button" class="btn ghost" data-load="glide:c172">Open in the glide explorer</button>
+      </header>
+      <div class="prob-grid">
+        <div class="prob-given">
+          <h4>Given</h4>
+          <ul class="kv">
+            <li><span>C<sub>D0</sub>, k</span><span>0.032, 0.058</span></li>
+            <li><span>W, S</span><span>2,200 lb, 174 ft²</span></li>
+            <li><span>h</span><span>8,000 ft</span></li>
+            <li><span>ρ (at 8,000 ft)</span><span>0.001869</span></li>
+          </ul>
+          <h4>Equations</h4>
+          <div class="eq">tan γ = 1/(L/D),  R = h(L/D),  V<sub>v</sub> = V sin γ</div>
+        </div>
+        <div class="prob-solve">
+          <h4>Solve</h4>
+          <ol class="work">
+            <li>Best glide is at (L/D)<sub>max</sub> = 11.6: γ = tan⁻¹(1/11.6) = <b>4.9°</b>, flown at V<sub>L/D</sub> = <b>135 ft/s (92 mph)</b> true airspeed at 8,000 ft.</li>
+            <li>Range = 8,000 × 11.6 = 92,800 ft = <b>17.6 miles</b>, whatever the weight.</li>
+            <li>Sink rate at best glide: 135 × sin 4.9° = 11.6 ft/s.</li>
+            <li>Minimum sink at the P<sub>R,min</sub> speed, 103 ft/s: L/D = 10.05, γ = 5.7°, V<sub>v</sub> = 103 × sin 5.7° = <b>10.2 ft/s</b>. Slower, steeper, but it stays up longer.</li>
+          </ol>
+          <div class="answer"><span class="eyebrow">Answer</span><p>About <b>17.6 miles</b> of glide at a 4.9° glide angle and 92 mph; flying at 70 mph instead gives the lowest sink rate (10.2 ft/s) but less range.</p></div>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ======================= 14 QUIZ ======================= -->
+<section id="quiz">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">14 · Check yourself</span>
+      <h2>Concept questions</h2>
+      <p class="lede">Performance points, propulsion trends and what each structural part carries.</p>
+      <p class="score" id="quiz-score">Score: 0 / 0</p>
+    </div>
+    <div class="quiz" id="quiz-list"></div>
+  </div>
+</section>
+
+<!-- ======================= 15 REFERENCE ======================= -->
+<section id="reference">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">15 · Cheat sheet</span>
+      <h2>Equations, performance points and the notetaker blanks</h2>
+    </div>
+    <div class="ref-grid">
+      <div class="ref-card">
+        <h3>Required (SLUF)</h3>
+        <div class="eq">T<sub>R</sub> = D = ½ρV²SC<sub>D0</sub> + 2kW²/(ρV²S) = W/(L/D)</div>
+        <div class="eq">P<sub>R</sub> = T<sub>R</sub>V = ½ρV³SC<sub>D0</sub> + 2kW²/(ρVS)</div>
+        <div class="eq">L/D<sub>max</sub>: C<sub>D0</sub> = kC<sub>L</sub>², (L/D)<sub>max</sub> = 1/(2√(kC<sub>D0</sub>))</div>
+        <div class="eq">P<sub>R,min</sub>: 3C<sub>D0</sub> = kC<sub>L</sub>², V<sub>P<sub>R</sub>,min</sub> ≈ 0.76V<sub>L/D</sub></div>
+        <div class="eq">V = √(2W/(ρSC<sub>L</sub>)),  V<sub>stall</sub> = √(2W/(ρSC<sub>L,max</sub>))</div>
+      </div>
+      <div class="ref-card">
+        <h3>Available</h3>
+        <div class="eq">Prop: P<sub>A</sub> = η<sub>p</sub>P<sub>shaft,SL</sub>σ,  T<sub>A</sub> = P<sub>A</sub>/V</div>
+        <div class="eq">Jet: T<sub>A</sub> = T<sub>A,SL</sub>σ,  P<sub>A</sub> = T<sub>A</sub>V</div>
+        <div class="eq">Afterburning: T<sub>A</sub> = T<sub>A,SL</sub>σ(1 + 0.7M)</div>
+        <div class="eq">σ = ρ<sub>alt</sub>/ρ<sub>SL</sub>,  1 hp = 550 ft·lb/s = 746 W,  1 kt = 1.69 ft/s</div>
+      </div>
+      <div class="ref-card">
+        <h3>Reading the curves</h3>
+        <ul>
+          <li><strong>V<sub>max</sub></strong>: right-hand crossing of available and required.</li>
+          <li><strong>V<sub>min</sub></strong>: the larger of the left-hand crossing (thrust-limited) and V<sub>stall</sub>.</li>
+          <li><strong>Minimum drag / L/D<sub>max</sub></strong>: bottom of the T<sub>R</sub> curve; tangent from the origin on the P<sub>R</sub> curve.</li>
+          <li><strong>P<sub>R,min</sub></strong>: bottom of the P<sub>R</sub> curve; minimum sink in a glide.</li>
+          <li><strong>Max excess thrust</strong> (T<sub>A</sub> − T<sub>R</sub>): steepest climb angle. For a jet it is at L/D<sub>max</sub>.</li>
+          <li><strong>Max excess power</strong> (P<sub>A</sub> − P<sub>R</sub>): fastest climb rate. For a prop it is at P<sub>R,min</sub>; for a jet, faster than L/D<sub>max</sub>.</li>
+          <li>Heavier: curves move up and right. Higher: required moves right (same minimum T<sub>R</sub>), available drops. Dirty: required moves up and left.</li>
+        </ul>
+      </div>
+      <div class="ref-card">
+        <h3>Structures</h3>
+        <ul>
+          <li>Spar caps: bending (tension/compression). Shear webs: shear. Web stiffeners: stop web buckling.</li>
+          <li>Ribs: keep the airfoil shape, chordwise loads. Skin: air pressure loads, torsion (closed box). Stringers: stiffen skin, share bending.</li>
+          <li>Semi-monocoque: skin + stringers/longerons + frames; most common.</li>
+          <li>n = L/W; level turn n = 1/cos φ; ultimate = 1.5 × limit.</li>
+          <li>FAR 23: normal +3.8/−1.5, utility +4.5/−2.0, aerobatic +6.0/−3.0.</li>
+          <li>Wing weight (fuel, engines) relieves flight bending, adds taxi bending.</li>
+          <li>Flutter: mass behind the hinge/elastic axis; fix with mass balance and stiffness.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 class="sub-h">Notetaker fill-ins</h3>
+    <p class="hint" style="margin-bottom:12px">My best reading of each blank from the slide notes and standard references. Ones marked <span class="likely" style="margin-left:0">likely</span> could be worded differently in lecture, so check them against your notes.</p>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Slide</th><th>Blank</th><th>Fill-in</th></tr></thead>
+        <tbody>
+          <tr><td>Prop 31 · Piston prop</td><td><span class="blank">___</span> specific thrust (bad), <span class="blank">___</span> SFC (good)</td><td><span class="fill">Low</span> specific thrust, <span class="fill">low</span> SFC</td></tr>
+          <tr><td>Prop 33 · High bypass</td><td>Most of the thrust comes from the <span class="blank">___</span>, only 15–20% from <span class="blank">___</span></td><td>the <span class="fill">fan</span>; only 15–20% from the <span class="fill">core (jet exhaust)</span></td></tr>
+          <tr><td>Prop 34 · Low bypass</td><td><span class="blank">___</span> specific thrust, <span class="blank">___</span> TSFC</td><td><span class="fill">Medium-high</span> specific thrust, <span class="fill">medium-high</span> TSFC (between high-bypass and turbojet) <span class="likely">likely</span></td></tr>
+          <tr><td>Prop 40 · Prop T<sub>A</sub></td><td><span class="blank">___</span> with increasing aircraft velocity</td><td><span class="fill">Decreases</span></td></tr>
+          <tr><td>Prop 40 · Prop T<sub>A</sub></td><td>Prop aircraft are not discussed in terms of thrust, but <span class="blank">___</span></td><td><span class="fill">power</span></td></tr>
+          <tr><td>Prop 40 · Jet T<sub>A</sub></td><td>Relatively <span class="blank">___</span> with velocity</td><td><span class="fill">constant</span></td></tr>
+          <tr><td>Prop 41 · Prop P<sub>A</sub></td><td>Rated in terms of shaft or brake <span class="blank">___</span> (SHP/BHP); must convert to <span class="blank">___</span> or watts</td><td><span class="fill">horsepower</span>; <span class="fill">ft·lb/s</span></td></tr>
+          <tr><td>Prop 41 · Jet P<sub>A</sub></td><td><span class="blank">___</span> relationship between thrust available and velocity</td><td><span class="fill">Linear</span> (P<sub>A</sub> = T<sub>A</sub>V)</td></tr>
+          <tr><td>Struct 6 · Fighter</td><td><span class="blank">___</span>: n = the number of g’s</td><td><span class="fill">Load factor</span></td></tr>
+          <tr><td>Struct 6 · Fighter</td><td>This is a <span class="blank">___</span> load</td><td><span class="fill">maneuver</span> (symmetric pull-up) load <span class="likely">likely</span></td></tr>
+          <tr><td>Struct 14 · Wing</td><td>Wing structure: <span class="blank">___</span> (front spar 20–30%, rear spar 60–70% chord)</td><td><span class="fill">Two-spar box (wing box / torsion box)</span> <span class="likely">likely</span></td></tr>
+          <tr><td>Struct 16 · Arrangement</td><td>Four unlabeled boxes on Fig. 7.8</td><td><span class="fill">Spar (caps and web), ribs, skin, stringers</span></td></tr>
+          <tr><td>Struct 17 · Spar</td><td>Caps: <span class="blank">___</span> loads; webs: <span class="blank">___</span> loads; web stiffeners: <span class="blank">___</span></td><td>Caps: <span class="fill">bending (axial tension/compression)</span>; webs: <span class="fill">shear</span>; stiffeners: <span class="fill">prevent web buckling</span></td></tr>
+          <tr><td>Struct 18 · Ribs</td><td>Maintain <span class="blank">___</span></td><td><span class="fill">the airfoil (cross-section) shape</span></td></tr>
+          <tr><td>Struct 19 · Skins</td><td>Skin takes the <span class="blank">___</span> loads of the air</td><td><span class="fill">pressure (aerodynamic)</span></td></tr>
+          <tr><td>Struct 19 · Skins</td><td><span class="blank">___</span> of the wing box</td><td><span class="fill">Carries the torsion (closes the torsion box)</span> <span class="likely">likely</span></td></tr>
+          <tr><td>Struct 19 · Skins</td><td>Skin stiffeners: <span class="blank">___</span>, integrally stiffened skins</td><td><span class="fill">Stringers</span></td></tr>
+          <tr><td>Struct 22 · Aeroelasticity</td><td>Aircraft structures are <span class="blank">___</span>!</td><td><span class="fill">flexible</span></td></tr>
+          <tr><td>Struct 26 · Aluminium</td><td><span class="blank">___</span>, machine and form; not the <span class="blank">___</span> or the <span class="blank">___</span></td><td><span class="fill">Easy to fabricate</span>; not the <span class="fill">strongest</span> or the <span class="fill">most heat-resistant</span> <span class="likely">likely</span></td></tr>
+          <tr><td>Struct 27 · Steel</td><td>Excellent <span class="blank">___</span> strength; <span class="blank">___</span> temperature capabilities</td><td><span class="fill">impact</span> strength; <span class="fill">high</span> temperature</td></tr>
+          <tr><td>Struct 28 · Titanium</td><td><span class="blank">___</span> strength and stiffness; <span class="blank">___</span> temperature; <span class="blank">___</span>; <span class="blank">___</span> issues</td><td><span class="fill">High</span>; <span class="fill">high</span>; <span class="fill">lightweight</span> (for its strength); <span class="fill">fabrication (machining)</span> issues <span class="likely">likely</span></td></tr>
+          <tr><td>Struct 30 · Composites</td><td><span class="blank">___</span> properties; excellent <span class="blank">___</span> endurance; <span class="blank">___</span> toughness</td><td><span class="fill">Tailorable</span> properties; excellent <span class="fill">fatigue</span> endurance; <span class="fill">low</span> toughness (impact) <span class="likely">likely</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Sources: ASEN 2502 lectures (SLUF: Thrust and Power Curves; Propulsion 2: Systems and Models; Structures Intro) and the ASEN 2502 Supplemental Data Package standard atmosphere. Drag polars from Brandt via the lecture table; T-38, C-295 and CRJ-200 numbers from the lecture examples, with the CRJ-200 and C-295 drag polars estimated. Engine speed ranges after Raymer, <em>Aircraft Design: A Conceptual Approach</em>, Fig. 10.2; critical-load figures after Raymer Figs. 14.1–14.2. Material properties are typical handbook values. The flutter demo is a quasi-steady typical-section model and the span-loading demo an illustrative transport; both show trends, not certified numbers.</p>
+  </div>
+</footer>
+
+<script src="js/util.js"></script>
+<script src="js/aero/data.js"></script>
+<script src="js/perf/model.js"></script>
+<script src="js/perf/demo.js"></script>
+<script src="js/perf/eom.js"></script>
+<script src="js/perf/required.js"></script>
+<script src="js/perf/engines.js"></script>
+<script src="js/perf/avail.js"></script>
+<script src="js/perf/glide.js"></script>
+<script src="js/perf/loads.js"></script>
+<script src="js/perf/structure.js"></script>
+<script src="js/perf/span.js"></script>
+<script src="js/perf/aeroel.js"></script>
+<script src="js/perf/materials.js"></script>
+<script src="js/perf/quiz.js"></script>
+</body>
+</html>

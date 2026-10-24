@@ -1,13 +1,16 @@
-# Aircraft Stability Lab and Lift & Drag Lab
+# ASEN 2502 interactive labs
 
-Two interactive explainers for an intro to aeronautics course (ASEN 2502), linked from each other's top nav:
+Three interactive explainers for an intro to aeronautics course (ASEN 2502), linked from each other's top nav:
 
 - **Stability Lab** (`index.html`): static and dynamic aircraft stability, with a focus on
   lateral-directional (roll/yaw) behavior, plus longitudinal trim.
 - **Lift & Drag Lab** (`aero.html`): aerodynamic forces and coefficients, boundary layers,
   separation and airfoil drag, finite wings and the aircraft drag polar.
+- **Performance & Structures Lab** (`perf.html`): SLUF thrust and power curves, propulsion
+  systems and models, power-off glide, aircraft loads, wing and fuselage structure,
+  aeroelasticity and materials.
 
-Open either file in any modern browser. There is no build step and no dependencies
+Open any of the three files in a modern browser. There is no build step and no dependencies
 (fonts load from Google Fonts when online and fall back to system fonts offline).
 
 ## Stability Lab
@@ -63,6 +66,31 @@ distributions use Schrenk's approximation and span efficiency the Nita & Scholz 
 Boundary-layer numbers use the flat-plate results with Re_cr = 5×10⁵. The trends are right;
 read the real charts for homework numbers.
 
+## Performance & Structures Lab
+
+| Section | What you can do |
+| --- | --- |
+| Demonstrator | Thrust or power required and available vs airspeed for a Cessna 172, T-38, CRJ-200 or C-295; change altitude, weight, throttle and configuration, and freeze curves to compare. V<sub>min</sub>, V<sub>max</sub>, L/D<sub>max</sub>, P<sub>R,min</sub> and maximum excess thrust and power are marked. |
+| SLUF | Free-body diagram with flight path and thrust angles, solving the 2-D steady-flight equations. |
+| Thrust and power required | T<sub>R</sub> built from parasite and lift-dependent drag, linked to the drag polar; P<sub>R</sub> with the tangent from the origin and the backside of the power curve. |
+| Engine types | Animated cross-sections of six engine types, a same-thrust mass-flow comparison (propulsive efficiency), the cycle comparison table and design Mach ranges. |
+| Propulsion models | Prop, turbojet/turbofan and afterburning thrust and power available vs airspeed and altitude. |
+| Glide | Sink-rate hodograph, glide angle, range and minimum sink from the drag polar. |
+| Loads | Transport and fighter critical loads, FAR 23 load factor limits and a V-n diagram with a level-turn probe. |
+| Construction and wing structure | Truss, monocoque and semi-monocoque fuselages; a wing-box cross-section showing which parts carry bending, shear, torsion and air pressure; a bending beam view and a load-path walkthrough. |
+| Span loading | Lift minus wing, fuel and engine weight along the half span, with shear and bending diagrams in flight and while taxiing. |
+| Aeroelasticity | Aileron reversal vs torsional stiffness, and a pitch-plunge flutter simulator with a mass-balance slider. |
+| Materials | Specific strength vs specific stiffness for aerospace metals, composites and woods, plus the 747 → 787 material shift. |
+| Worked problems, quiz, cheat sheet | The lecture examples solved, concept questions, and the notetaker fill-ins. |
+
+### About the models
+
+Performance uses the lecture's SLUF equations and simplified propulsion models with the data
+package atmosphere. The CRJ-200 and C-295 drag polars are estimates. Engine speed ranges and
+critical-load lists follow Raymer. The span-loading demo is an illustrative transport; the
+reversal demo is a typical-section model; the flutter demo is a 2-DOF typical section with
+quasi-steady Theodorsen aerodynamics. Material properties are typical handbook values.
+
 ## Files
 
 - `index.html` – Stability Lab page structure and text
@@ -70,6 +98,10 @@ read the real charts for homework numbers.
 - `css/aero.css` – Lift & Drag Lab colors and components (loads after `styles.css`)
 - `js/aero/data.js` – atmosphere tables, airfoil section models, aircraft drag polars
 - `js/aero/*.js` – one script per Lift & Drag Lab section
+- `perf.html` – Performance & Structures Lab page structure and text
+- `css/perf.css` – Performance & Structures Lab colors and components (loads after `styles.css`)
+- `js/perf/model.js` – shared aircraft presets and the thrust/power required and available model
+- `js/perf/*.js` – one script per Performance & Structures Lab section (it also uses `js/aero/data.js` for the atmosphere)
 - `css/styles.css` – theme (light and dark) and layout
 - `js/util.js` – canvas/animation loop, charts, linear-algebra helpers
 - `js/plane3d.js` – small flat-shaded 3D airplane renderer

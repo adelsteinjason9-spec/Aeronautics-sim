@@ -1,0 +1,119 @@
+/* Performance & Structures Lab — builds on styles.css (same type system).
+   Layout: same reading column + interactive panel rhythm as the other two labs.
+   Color roles: required = ink, available/excess = green, parasite = orange, lift-dependent = blue,
+   props = amber, jets = teal, afterburner = red; structures: tension = blue, compression = red,
+   shear = amber, torsion = teal. The accent (plum) marks performance points and selections. */
+:root {
+  --accent: #8a3aa6;
+  --accent-ink: #ffffff;
+  --avail: #15803d;
+  --par: #d4502b;
+  --ind: #2f63d6;
+  --prop: #a16207;
+  --jet: #0e7c86;
+  --ab: #cf3636;
+  --tens: #2f63d6;
+  --comp: #cf3636;
+  --shear: #b07a00;
+  --tors: #0e7c86;
+  --metal: #5e6e7a;
+  --wood: #9a6a2a;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --accent: #d39af0;
+    --accent-ink: #15101a;
+    --avail: #4cc38a;
+    --par: #ff8f5e;
+    --ind: #7aa3ff;
+    --prop: #f0b84a;
+    --jet: #45c4cc;
+    --ab: #ff6b6b;
+    --tens: #7aa3ff;
+    --comp: #ff6b6b;
+    --shear: #f0c04a;
+    --tors: #45c4cc;
+    --metal: #a3b3bf;
+    --wood: #d9a560;
+  }
+}
+:root[data-theme="dark"] {
+  --accent: #d39af0;
+  --accent-ink: #15101a;
+  --avail: #4cc38a;
+  --par: #ff8f5e;
+  --ind: #7aa3ff;
+  --prop: #f0b84a;
+  --jet: #45c4cc;
+  --ab: #ff6b6b;
+  --tens: #7aa3ff;
+  --comp: #ff6b6b;
+  --shear: #f0c04a;
+  --tors: #45c4cc;
+  --metal: #a3b3bf;
+  --wood: #d9a560;
+}
+
+.c-avail { color: var(--avail); } .c-par { color: var(--par); } .c-ind { color: var(--ind); } .c-acc { color: var(--accent); }
+.c-prop { color: var(--prop); } .c-jet { color: var(--jet); } .c-ab { color: var(--ab); }
+.c-tens { color: var(--tens); } .c-comp { color: var(--comp); } .c-shear { color: var(--shear); } .c-tors { color: var(--tors); }
+
+.eqline { font-family: var(--font-mono); font-size: 0.86rem; background: var(--surface-2); border-radius: 8px; padding: 8px 12px; overflow-x: auto; white-space: nowrap; font-variant-numeric: tabular-nums; line-height: 1.9; }
+.eqline b { color: var(--ink); }
+.eqline.wrap { white-space: normal; }
+
+.stack { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 640px) { .two { grid-template-columns: minmax(0, 1fr); } }
+.sub-h { margin: 44px 0 16px; }
+
+.legend .t { display: inline; }
+.pill { white-space: normal; max-width: 100%; text-transform: none; letter-spacing: 0.02em; line-height: 1.35; }
+.pill::before { flex: none; }
+.readouts.wide { grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); }
+
+.mini-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+.mini-table th, .mini-table td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.mini-table th { font-family: var(--font-mono); font-size: 0.68rem; font-weight: 400; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
+.mini-table td.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mini-table tr:last-child td { border-bottom: 0; }
+
+.howto { counter-reset: hs; list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; max-width: 66ch; }
+.howto li { counter-increment: hs; position: relative; padding-left: 30px; }
+.howto li::before { content: counter(hs); position: absolute; left: 0; top: 2px; width: 20px; height: 20px; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--line); font-family: var(--font-mono); font-size: 0.7rem; display: grid; place-items: center; color: var(--ink-2); }
+
+/* bar comparisons (momentum, materials ratings) */
+.cmp { display: grid; grid-template-columns: minmax(110px, auto) minmax(0, 1fr) auto; gap: 8px 12px; align-items: center; font-size: 0.9rem; }
+.cmp .bar { height: 14px; border-radius: 4px; background: var(--surface-2); overflow: hidden; display: flex; }
+.cmp .bar span { height: 100%; }
+.cmp .v { font-family: var(--font-mono); font-size: 0.85rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cmp .cmp-note { grid-column: 1 / -1; }
+
+/* engine fact card */
+.facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 14px; font-size: 0.9rem; margin: 0; }
+.facts dt { color: var(--ink-3); font-size: 0.8rem; padding-top: 2px; }
+.facts dd { margin: 0; min-width: 0; }
+.meter { display: inline-flex; gap: 3px; vertical-align: middle; margin-right: 8px; }
+.meter i { width: 14px; height: 8px; border-radius: 2px; background: var(--surface-3); }
+.meter i.on { background: var(--accent); }
+
+/* fill-in-the-blank guide */
+.blank { font-family: var(--font-mono); font-size: 0.82rem; color: var(--ink-3); white-space: nowrap; }
+.fill { font-weight: 700; color: var(--accent); }
+.likely { font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--marginal); margin-left: 6px; white-space: nowrap; }
+
+/* two loads tables side by side */
+.dual { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+@media (max-width: 760px) { .dual { grid-template-columns: minmax(0, 1fr); } }
+
+.swatch { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.btnrow { display: flex; flex-wrap: wrap; gap: 8px; }
+.stepper { display: grid; gap: 4px; }
+.stepper .step { font-family: var(--font-mono); font-size: 0.75rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--line); color: var(--ink-3); }
+.stepper .step.on { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, var(--surface)); }
+
+.fbd .arr.ind { stroke: var(--ind); } .fbd .arr.par { stroke: var(--par); } .fbd .arr.avail { stroke: var(--avail); }
+.fbd text.ind { fill: var(--ind); } .fbd text.par { fill: var(--par); } .fbd text.avail { fill: var(--avail); }
+.fbd .ref.fp { stroke: var(--accent); opacity: 0.8; }
+table.data thead th.nocase { text-transform: none; letter-spacing: 0.02em; }
+@media (max-width: 560px) { #sp-canvas { aspect-ratio: 3 / 4; } }
