@@ -1,0 +1,920 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Range &amp; Climb Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=B612+Mono:wght@400;700&family=B612:wght@400;700&display=swap">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/perf.css">
+<link rel="stylesheet" href="css/range.css">
+</head>
+<body>
+
+<nav class="topnav" aria-label="Sections">
+  <div class="wrap">
+    <span class="brand">Range &amp; Climb Lab</span>
+    <div class="navlinks">
+      <a href="#explore">Explorer</a>
+      <a href="#fuel">Fuel flow</a>
+      <a href="#best">Where to fly</a>
+      <a href="#breguet">Range &amp; endurance</a>
+      <a href="#climb">Climb</a>
+      <a href="#energy">Energy &amp; P<sub>s</sub></a>
+      <a href="#problems">Practice Set 2</a>
+      <a href="#quiz">Concept drill</a>
+      <a href="#reference">Cheat sheet</a>
+    </div>
+    <div class="crosslinks">
+      <a class="crosslink" href="index.html">Stability →</a>
+      <a class="crosslink" href="aero.html">Lift &amp; Drag →</a>
+      <a class="crosslink" href="perf.html">Performance →</a>
+    </div>
+  </div>
+</nav>
+
+<main>
+<!-- ======================= HERO: MISSION EXPLORER ======================= -->
+<section id="explore" class="hero">
+  <div class="wrap hero-grid">
+    <div class="prose">
+      <span class="eyebrow">ASEN 2502 · Range, endurance, climb and energy · Practice Set 2</span>
+      <h1>Range &amp; Climb Lab</h1>
+      <p class="lede">The <a href="perf.html">Performance Lab</a> drew two curves: what the airplane <strong>needs</strong> and what the engine can <strong>give</strong>. This lab is about what you do with them. How long can you stay up, how far can you go, how fast can you climb, how high? Each answer is one particular point on those same two curves.</p>
+      <div class="legend">
+        <span><i class="line" style="background:var(--ink)"></i><span class="t">required</span></span>
+        <span><i class="line" style="background:var(--avail)"></i><span class="t">available</span></span>
+        <span><i class="line" style="background:var(--endur)"></i><span class="t">endurance point</span></span>
+        <span><i class="line" style="background:var(--rng)"></i><span class="t">range point</span></span>
+        <span><i class="line" style="background:var(--accent)"></i><span class="t">your probe</span></span>
+      </div>
+      <p class="hint">All seven aircraft come from Practice Set 2 and keep the units their problems use. The colored dots are the speeds that matter for that kind of airplane; the small grey dot is the third condition, which matters for the other kind. Switch to “Fuel economy” to see why the dots are where they are.</p>
+      <div class="callout">
+        <span class="eyebrow">How to use this page for the exam</span>
+        <p>Sections 01–05 are the concepts, each with something to move. Section 06 solves all nine practice problems. Section 07 is a 48-question concept drill with both pick-one and select-all questions, and a reason for every option.</p>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="row between">
+        <div class="chips" id="ex-ac" role="group" aria-label="Aircraft"></div>
+        <div class="seg" id="ex-view" role="group" aria-label="Curves to show">
+          <button type="button" data-value="thrust" aria-pressed="true">Thrust</button>
+          <button type="button" data-value="power" aria-pressed="false">Power</button>
+          <button type="button" data-value="econ" aria-pressed="false">Fuel economy</button>
+        </div>
+      </div>
+      <canvas id="ex-canvas" class="ar-16-10 tall-mobile" aria-label="Thrust or power required and available against airspeed for the selected aircraft, with the minimum power, L over D max and C L to the one half over C D max speeds marked, or the time and distance per unit of fuel against airspeed"></canvas>
+      <div class="controls">
+        <div class="ctl"><label for="ex-h"><span>Altitude</span> <output id="ex-h-out"></output></label><input type="range" id="ex-h" min="0" max="45000" step="500" value="10000"></div>
+        <div class="ctl"><label for="ex-w"><span>Weight</span> <output id="ex-w-out"></output></label><input type="range" id="ex-w" min="5000" max="6000" step="10" value="6000"></div>
+        <div class="ctl"><label for="ex-v"><span>Probe airspeed</span> <output id="ex-v-out"></output></label><input type="range" id="ex-v" min="0" max="1" step="0.001" value="0.42"></div>
+      </div>
+      <div class="mcards" id="ex-cards" aria-live="polite"></div>
+      <div class="readouts wide" id="ex-read" aria-live="polite"></div>
+      <p class="hint" id="ex-note"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 01 FUEL FLOW ======================= -->
+<section id="fuel">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">01 · Available, in use, and what it costs (JET4, JET5, PROP6)</span>
+      <h2>Thrust available is a limit. Fuel flow follows what you actually use.</h2>
+      <p class="lede">Problems 1 and 2 are the available models from the <a href="perf.html#avail">Performance Lab</a>. The new idea is specific fuel consumption, which turns thrust or power into pounds of fuel per hour. Everything about range and endurance grows out of that one definition.</p>
+    </div>
+    <div class="sec-grid">
+      <div class="prose">
+        <h3>The two available models (recap)</h3>
+        <div class="eq"><span class="c-jet">Jet:</span>  T<sub>A,alt</sub> = T<sub>A,SL</sub>(ρ<sub>alt</sub>/ρ<sub>SL</sub>),   P<sub>A</sub> = T<sub>A</sub>V<sub>∞</sub></div>
+        <div class="eq"><span class="c-prop">Prop:</span>  P<sub>A,alt</sub> = η<sub>p</sub>P<sub>shaft,SL</sub>(ρ<sub>alt</sub>/ρ<sub>SL</sub>),   T<sub>A</sub> = P<sub>A</sub>/V<sub>∞</sub></div>
+        <p>For a jet you start from thrust and multiply by speed to get power. For a propeller you start from power and divide by speed to get thrust. Both lose the same fraction with altitude: σ = ρ<sub>alt</sub>/ρ<sub>SL</sub>.</p>
+        <h3>Specific fuel consumption</h3>
+        <div class="eq big"><span class="c-jet">TSFC</span> = c<sub>t</sub> = <span class="fr"><span>Ẇ<sub>f</sub></span><span>T</span></span>&emsp;&emsp;<span class="c-prop">SFC</span> = c = <span class="fr"><span>Ẇ<sub>f</sub></span><span>P</span></span></div>
+        <p>A <span class="c-jet"><strong>jet’s</strong></span> fuel flow is proportional to the <strong>thrust</strong> it is making. A <span class="c-prop"><strong>propeller engine’s</strong></span> fuel flow is proportional to the <strong>power</strong> it is making (shaft power, which is P/η<sub>p</sub>). c<sub>t</sub> = 0.5 /hr reads “half a pound of fuel per hour for every pound of thrust”.</p>
+        <div class="callout warn">
+          <span class="eyebrow">The trap in problem 1</span>
+          <p>“How much fuel per hour?” needs a thrust. Problem 1 gives only the engine, so the only thrust you can compute is T<sub>A</sub>, and the answer is the <em>full-throttle</em> burn. In steady level flight the pilot throttles back until T = D, and the airplane burns c<sub>t</sub>·D instead. The bars on the right show the difference for the same jet at the same speed.</p>
+        </div>
+        <p>So in SLUF: <span class="c-jet">jet Ẇ<sub>f</sub> = c<sub>t</sub>·T<sub>R</sub></span> and <span class="c-prop">prop Ẇ<sub>f</sub> = c·P<sub>R</sub>/η<sub>p</sub></span>. The jet’s fuel gauge follows the <em>thrust</em>-required curve. The prop’s follows the <em>power</em>-required curve. That single difference is why jets and props have different best speeds.</p>
+      </div>
+      <div class="stack">
+        <div class="panel">
+          <div class="panel-title"><h3>Cirrus Vision Jet at 200 kt, 10,000 ft</h3><span class="pill neutral">Problems 1 and 5 together</span></div>
+          <div class="cmp">
+            <span>T<sub>A</sub> (full throttle)</span><span class="bar"><span style="width:100%;background:var(--avail)"></span></span><span class="v">1,367 lb</span>
+            <span>T<sub>R</sub> = D (SLUF)</span><span class="bar"><span style="width:42.8%;background:var(--ink)"></span></span><span class="v">585 lb</span>
+            <span>Fuel at full throttle</span><span class="bar"><span style="width:100%;background:var(--avail)"></span></span><span class="v">683 lb/hr</span>
+            <span>Fuel in SLUF</span><span class="bar"><span style="width:42.8%;background:var(--ink)"></span></span><span class="v">292 lb/hr</span>
+            <span class="hint cmp-note">The other 782 lb of thrust is excess: it would accelerate the airplane or make it climb. Level cruise uses 43% of what the engine can give here.</span>
+          </div>
+          <button type="button" class="btn ghost" data-load="ex:sf50:thrust:338" style="align-self:flex-start">Open this case in the explorer</button>
+        </div>
+        <div class="panel">
+          <div class="panel-title"><h3>Unit traps that cost points</h3></div>
+          <div class="table-scroll"><table class="mini-table units-t">
+            <thead><tr><th>You are given</th><th>Convert with</th><th>Why</th></tr></thead>
+            <tbody>
+              <tr><td>knots</td><td class="num">× 1.69 → ft/s</td><td>Every equation needs ft/s (data package factor).</td></tr>
+              <tr><td>shaft horsepower</td><td class="num">× 550 → ft·lb/s</td><td>Power = force × speed in lb and ft/s. 1 hp = 746 W.</td></tr>
+              <tr><td>c<sub>t</sub> in 1/hr</td><td class="num">÷ 3,600 → 1/s</td><td>For <em>range</em>. For endurance you can leave it and get hours.</td></tr>
+              <tr><td>c in lb/(hp·hr)</td><td class="num">÷ (550 × 3,600) → 1/ft</td><td>Then η<sub>p</sub>/c is a length, and prop range comes out in feet.</td></tr>
+              <tr><td>range in ft</td><td class="num">÷ 6,076 → nmi</td><td>Statute miles are ÷ 5,280. Problem 7 asks for nautical miles.</td></tr>
+              <tr><td>fuel weight</td><td class="num">W<sub>2</sub> = W<sub>1</sub> − fuel burned</td><td>The equations want airplane weights, not fuel weights.</td></tr>
+              <tr><td>kW and kN</td><td class="num">× 1,000</td><td>P<sub>A</sub>/V only gives newtons if P<sub>A</sub> is in watts.</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 02 WHERE TO FLY ======================= -->
+<section id="best">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">02 · Where to fly for endurance and range</span>
+      <h2>Three lift coefficients run everything</h2>
+      <p class="lede">Don’t memorize a table. Ask two questions: what does this engine’s fuel flow follow (thrust or power), and am I saving fuel per <em>hour</em> or per <em>mile</em>? The answer always lands on one of three points of the drag polar.</p>
+    </div>
+    <div class="sec-grid">
+      <div class="prose">
+        <h3>The reasoning, in four lines</h3>
+        <ul>
+          <li><strong>Endurance</strong> is time per pound of fuel, so fly where fuel flow Ẇ<sub>f</sub> is smallest.</li>
+          <li><strong>Range</strong> is distance per pound of fuel, so fly where V/Ẇ<sub>f</sub> is largest.</li>
+          <li><span class="c-jet"><strong>Jet</strong></span> (Ẇ<sub>f</sub> ∝ T<sub>R</sub>): endurance wants minimum T<sub>R</sub>. Range wants the largest V/T<sub>R</sub>, the tangent from the origin to the thrust curve.</li>
+          <li><span class="c-prop"><strong>Prop</strong></span> (Ẇ<sub>f</sub> ∝ P<sub>R</sub>): endurance wants minimum P<sub>R</sub>. Range wants the largest V/P<sub>R</sub> = 1/T<sub>R</sub>, which is minimum T<sub>R</sub> again.</li>
+        </ul>
+        <p>Use T<sub>R</sub> = W·C<sub>D</sub>/C<sub>L</sub> and V = √(2W/(ρSC<sub>L</sub>)) to turn each of those into a ratio of coefficients:</p>
+        <div class="eq">minimum T<sub>R</sub>  →  maximum C<sub>L</sub>/C<sub>D</sub></div>
+        <div class="eq">minimum P<sub>R</sub>  →  maximum C<sub>L</sub><sup>3/2</sup>/C<sub>D</sub></div>
+        <div class="eq">maximum V/T<sub>R</sub>  →  maximum C<sub>L</sub><sup>1/2</sup>/C<sub>D</sub></div>
+        <p>A <strong>glider</strong> burns height instead of fuel. Its sink rate is P<sub>R</sub>/W, so longest time aloft is minimum power, and its range is h·(L/D), so farthest is (L/D)<sub>max</sub>. It behaves like a propeller airplane.</p>
+        <div class="callout">
+          <span class="eyebrow">Two rules that rebuild the table</span>
+          <p><strong>Range is one step faster than endurance.</strong> You accept a higher fuel flow because the extra speed more than pays for it.</p>
+          <p><strong>A jet is one step faster than a prop.</strong> A jet’s fuel flow ignores speed, so speed is free distance.</p>
+        </div>
+        <div class="callout warn">
+          <span class="eyebrow">Where students lose points</span>
+          <p>“Maximum range is at L/D<sub>max</sub>” is true for props and gliders and <em>false for jets</em>. “Maximum endurance is at minimum power” is true for props and gliders and <em>false for jets</em>. Read the engine type before anything else.</p>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="ladder" role="table" aria-label="The three drag-polar conditions and what each is used for">
+          <div class="rung">
+            <span class="spd">slowest · 0.76 V<sub>L/D</sub></span>
+            <span class="ratio">(C<sub>L</sub><sup>3/2</sup>/C<sub>D</sub>)<sub>max</sub></span>
+            <span class="rule">kC<sub>L</sub>² = 3C<sub>D0</sub>, C<sub>D</sub> = 4C<sub>D0</sub></span>
+            <div class="split" title="drag: 25% parasite, 75% due to lift"><i class="p" style="width:25%"></i><i class="i" style="width:75%"></i></div>
+            <span class="hint">Drag due to lift = 3 × parasite. Minimum <strong>power</strong> required.</span>
+            <ul>
+              <li><span class="tag endur">prop</span> max endurance</li>
+              <li><span class="tag endur">glider</span> minimum sink</li>
+              <li><span class="tag endur">prop</span> best rate of climb</li>
+            </ul>
+          </div>
+          <div class="rung">
+            <span class="spd">middle · V<sub>L/D</sub></span>
+            <span class="ratio">(C<sub>L</sub>/C<sub>D</sub>)<sub>max</sub></span>
+            <span class="rule">kC<sub>L</sub>² = C<sub>D0</sub>, C<sub>D</sub> = 2C<sub>D0</sub></span>
+            <div class="split" title="drag: 50% parasite, 50% due to lift"><i class="p" style="width:50%"></i><i class="i" style="width:50%"></i></div>
+            <span class="hint">The two drags are equal. Minimum <strong>thrust</strong> required.</span>
+            <ul>
+              <li><span class="tag endur">jet</span> max endurance</li>
+              <li><span class="tag rng">prop</span> max range</li>
+              <li><span class="tag rng">glider</span> best glide range</li>
+              <li><span class="tag endur">jet</span> steepest climb angle</li>
+            </ul>
+          </div>
+          <div class="rung">
+            <span class="spd">fastest · 1.32 V<sub>L/D</sub></span>
+            <span class="ratio">(C<sub>L</sub><sup>1/2</sup>/C<sub>D</sub>)<sub>max</sub></span>
+            <span class="rule">kC<sub>L</sub>² = C<sub>D0</sub>/3, C<sub>D</sub> = <sup>4</sup>⁄<sub>3</sub>C<sub>D0</sub></span>
+            <div class="split" title="drag: 75% parasite, 25% due to lift"><i class="p" style="width:75%"></i><i class="i" style="width:25%"></i></div>
+            <span class="hint">Parasite = 3 × drag due to lift. Largest <strong>V/T<sub>R</sub></strong>.</span>
+            <ul>
+              <li><span class="tag rng">jet</span> max range</li>
+            </ul>
+          </div>
+        </div>
+        <div class="ladder-axis"><span>← bigger C<sub>L</sub>, slower</span><span><i class="swatch" style="background:var(--par)"></i>parasite drag <i class="swatch" style="background:var(--ind);margin-left:10px"></i>drag due to lift</span><span>smaller C<sub>L</sub>, faster →</span></div>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th></th><th>Maximum endurance</th><th>Maximum range</th></tr></thead>
+            <tbody>
+              <tr><td><b class="c-jet">Jet</b><br><span class="hint">Ẇ<sub>f</sub> = c<sub>t</sub>T</span></td><td>(C<sub>L</sub>/C<sub>D</sub>)<sub>max</sub><br><span class="hint">bottom of the T<sub>R</sub> curve</span></td><td>(C<sub>L</sub><sup>1/2</sup>/C<sub>D</sub>)<sub>max</sub><br><span class="hint">tangent from the origin to the T<sub>R</sub> curve</span></td></tr>
+              <tr><td><b class="c-prop">Propeller</b><br><span class="hint">Ẇ<sub>f</sub> = cP</span></td><td>(C<sub>L</sub><sup>3/2</sup>/C<sub>D</sub>)<sub>max</sub><br><span class="hint">bottom of the P<sub>R</sub> curve</span></td><td>(C<sub>L</sub>/C<sub>D</sub>)<sub>max</sub><br><span class="hint">tangent from the origin to the P<sub>R</sub> curve</span></td></tr>
+              <tr><td><b>Glider</b><br><span class="hint">“fuel” is height</span></td><td>(C<sub>L</sub><sup>3/2</sup>/C<sub>D</sub>)<sub>max</sub><br><span class="hint">minimum sink rate P<sub>R</sub>/W</span></td><td>(C<sub>L</sub>/C<sub>D</sub>)<sub>max</sub><br><span class="hint">R = h(L/D)</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="hint">At both outer conditions L/D is 86.6% of (L/D)<sub>max</sub>. The speeds differ by 3<sup>1/4</sup> ≈ 1.32 per step because V ∝ 1/√C<sub>L</sub> and each step changes C<sub>L</sub> by √3. See it on real numbers: <a href="#explore">pick an aircraft in the explorer</a> and switch to “Fuel economy”.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 03 BREGUET ======================= -->
+<section id="breguet">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">03 · Range and endurance equations (RAN2, RAN4)</span>
+      <h2>Engine × aerodynamics × how much of the airplane is fuel</h2>
+      <p class="lede">The four equations on Part 2 of the equation sheet. Each is the same three ideas multiplied together, and each assumes a cruise at <strong>constant altitude and constant C<sub>L</sub></strong>. W<sub>1</sub> is the weight at the start of the segment and W<sub>2</sub> at the end.</p>
+    </div>
+    <div class="sec-grid flip">
+      <div class="panel">
+        <div class="row between">
+          <div class="chips" id="br-ac" role="group" aria-label="Aircraft"></div>
+          <div class="seg" id="br-q" role="group" aria-label="Quantity to plot">
+            <button type="button" data-value="range" aria-pressed="true">Range</button>
+            <button type="button" data-value="endurance" aria-pressed="false">Endurance</button>
+          </div>
+        </div>
+        <canvas id="br-canvas" class="ar-16-9" aria-label="Range or endurance against cruise altitude, flown at the maximum endurance lift coefficient and at the maximum range lift coefficient"></canvas>
+        <div class="controls">
+          <div class="ctl"><label for="br-h"><span>Cruise altitude</span> <output id="br-h-out"></output></label><input type="range" id="br-h" min="0" max="14000" step="250" value="10000"></div>
+          <div class="ctl"><label for="br-f"><span>Fuel burned</span> <output id="br-f-out"></output></label><input type="range" id="br-f" min="5" max="100" step="5" value="85"></div>
+        </div>
+        <div class="table-scroll"><table class="cmp-t" id="br-table"></table></div>
+        <div class="readouts wide" id="br-read" aria-live="polite"></div>
+        <p class="hint" id="br-note"></p>
+      </div>
+      <div class="prose">
+        <h3 class="c-jet">Jet</h3>
+        <div class="eq">E = <span class="fr"><span>1</span><span>c<sub>t</sub></span></span> <span class="fr"><span>C<sub>L</sub></span><span>C<sub>D</sub></span></span> ln<span class="fr"><span>W<sub>1</sub></span><span>W<sub>2</sub></span></span></div>
+        <div class="eq">R = √<span class="fr"><span>8</span><span>ρ<sub>∞</sub>S</span></span> <span class="fr"><span>1</span><span>c<sub>t</sub></span></span> <span class="fr"><span>C<sub>L</sub><sup>1/2</sup></span><span>C<sub>D</sub></span></span> (√W<sub>1</sub> − √W<sub>2</sub>)</div>
+        <h3 class="c-prop">Propeller</h3>
+        <div class="eq">R = <span class="fr"><span>η</span><span>c</span></span> <span class="fr"><span>C<sub>L</sub></span><span>C<sub>D</sub></span></span> ln<span class="fr"><span>W<sub>1</sub></span><span>W<sub>2</sub></span></span></div>
+        <div class="eq">E = <span class="fr"><span>η</span><span>c</span></span> <span class="fr"><span>C<sub>L</sub><sup>3/2</sup></span><span>C<sub>D</sub></span></span> √(2ρ<sub>∞</sub>S) <span style="font-size:1.3em">(</span><span class="fr"><span>1</span><span>√W<sub>2</sub></span></span> − <span class="fr"><span>1</span><span>√W<sub>1</sub></span></span><span style="font-size:1.3em">)</span></div>
+        <p>The equations work at <em>any</em> C<sub>L</sub>. They give the maximum only when you put in the C<sub>L</sub> and C<sub>D</sub> from section 02 for that ratio. Notice that each equation carries exactly the ratio it wants maximized.</p>
+        <div class="callout">
+          <span class="eyebrow">Why a log or a square root, not just “fuel”</span>
+          <p>The airplane gets lighter as it burns fuel, so its drag and fuel flow keep falling. Each later pound of fuel buys a little more than the one before. Adding that up is an integral over weight, dW/W or dW/√W, and that is where ln(W<sub>1</sub>/W<sub>2</sub>) and √W<sub>1</sub> − √W<sub>2</sub> come from.</p>
+        </div>
+        <div class="callout warn">
+          <span class="eyebrow">Is it really SLUF? (problem 6’s concept question)</span>
+          <p>Constant altitude and constant C<sub>L</sub> mean V = √(2W/(ρSC<sub>L</sub>)) falls as W falls. The airplane is slowly decelerating, so strictly it is not “unaccelerated”. But it takes hours: the A380 loses about 58 m/s over 13 hours, roughly 0.0001 g. The force needed for that is a fraction of a percent of the drag, so T = D and L = W hold at every instant. That is called quasi-steady flight, and it is why you can use the SLUF speed equation at the start and at the end.</p>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="sub-h">What changes them (and what doesn’t)</h3>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th></th><th>Fly higher (same weight, same C<sub>L</sub>)</th><th>Better (L/D)<sub>max</sub></th><th>Lower SFC</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td><b class="c-jet">Jet range</b></td><td><span class="trend-up">↑ longer</span>, ∝ 1/√ρ</td><td><span class="trend-up">↑</span></td><td><span class="trend-up">↑</span></td><td>Drag and fuel flow at the best C<sub>L</sub> don’t change with altitude, but true airspeed does. Same fuel per hour, more miles per hour.</td></tr>
+          <tr><td><b class="c-jet">Jet endurance</b></td><td><span class="trend-same">no change</span></td><td><span class="trend-up">↑</span></td><td><span class="trend-up">↑</span></td><td>Fuel flow = c<sub>t</sub>·W/(L/D): no density in it.</td></tr>
+          <tr><td><b class="c-prop">Prop range</b></td><td><span class="trend-same">no change</span></td><td><span class="trend-up">↑</span></td><td><span class="trend-up">↑</span></td><td>Going higher raises speed and power required by the same factor, so fuel per mile is the same.</td></tr>
+          <tr><td><b class="c-prop">Prop endurance</b></td><td><span class="trend-down">↓ shorter</span>, ∝ √ρ</td><td><span class="trend-up">↑</span></td><td><span class="trend-up">↑</span></td><td>Power required rises with altitude (same drag, higher speed), so fuel per hour rises. Loiter low.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="hint" style="margin-top:10px">This is why airliners cruise high and patrol turboprops loiter low. In all four, the ceiling on “higher” is thrust or power available, which falls with σ: the explorer dashes the curve where the engines can no longer hold that C<sub>L</sub>.</p>
+  </div>
+</section>
+
+<!-- ======================= 04 CLIMB ======================= -->
+<section id="climb">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">04 · Climb angle, rate of climb and ceilings</span>
+      <h2>Excess thrust tilts the path. Excess power sets the rate.</h2>
+      <p class="lede">In a steady climb the airplane is not accelerating, so the forces still balance. The difference from SLUF is that weight now has a component pointing back along the flight path, and the thrust left over after drag is what holds it.</p>
+    </div>
+    <div class="sec-grid">
+      <div class="prose">
+        <div class="fbd-wrap">
+          <svg class="fbd" viewBox="55 45 440 245" style="min-width:0" role="img" aria-label="Forces in a steady climb: thrust forward along the flight path, drag backward, lift perpendicular to the path, weight straight down, with the weight split into W cosine theta across the path and W sine theta back along the path">
+            <defs>
+              <marker id="cl-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink-2)"/></marker>
+              <marker id="cl-avail" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--avail)"/></marker>
+              <marker id="cl-par" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--par)"/></marker>
+              <marker id="cl-ind" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ind)"/></marker>
+            </defs>
+            <line class="ref fp" x1="69" y1="219" x2="469" y2="89"/>
+            <line class="ref" x1="250" y1="160" x2="480" y2="160"/>
+            <path class="thin" d="M400 160 A150 150 0 0 0 392.7 113.6"/>
+            <text x="408" y="142">θ</text>
+            <text x="392" y="98" class="acc">flight path</text>
+            <text x="432" y="175">horizon</text>
+            <line class="arr avail" x1="250" y1="160" x2="373.6" y2="119.8" marker-end="url(#cl-avail)"/>
+            <text x="352" y="112" class="avail">T</text>
+            <line class="arr par" x1="250" y1="160" x2="183.4" y2="181.6" marker-end="url(#cl-par)"/>
+            <text x="166" y="198" class="par">D</text>
+            <line class="arr ind" x1="250" y1="160" x2="217.6" y2="60.1" marker-end="url(#cl-ind)"/>
+            <text x="196" y="62" class="ind">L</text>
+            <line class="arr" x1="250" y1="160" x2="250" y2="270" marker-end="url(#cl-ink)"/>
+            <text x="232" y="232">W</text>
+            <line class="thin" x1="250" y1="160" x2="282.3" y2="259.5" stroke-dasharray="4 3"/>
+            <line class="thin" x1="282.3" y1="259.5" x2="250" y2="270" stroke-dasharray="4 3" marker-end="url(#cl-ink)"/>
+            <text x="276" y="212">W cos θ</text>
+            <text x="270" y="282">W sin θ</text>
+            <path class="thin" d="M250 205 A45 45 0 0 0 263.9 202.8"/>
+            <text x="252" y="196" style="font-size:9px">θ</text>
+            <circle class="dot" cx="250" cy="160" r="4"/>
+          </svg>
+        </div>
+        <div class="eq">Along the path:  T = D + W sin θ.   Across it:  L = W cos θ</div>
+        <div class="eq big">θ = sin⁻¹<span style="font-size:1.2em">(</span><span class="fr"><span>T<sub>A</sub> − T<sub>R</sub></span><span>W</span></span><span style="font-size:1.2em">)</span>&emsp;&emsp;ROC = V<sub>∞</sub> sin θ = <span class="fr"><span>P<sub>A</sub> − P<sub>R</sub></span><span>W</span></span></div>
+        <p><strong>Climb angle</strong> comes from excess <em>thrust</em>. <strong>Rate of climb</strong> comes from excess <em>power</em>, because multiplying excess thrust by V gives excess power. They are different questions with different best speeds: the steepest climb clears an obstacle, the fastest climb gets you to altitude soonest.</p>
+        <div class="table-wrap">
+          <table class="data" style="min-width:0">
+            <thead><tr><th></th><th>Best angle (max T<sub>A</sub> − T<sub>R</sub>)</th><th>Best rate (max P<sub>A</sub> − P<sub>R</sub>)</th></tr></thead>
+            <tbody>
+              <tr><td><b class="c-jet">Jet</b><br><span class="hint">T<sub>A</sub> flat</span></td><td>At <strong>L/D<sub>max</sub></strong>, where T<sub>R</sub> is smallest</td><td>Faster than L/D<sub>max</sub>: P<sub>A</sub> = T<sub>A</sub>V keeps growing</td></tr>
+              <tr><td><b class="c-prop">Propeller</b><br><span class="hint">P<sub>A</sub> flat</span></td><td>Slower than the best-rate speed, usually near stall: T<sub>A</sub> = P<sub>A</sub>/V grows as you slow down</td><td>At <strong>minimum P<sub>R</sub></strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>Ceilings</h3>
+        <p>Going up, available thrust and power fall with σ while the power required at any C<sub>L</sub> rises. The gap closes.</p>
+        <ul>
+          <li><strong>Absolute ceiling:</strong> best ROC = 0. The available curve just touches the required curve, so only one speed is left: L/D<sub>max</sub> for a jet (T<sub>A</sub> = T<sub>R,min</sub>), minimum power for a prop (P<sub>A</sub> = P<sub>R,min</sub>).</li>
+          <li><strong>Service ceiling:</strong> best ROC = 100 ft/min. The practical limit, since the absolute ceiling takes forever to reach.</li>
+        </ul>
+        <p class="hint">A glide is the same equation with no engine: ROC = −P<sub>R</sub>/W, the sink rate on the equation sheet. The equations assume a small enough θ that L ≈ W when computing drag.</p>
+      </div>
+      <div class="panel">
+        <div class="row between">
+          <div class="chips" id="cl-ac" role="group" aria-label="Aircraft"></div>
+          <span class="pill stable" id="cl-pill">Excess power: can climb</span>
+        </div>
+        <canvas id="cl-roc" class="ar-16-9" aria-label="Rate of climb against airspeed with the best rate and best angle speeds marked"></canvas>
+        <canvas id="cl-ceil" class="ar-16-9" aria-label="Best rate of climb against altitude with the absolute and service ceilings marked"></canvas>
+        <div class="controls">
+          <div class="ctl"><label for="cl-h"><span>Altitude</span> <output id="cl-h-out"></output></label><input type="range" id="cl-h" min="0" max="34000" step="500" value="10000"></div>
+          <div class="ctl"><label for="cl-v"><span>Probe airspeed</span> <output id="cl-v-out"></output></label><input type="range" id="cl-v" min="0" max="1" step="0.001" value="0.3"></div>
+        </div>
+        <div class="readouts wide" id="cl-read" aria-live="polite"></div>
+        <p class="hint" id="cl-note"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 05 ENERGY ======================= -->
+<section id="energy">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">05 · Energy height and specific excess power (CLB3, CLB4)</span>
+      <h2>Altitude and speed are two forms of the same thing</h2>
+      <p class="lede">A fighter rarely climbs at a steady speed. It trades speed for height and back again. Energy methods handle that by tracking the total, and by asking how fast the engine can add to it.</p>
+    </div>
+    <div class="sec-grid">
+      <div class="prose">
+        <div class="eq big">He = <span class="fr"><span>PE + KE</span><span>W</span></span> = h + <span class="fr"><span>V²</span><span>2g</span></span></div>
+        <p><strong>Energy height</strong> is total mechanical energy per pound of airplane, in feet. It is the altitude the airplane would reach if it traded <em>all</em> of its speed for height with no losses. Moving along a line of constant He (a zoom or a dive) costs nothing, in the ideal.</p>
+        <div class="eq big">P<sub>s</sub> = <span class="fr"><span>(T − D)V</span><span>W</span></span> = <span class="fr"><span>dh</span><span>dt</span></span> + <span class="fr"><span>V</span><span>g</span></span><span class="fr"><span>dV</span><span>dt</span></span> = <span class="fr"><span>dHe</span><span>dt</span></span></div>
+        <p><strong>Specific excess power</strong> is excess power per pound: how fast the airplane can change its energy height, in ft/s. It is the same (P<sub>A</sub> − P<sub>R</sub>)/W from section 04. The pilot chooses how to spend it:</p>
+        <ul>
+          <li><strong>Hold speed</strong> (dV/dt = 0): P<sub>s</sub> is the rate of climb.</li>
+          <li><strong>Hold altitude</strong> (dh/dt = 0): P<sub>s</sub> is acceleration, dV/dt = P<sub>s</sub>g/V.</li>
+          <li><strong>P<sub>s</sub> = 0:</strong> T = D. Steady level flight, nothing to spare.</li>
+          <li><strong>P<sub>s</sub> &lt; 0:</strong> losing energy. The airplane must slow down, descend, or both.</li>
+        </ul>
+        <h3>Reading a P<sub>s</sub> chart</h3>
+        <ol class="howto">
+          <li><strong>Read the configuration box first.</strong> Contours are for one weight, one set of stores, one power setting and one load factor (here 21,737 lb, maximum power, 1 g).</li>
+          <li><strong>P<sub>s</sub> at a point:</strong> on a solid contour, read its label. Between two, interpolate.</li>
+          <li><strong>He at a point:</strong> follow the dashed line to the altitude axis (it meets the axis at h = He, where V = 0), or compute h + V²/2g with V = M·a.</li>
+          <li><strong>Sustainable?</strong> Inside or on the P<sub>s</sub> = 0 line: yes.</li>
+          <li><strong>Reachable?</strong> If the point’s He is no more than the largest He that touches the envelope: yes, by zooming, even when it is not sustainable.</li>
+          <li><strong>Maximum sustained altitude:</strong> the top of the P<sub>s</sub> = 0 contour. There can be a subsonic one and a supersonic one.</li>
+          <li><strong>Maximum zoom altitude:</strong> the value of that largest He line.</li>
+          <li><strong>Best climb Mach at an altitude:</strong> where P<sub>s</sub> is largest along that horizontal line.</li>
+        </ol>
+        <div class="callout warn">
+          <span class="eyebrow">Sustainable is about power. Reachable is about energy.</span>
+          <p>“Outside the envelope” does not mean “can never be there”. A point above the P<sub>s</sub> = 0 line with a modest energy height can be flown <em>through</em> in a zoom; the airplane just loses energy while it is there. A point whose He is more than the airplane can ever build is out of reach whatever the pilot does.</p>
+        </div>
+        <p class="hint">Why the dip near Mach 1? Drag rises sharply through the transonic range, which cuts T − D. Past it the afterburning engine’s thrust keeps growing with Mach number, so P<sub>s</sub> recovers and the envelope gets a second, supersonic hump.</p>
+      </div>
+      <div class="panel">
+        <div class="panel-title"><h3>F-16C specific excess power (problem 9)</h3><div class="chips" id="en-pts" role="group" aria-label="Lettered points"></div></div>
+        <canvas id="en-canvas" class="ar-16-10 tall-mobile" aria-label="F-16C specific excess power contours on altitude against Mach number, with energy height lines, the maximum lift line, the 800 KCAS placard, points A through J and a movable probe"></canvas>
+        <div class="controls">
+          <div class="ctl"><label for="en-m"><span>Probe Mach number</span> <output id="en-m-out"></output></label><input type="range" id="en-m" min="0.05" max="2.4" step="0.005" value="1.18"></div>
+          <div class="ctl"><label for="en-alt"><span>Probe altitude</span> <output id="en-alt-out"></output></label><input type="range" id="en-alt" min="0" max="80000" step="250" value="28500"></div>
+        </div>
+        <div class="row">
+          <label class="toggle"><input type="checkbox" id="en-he" checked> Energy-height lines</label>
+          <label class="toggle"><input type="checkbox" id="en-ans"> Show the ceilings, zoom limit and best-climb points</label>
+        </div>
+        <div class="verdict" id="en-verdict" aria-live="polite"></div>
+        <div class="readouts wide" id="en-read" aria-live="polite"></div>
+        <p class="hint">Click or drag on the chart, use the sliders, or jump to a lettered point. The dotted rose line is the constant-He line through your probe: a zoom or dive moves along it. Contours, the placard and the points were traced from the practice-set figure (courtesy Dr. Steve Brandt, USAF Academy), so readings are estimates, as they are on paper. 1 g, maximum power, 21,737 lb, 2 AIM-9, 50% internal fuel.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 06 WORKED PROBLEMS ======================= -->
+<section id="problems">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">06 · Worked problems</span>
+      <h2>Practice Set 2, problems 1–9</h2>
+      <p class="lede">Each one is laid out as given, equations, solve, answer. Atmosphere values and conversion factors come from the Supplemental Data Package (1 kt = 1.69 ft/s, 1 hp = 550 ft·lb/s, 1 nmi = 6,076 ft); equations are the ones on the equation sheet. Try each yourself first, then use the “Open in…” button to check it in the matching explorer.</p>
+    </div>
+
+    <article class="prob">
+      <header class="prob-head">
+        <span class="eyebrow">Practice Set 2 · Problem 1 · JET4, JET5</span>
+        <h3>Cirrus Vision Jet: thrust and power available, and fuel burn</h3>
+        <button type="button" class="btn ghost" data-load="ex:sf50:thrust:338">Open in the explorer</button>
+      </header>
+      <div class="prob-grid">
+        <div class="prob-given">
+          <h4>Given</h4>
+          <ul class="kv">
+            <li><span>V</span><span>200 kt</span></li>
+            <li><span>c<sub>t</sub></span><span>0.5 /hr</span></li>
+            <li><span>T<sub>A,SL</sub></span><span>1,850 lb</span></li>
+            <li><span>Altitude</span><span>10,000 ft</span></li>
+            <li><span>ρ at 10,000 ft</span><span>0.001756</span></li>
+            <li><span>ρ<sub>SL</sub></span><span>0.002377</span></li>
+          </ul>
+          <h4>Equations</h4>
+          <div class="eq">T<sub>A,alt</sub> = T<sub>A,SL</sub>(ρ<sub>alt</sub>/ρ<sub>SL</sub>),  P<sub>A</sub> = T<sub>A</sub>V<sub>∞</sub></div>
+          <div class="eq">c<sub>t</sub> = Ẇ<sub>f</sub>/T  →  Ẇ<sub>f</sub> = c<sub>t</sub>T</div>
+        </div>
+        <div class="prob-solve">
+          <h4>Solve</h4>
+          <ol class="work">
+            <li>Speed in ft/s: V = 200 × 1.69 = <b>338 ft/s</b>.</li>
+            <li>Density ratio: σ = 0.001756/0.002377 = <b>0.7387</b>.</li>
+            <li>T<sub>A</sub> = 1,850 × 0.7387 = <b>1,367 lb</b>. In this model it does not depend on speed.</li>
+            <li>P<sub>A</sub> = T<sub>A</sub>V = 1,367 × 338 = <b>461,900 ft·lb/s</b> = 461,900/550 = <b>840 hp</b>.</li>
+            <li>Fuel flow at that thrust: Ẇ<sub>f</sub> = c<sub>t</sub>T = 0.5 × 1,367 = <b>683 lb/hr</b>.</li>
+          </ol>
+          <div class="answer"><span class="eyebrow">Answer</span><p>T<sub>A</sub> ≈ <b>1,367 lb</b>, P<sub>A</sub> ≈ <b>461,900 ft·lb/s (840 hp)</b>, and it burns about <b>683 lb of fuel per hour</b> when it is making all of that thrust.</p></div>
+          <p class="note">The problem gives no drag data, so thrust available is the only thrust you can compute, and 683 lb/hr is the full-throttle burn. With problem 5’s airframe, drag at 200 kt is 585 lb, so holding 200 kt in level flight would burn only 0.5 × 585 ≈ 292 lb/hr. Say which thrust you used.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="prob">
+      <header class="prob-head">
+        <span class="eyebrow">Practice Set 2 · Problem 2 · PROP6, JET5</span>
+        <h3>P-3C Orion and P-8A Poseidon: T<sub>A</sub> and P<sub>A</sub> at 100 m/s, 8 km</h3>
+        <div class="btnrow">
+          <button type="button" class="btn ghost" data-load="ex:p3:power:100">Open the P-3C</button>
+          <button type="button" class="btn ghost" data-load="ex:p8:thrust:100">Open the P-8A</button>
+        </div>
+      </header>
+      <div class="prob-grid">
+        <div class="prob-given">
+          <h4>Given</h4>
+          <ul class="kv">
+            <li><span>V</span><span>100 m/s</span></li>
+            <li><span>Altitude</span><span>8 km</span></li>
+            <li><span>ρ at 8 km</span><span>0.52578 kg/m³</span></li>
+            <li><span>ρ<sub>SL</sub></span><span>1.225 kg/m³</span></li>
+            <li><span>P-3C</span><span>4 × 3,430 kW shaft</span></li>
+            <li><span>P-3C η<sub>p</sub></span><span>0.8</span></li>
+            <li><span>P-8A</span><span>2 × 120 kN</span></li>
+          </ul>
+          <h4>Equations</h4>
+          <div class="eq">Prop: P<sub>A</sub> = η<sub>p</sub>P<sub>shaft,SL</sub>σ,  T<sub>A</sub> = P<sub>A</sub>/V</div>
+          <div class="eq">Jet: T<sub>A</sub> = T<sub>A,SL</sub>σ,  P<sub>A</sub> = T<sub>A</sub>V</div>
+        </div>
+        <div class="prob-solve">
+          <h4>Solve</h4>
+          <ol class="work">
+            <li>σ = 0.52578/1.225 = <b>0.4292</b>, the same for both airplanes.</li>
+            <li>P-3C: start from <em>power</em>. P<sub>shaft,SL</sub> = 4 × 3,430 = 13,720 kW. P<sub>A</sub> = 0.8 × 13,720 × 0.4292 = <b>4,711 kW</b>.</li>
+            <li>P-3C thrust: T<sub>A</sub> = P<sub>A</sub>/V = 4,711,000 W ÷ 100 m/s = <b>47,110 N</b>.</li>
+            <li>P-8A: start from <em>thrust</em>. T<sub>A,SL</sub> = 2 × 120 = 240 kN. T<sub>A</sub> = 240 × 0.4292 = 103.0 kN = <b>103,010 N</b>.</li>
+            <li>P-8A power: P<sub>A</sub> = T<sub>A</sub>V = 103,010 × 100 = 10,301,000 W = <b>10,301 kW</b>.</li>
+          </ol>
+          <div class="answer"><span class="eyebrow">Answer</span><p>P-3C: T<sub>A</sub> ≈ <b>47,100 N</b>, P<sub>A</sub> ≈ <b>4,710 kW</b>. P-8A: T<sub>A</sub> ≈ <b>103,000 N</b>, P<sub>A</sub> ≈ <b>10,300 kW</b>.</p></div>
+          <p class="note">Watch the prefixes: P<sub>A</sub> must be in watts before dividing by m/s to get newtons. The P-3C’s numbers hold only at 100 m/s (its thrust would be different at any other speed); the P-8A’s thrust is the same at every speed.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="prob">
+      <header class="prob-head">
+        <span class="eyebrow">Practice Set 2 · Problem 3 · TP3, TP7</span>
+        <h3>P-3C and P-8A: thrust and power required at the same condition</h3>
+        <div class="btnrow">
+          <button type="button" class="btn ghost" data-load="ex:p3:thrust:100">Open the P-3C</button>
+          <button type="button" class="btn ghost" data-load="ex:p8:thrust:100">Open the P-8A</button>
+        </div>
+      </header>
+      <div class="prob-grid">
+        <div class="prob-given">
+          <h4>Given</h4>
+          <ul class="kv">
+            <li><span>V, altitude</span><span>100 m/s, 8 km</span></li>
+            <li><span>ρ</span><span>0.52578 kg/m³</span></li>
+            <li><span>P-3C S, b</span><span>120.8 m², 30.4 m</span></li>
+            <li><span>P-3C W</span><span>400,000 N</span></li>
+            <li><span>P-3C C<sub>D0</sub>, e<sub>0</sub></span><span>0.021, 0.825</span></li>
+            <li><span>P-8A S</span><span>135 m²</span></li>
+            <li><span>P-8A W</span><span>500,000 N</span></li>
+            <li><span>P-8A polar</span><span>0.0145 + 0.043C<sub>L</sub>²</span></li>
+          </ul>
+          <h4>Equations</h4>
+          <div class="eq">AR = b²/S,  k = 1/(πe<sub>0</sub>AR),  q = ½ρV²</div>
+          <div class="eq">C<sub>L</sub> = W/(qS),  C<sub>D</sub> = C<sub>D0</sub> + kC<sub>L</sub>²</div>
+          <div class="eq">T<sub>R</sub> = D = C<sub>D</sub>qS,  P<sub>R</sub> = T<sub>R</sub>V</div>
+        </div>
+        <div class="prob-solve">
+          <h4>Solve</h4>
+          <ol class="work">
+            <li>Dynamic pressure (both): q = ½(0.52578)(100²) = <b>2,629 N/m²</b>.</li>
+            <li>P-3C polar: AR = 30.4²/120.8 = 7.650, k = 1/(π × 0.825 × 7.650) = <b>0.05043</b>.</li>
+            <li>P-3C: C<sub>L</sub> = 400,000/(2,629 × 120.8) = <b>1.260</b>. C<sub>D</sub> = 0.021 + 0.05043(1.260²) = <b>0.1010</b>.</li>
+            <li>P-3C: T<sub>R</sub> = 0.1010 × 2,629 × 120.8 = <b>32,080 N</b>. P<sub>R</sub> = 32,080 × 100 = <b>3,208 kW</b>.</li>
+            <li>P-8A (k is given): C<sub>L</sub> = 500,000/(2,629 × 135) = <b>1.409</b>. C<sub>D</sub> = 0.0145 + 0.043(1.409²) = <b>0.0998</b>.</li>
+            <li>P-8A: T<sub>R</sub> = 0.0998 × 2,629 × 135 = <b>35,440 N</b>. P<sub>R</sub> = <b>3,544 kW</b>.</li>
+            <li>Compare with problem 2. P-3C: 47,110 N available against 32,080 N required, so 1,503 kW of excess power and ROC = 1,503,000/400,000 = 3.8 m/s. P-8A: 6,757 kW of excess, ROC = 13.5 m/s.</li>
+          </ol>
+          <div class="answer"><span class="eyebrow">Answer</span><p>P-3C: T<sub>R</sub> ≈ <b>32,100 N</b>, P<sub>R</sub> ≈ <b>3,210 kW</b>. P-8A: T<sub>R</sub> ≈ <b>35,400 N</b>, P<sub>R</sub> ≈ <b>3,540 kW</b>. Both have more available than required, so both can fly here and climb.</p></div>
+          <p class="note">Sanity check the C<sub>L</sub>: 1.26 and 1.41 are very high. 100 m/s is slow for these airplanes at 8 km, far below their L/D<sub>max</sub> speeds (about 140 and 156 m/s), so they are on the back side of the curves and 79% and 86% of the drag is drag due to lift. A clean 737 wing would be at or past its stall at C<sub>L</sub> = 1.4; the numbers follow the model.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="prob">
+      <header class="prob-head">
+        <span class="eyebrow">Practice Set 2 · Problem 4 · PROP6, TP4–TP7</span>
+        <h3>Modified Cessna 180: power required, available and excess at two speeds</h3>
+        <div class="btnrow">
+          <button type="button" class="btn ghost" data-load="ex:c180:power:261.95">Open at 155 kt</button>
+          <button type="button" class="btn ghost" data-load="cl:c180">Open in the climb explorer</button>
+        </div>
+      </header>
+      <div class="prob-grid">
+        <div class="prob-given">
+          <h4>Given</h4>
+          <ul class="kv">
+            <li><span>Root chord c<sub>r</sub></span><span>5 ft 4 in = 5.333 ft</span></li>
+            <li><span>Tip chord c<sub>t</sub></span><span>3 ft 7 in = 3.583 ft</span></li>
+            <li><span>Span b</span><span>35 ft 10 in = 35.83 ft</span></li>
+            <li><span>C<sub>D0</sub>, e<sub>0</sub></span><span>0.034, 0.7</span></li>
+            <li><span>W</span><span>2,600 lb</span></li>
+            <li><span>Engine</span><span>300 shp at SL</span></li>
+            <li><span>η<sub>p</sub></span><span>0.8</span></li>
+            <li><span>10,000 ft</span><span>ρ = 0.001756, σ = 0.7387</span></li>
+          </ul>
+          <h4>Equations</h4>
+          <div class="eq">S = <span class="fr"><span>b</span><span>2</span></span>c<sub>r</sub>(1 + λ),  λ = c<sub>t</sub>/c<sub>r</sub>,  AR = b²/S</div>
+          <div class="eq">P<sub>A</sub> = η<sub>p</sub>P<sub>shaft,SL</sub>σ,  P<sub>R</sub> = T<sub>R</sub>V</div>
+          <div class="eq">P<sub>R,min</sub>: C<sub>L</sub> = √(3C<sub>D0</sub>/k)</div>
+        </div>
+        <div class="prob-solve">
+          <h4>Solve</h4>
+          <ol class="work">
+            <li>Wing: λ = 3.583/5.333 = 0.672. S = (35.83/2)(5.333)(1.672) = <b>159.8 ft²</b>. AR = 35.83²/159.8 = <b>8.037</b>. k = 1/(π × 0.7 × 8.037) = <b>0.05658</b>.</li>
+            <li>Power available (the same at both speeds): P<sub>A</sub> = 0.8 × 300 × 550 × 0.7387 = <b>97,500 ft·lb/s (177 hp)</b>.</li>
+            <li><strong>(A) 155 kt</strong> = 155 × 1.69 = 262.0 ft/s. q = ½(0.001756)(262.0²) = 60.25 lb/ft². C<sub>L</sub> = 2,600/(60.25 × 159.8) = 0.2701. C<sub>D</sub> = 0.034 + 0.05658(0.2701²) = 0.03813.</li>
+            <li>T<sub>R</sub> = 0.03813 × 60.25 × 159.8 = 367.0 lb. P<sub>R</sub> = 367.0 × 262.0 = <b>96,130 ft·lb/s (174.8 hp)</b>. Excess = 97,500 − 96,130 ≈ <b>1,400 ft·lb/s (2.5 hp)</b>.</li>
+            <li><strong>(B) Minimum power:</strong> C<sub>L</sub> = √(3 × 0.034/0.05658) = <b>1.343</b>, C<sub>D</sub> = 4C<sub>D0</sub> = 0.136. V = √(2 × 2,600/(0.001756 × 159.8 × 1.343)) = <b>117.5 ft/s (69.5 kt)</b>.</li>
+            <li>T<sub>R</sub> = W·C<sub>D</sub>/C<sub>L</sub> = 2,600 × 0.136/1.343 = 263.3 lb. P<sub>R,min</sub> = 263.3 × 117.5 = <b>30,940 ft·lb/s (56.3 hp)</b>. Excess = 97,500 − 30,940 = <b>66,570 ft·lb/s (121 hp)</b>.</li>
+            <li>What the excess means: ROC = 66,570/2,600 = 25.6 ft/s ≈ 1,540 ft/min at the minimum-power speed, and almost nothing at 155 kt.</li>
+          </ol>
+          <div class="answer"><span class="eyebrow">Answer</span><p>(A) 155 kt: P<sub>R</sub> ≈ <b>174.8 hp</b>, P<sub>A</sub> ≈ <b>177.3 hp</b>, excess ≈ <b>2.5 hp</b>. (B) minimum power, 117.5 ft/s: P<sub>R</sub> ≈ <b>56.3 hp</b>, P<sub>A</sub> ≈ <b>177.3 hp</b>, excess ≈ <b>121 hp</b>.</p></div>
+          <p class="note">The near-zero excess at 155 kt is the point: “max cruise speed” is V<sub>max</sub>, where the power curves cross. That 2.5 hp is the difference of two large numbers, so small rounding changes move it a lot; anything close to zero is right. For a prop, the largest excess power is at minimum P<sub>R</sub> because P<sub>A</sub> is flat, so (B) is also the best rate-of-climb speed.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="prob">
+      <header class="prob-head">
+        <span class="eyebrow">Practice Set 2 · Problem 5 · JET5, RAN2, RAN4</span>
+        <h3>Cirrus Vision Jet: maximum-endurance speed and loiter time</h3>
+        <div class="btnrow">
+          <button type="button" class="btn ghost" data-load="br:sf50:endurance:75">Open in the range &amp; endurance explorer</button>
+          <button type="button" class="btn ghost" data-load="ex:sf50:econ">See why on the fuel economy view</button>
+        </div>
+      </header>
+      <div class="prob-grid">
+        <div class="prob-given">
+          <h4>Given</h4>
+          <ul class="kv">
+            <li><span>b, S</span><span>38.7 ft, 195.7 ft²</span></li>
+            <li><span>C<sub>D0</sub>, e<sub>0</sub></span><span>0.025, 0.81</span></li>
+            <li><span>W<sub>1</sub> (takeoff)</span><span>6,000 lb</span></li>
+            <li><span>Available fuel</span><span>1,000 lb, burn 75%</span></li>
+            <li><span>c<sub>t</sub></span><span>0.5 /hr</span></li>
+            <li><span>T<sub>A,SL</sub></span><span>1,850 lb</span></li>
+            <li><span>10,000 ft</span><span>ρ = 0.001756</span></li>
+          </ul>
+          <h4>Equations</h4>
+          <div class="eq">Jet endurance: E = <span class="fr"><span>1</span><span>c<sub>t</sub></span></span><span class="fr"><span>C<sub>L</sub></span><span>C<sub>D</sub></span></span>ln<span class="fr"><span>W<sub>1</sub></span><span>W<sub>2</sub></span></span></div>
+          <div class="eq">(L/D)<sub>max</sub>: C<sub>L</sub> = √(C<sub>D0</sub>/k),  (L/D)<sub>max</sub> = <span class="fr"><span>1</span><span>2√(kC<sub>D0</sub>)</span></span></div>
+          <div class="eq">V = √(2W/(ρSC<sub>L</sub>))</div>
+        </div>
+        <div class="prob-solve">
+          <h4>Solve</h4>
+          <ol class="work">
+            <li>Decide the condition first. Jet + endurance → least fuel per hour → least thrust → <strong>(L/D)<sub>max</sub></strong>.</li>
+            <li>AR = 38.7²/195.7 = 7.653. k = 1/(π × 0.81 × 7.653) = <b>0.05135</b>.</li>
+            <li>C<sub>L</sub> = √(0.025/0.05135) = <b>0.698</b>. (L/D)<sub>max</sub> = 1/(2√(0.05135 × 0.025)) = <b>13.96</b>.</li>
+            <li>Speed at the start of the loiter (W = 6,000 lb): V = √(2 × 6,000/(0.001756 × 195.7 × 0.698)) = <b>223.7 ft/s (132 kt)</b>.</li>
+            <li>Can the engine do it (JET5)? T<sub>R</sub> = 6,000/13.96 = 430 lb. T<sub>A</sub> = 1,850 × 0.7387 = 1,367 lb. Yes, with room to spare.</li>
+            <li>W<sub>2</sub> = 6,000 − 0.75 × 1,000 = <b>5,250 lb</b>. ln(6,000/5,250) = 0.1335.</li>
+            <li>E = (1/0.5)(13.96)(0.1335) = <b>3.73 hr</b>. With c<sub>t</sub> left in 1/hr, the answer comes out in hours.</li>
+          </ol>
+          <div class="answer"><span class="eyebrow">Answer</span><p>It starts the loiter at about <b>224 ft/s (132 kt)</b> and can stay up for about <b>3.7 hours</b> (3 h 44 min).</p></div>
+          <p class="note">By the end of the loiter the best speed has dropped to 223.7 × √(5,250/6,000) = 209 ft/s, because the same C<sub>L</sub> holds up less weight. Altitude does not appear in the jet endurance equation: it only set the speed.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="prob">
+      <header class="prob-head">
+        <span class="eyebrow">Practice Set 2 · Problem 6 · JET5, RAN2, RAN4</span>
+        <h3>A380: maximum-range speed, range, and the speed at the end of cruise</h3>
+        <div class="btnrow">
+          <button type="button" class="btn ghost" data-load="br:a380:range:85">Open in the range &amp; endurance explorer</button>
+          <button type="button" class="btn ghost" data-load="ex:a380:thrust:307.2">See the tangent on the thrust curve</button>
+        </div>
+      </header>
+      <div class="prob-grid">
+        <div class="prob-given">
+          <h4>Given</h4>
+          <ul class="kv">
+            <li><span>b, S</span><span>80 m, 845 m²</span></li>
+            <li><span>C<sub>D0</sub>, e<sub>0</sub></span><span>0.0145, 0.80</span></li>
+            <li><span>W<sub>1</sub></span><span>5.0×10⁶ N</span></li>
+            <li><span>Available fuel</span><span>2.0×10⁶ N, burn 85%</span></li>
+            <li><span>c<sub>t</sub></span><span>0.50 /hr</span></li>
+            <li><span>T<sub>A,SL</sub></span><span>1,392 kN</span></li>
+            <li><span>10 km</span><span>ρ = 0.41351 kg/m³</span></li>
+            <li><span>σ, a</span><span>0.3376, 299.6 m/s</span></li>
+          </ul>
+          <h4>Equations</h4>
+          <div class="eq">R = √<span class="fr"><span>8</span><span>ρ<sub>∞</sub>S</span></span><span class="fr"><span>1</span><span>c<sub>t</sub></span></span><span class="fr"><span>C<sub>L</sub><sup>1/2</sup></span><span>C<sub>D</sub></span></span>(√W<sub>1</sub> − √W<sub>2</sub>)</div>
+          <div class="eq">Max C<sub>L</sub><sup>1/2</sup>/C<sub>D</sub>: C<sub>L</sub> = √(C<sub>D0</sub>/(3k))</div>
+          <div class="eq">V = √(2W/(ρSC<sub>L</sub>))</div>
+        </div>
+        <div class="prob-solve">
+          <h4>Solve</h4>
+          <ol class="work">
+            <li>Decide the condition. Jet + range → most distance per unit of fuel → <strong>(C<sub>L</sub><sup>1/2</sup>/C<sub>D</sub>)<sub>max</sub></strong>, where C<sub>D0</sub> = 3kC<sub>L</sub>².</li>
+            <li>AR = 80²/845 = 7.574. k = 1/(π × 0.80 × 7.574) = <b>0.05253</b>.</li>
+            <li>C<sub>L</sub> = √(0.0145/(3 × 0.05253)) = <b>0.3033</b>. C<sub>D</sub> = C<sub>D0</sub> + kC<sub>L</sub>² = <sup>4</sup>⁄<sub>3</sub>C<sub>D0</sub> = <b>0.01933</b>. C<sub>L</sub><sup>1/2</sup>/C<sub>D</sub> = 0.5508/0.01933 = <b>28.49</b>.</li>
+            <li>Speed at the start: V<sub>1</sub> = √(2 × 5.0×10⁶/(0.41351 × 845 × 0.3033)) = <b>307.2 m/s</b>.</li>
+            <li>Thrust check (JET5): L/D = 0.3033/0.01933 = 15.69, so T<sub>R</sub> = 5.0×10⁶/15.69 = 318.7 kN. T<sub>A</sub> = 1,392 × 0.3376 = 469.9 kN. Enough.</li>
+            <li>Weights: W<sub>2</sub> = 5.0×10⁶ − 0.85(2.0×10⁶) = <b>3.3×10⁶ N</b>. √W<sub>1</sub> − √W<sub>2</sub> = 2,236.1 − 1,816.6 = 419.5 N<sup>1/2</sup>.</li>
+            <li>Units: c<sub>t</sub> = 0.50/3,600 = 1.389×10⁻⁴ /s, so 1/c<sub>t</sub> = 7,200 s. √(8/(ρS)) = √(8/(0.41351 × 845)) = 0.1513.</li>
+            <li>R = 0.1513 × 7,200 × 28.49 × 419.5 = 1.302×10⁷ m = <b>13,020 km</b> (about 7,030 nmi).</li>
+            <li>Speed at the end, same C<sub>L</sub> and altitude: V<sub>2</sub> = V<sub>1</sub>√(W<sub>2</sub>/W<sub>1</sub>) = 307.2 × √0.66 = <b>249.5 m/s</b>.</li>
+          </ol>
+          <div class="answer"><span class="eyebrow">Answer</span><p>Start of cruise <b>307 m/s</b>, range about <b>13,000 km</b>, end of cruise <b>250 m/s</b>.</p>
+          <p><strong>Concept question.</strong> Strictly, no: the speed fell by 58 m/s, so the airplane decelerated and was not “unaccelerated”. But the cruise takes about 13 hours, so the deceleration is about 58/47,000 ≈ 0.0012 m/s², roughly 0.0001 g. The force that takes is about 600 N against 319,000 N of drag: 0.2%. At every instant T = D and L = W to within a fraction of a percent, so SLUF is an excellent approximation at the start, at the end and everywhere between. This is quasi-steady flight.</p></div>
+          <p class="note">Sanity check worth writing down: 307 m/s at 10 km is M 1.03. The constant-C<sub>D0</sub> drag polar is only good to about M 0.8, so the real airplane cannot cruise there; an A380 cruises near M 0.85. The number is what the model gives and what the problem asks for. Real airliners also hold C<sub>L</sub> and Mach number and drift <em>upward</em> as they get lighter (a cruise-climb) instead of slowing down.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="prob">
+      <header class="prob-head">
+        <span class="eyebrow">Practice Set 2 · Problem 7 · PROP6, RAN2, RAN4</span>
+        <h3>Dash 8 Q400: maximum-range speed and range in nautical miles</h3>
+        <div class="btnrow">
+          <button type="button" class="btn ghost" data-load="br:q400:range:80">Open in the range &amp; endurance explorer</button>
+          <button type="button" class="btn ghost" data-load="ex:q400:power:454.4">See the tangent on the power curve</button>
+        </div>
+      </header>
+      <div class="prob-grid">
+        <div class="prob-given">
+          <h4>Given</h4>
+          <ul class="kv">
+            <li><span>b, S</span><span>93.25 ft, 689 ft²</span></li>
+            <li><span>C<sub>D0</sub>, e<sub>0</sub></span><span>0.0165, 0.85</span></li>
+            <li><span>W<sub>1</sub></span><span>67,200 lb</span></li>
+            <li><span>Available fuel</span><span>8,200 lb, burn 80%</span></li>
+            <li><span>SFC c</span><span>0.60 lb/(hr·hp)</span></li>
+            <li><span>η<sub>p</sub></span><span>0.88</span></li>
+            <li><span>Shaft power, SL</span><span>10,000 hp</span></li>
+            <li><span>20,000 ft</span><span>ρ = 0.001267, σ = 0.5330</span></li>
+          </ul>
+          <h4>Equations</h4>
+          <div class="eq">Prop range: R = <span class="fr"><span>η</span><span>c</span></span><span class="fr"><span>C<sub>L</sub></span><span>C<sub>D</sub></span></span>ln<span class="fr"><span>W<sub>1</sub></span><span>W<sub>2</sub></span></span></div>
+          <div class="eq">(L/D)<sub>max</sub>: C<sub>L</sub> = √(C<sub>D0</sub>/k)</div>
+        </div>
+        <div class="prob-solve">
+          <h4>Solve</h4>
+          <ol class="work">
+            <li>Decide the condition. Prop + range → <strong>(L/D)<sub>max</sub></strong>.</li>
+            <li>AR = 93.25²/689 = 12.62. k = 1/(π × 0.85 × 12.62) = <b>0.02967</b>.</li>
+            <li>C<sub>L</sub> = √(0.0165/0.02967) = <b>0.7457</b>. (L/D)<sub>max</sub> = 1/(2√(0.02967 × 0.0165)) = <b>22.60</b>.</li>
+            <li>Speed at the start: V<sub>1</sub> = √(2 × 67,200/(0.001267 × 689 × 0.7457)) = <b>454.4 ft/s (269 kt)</b>.</li>
+            <li>Power check (PROP6): P<sub>R</sub> = (67,200/22.60)(454.4) = 1.351×10⁶ ft·lb/s (2,457 hp). P<sub>A</sub> = 0.88 × 10,000 × 550 × 0.5330 = 2.580×10⁶ ft·lb/s (4,691 hp). Enough.</li>
+            <li>Units: c = 0.60/(550 × 3,600) = 3.030×10⁻⁷ /ft, so η/c = 0.88/3.030×10⁻⁷ = <b>2.904×10⁶ ft</b>.</li>
+            <li>Weights: W<sub>2</sub> = 67,200 − 0.80 × 8,200 = <b>60,640 lb</b>. ln(67,200/60,640) = 0.1027.</li>
+            <li>R = 2.904×10⁶ × 22.60 × 0.1027 = 6.741×10⁶ ft ÷ 6,076 = <b>1,109 nmi</b>.</li>
+          </ol>
+          <div class="answer"><span class="eyebrow">Answer</span><p>It starts the cruise at about <b>454 ft/s (269 kt)</b> and can fly about <b>1,110 nautical miles</b>.</p></div>
+          <p class="note">There is no density in the prop range equation, so the answer would be the same at any altitude where the engines can hold (L/D)<sub>max</sub>; only the speed changes. The unit conversion on c is the step most likely to go wrong: skip it and the answer is off by a factor of about two million.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="prob">
+      <header class="prob-head">
+        <span class="eyebrow">Practice Set 2 · Problem 8 · TP4, TP5, TP7, RAN4</span>
+        <h3>Ventus 2 sailplane: best-glide speed, drag and glide range</h3>
+        <button type="button" class="btn ghost" data-load="ex:ventus:thrust:36.61">Open in the explorer</button>
+      </header>
+      <div class="prob-grid">
+        <div class="prob-given">
+          <h4>Given</h4>
+          <ul class="kv">
+            <li><span>S, b</span><span>9.7 m², 15 m</span></li>
+            <li><span>C<sub>D0</sub>, e<sub>0</sub></span><span>0.010, 0.85</span></li>
+            <li><span>W</span><span>5,150 N</span></li>
+            <li><span>Altitude h</span><span>2 km</span></li>
+            <li><span>ρ at 2 km</span><span>1.0066 kg/m³</span></li>
+          </ul>
+          <h4>Equations</h4>
+          <div class="eq">θ = <span class="fr"><span>1</span><span>L/D</span></span>,  <span class="fr"><span>L</span><span>D</span></span> = <span class="fr"><span>R</span><span>h</span></span>,  R = h(L/D)</div>
+          <div class="eq">(L/D)<sub>max</sub>: C<sub>L</sub> = √(C<sub>D0</sub>/k),  C<sub>D</sub> = 2C<sub>D0</sub></div>
+          <div class="eq">D = C<sub>D</sub>qS</div>
+        </div>
+        <div class="prob-solve">
+          <h4>Solve</h4>
+          <ol class="work">
+            <li>Decide the condition. Glide range is h(L/D), so the farthest glide is at <strong>(L/D)<sub>max</sub></strong>.</li>
+            <li>AR = 15²/9.7 = 23.20. k = 1/(π × 0.85 × 23.20) = <b>0.01614</b>.</li>
+            <li>C<sub>L</sub> = √(0.010/0.01614) = <b>0.787</b>. V = √(2 × 5,150/(1.0066 × 9.7 × 0.787)) = <b>36.6 m/s</b>.</li>
+            <li>Drag coefficient: at (L/D)<sub>max</sub> the two parts are equal, so C<sub>D</sub> = 2C<sub>D0</sub> = <b>0.020</b>. L/D = 0.787/0.020 = <b>39.35</b>.</li>
+            <li>Drag: q = ½(1.0066)(36.6²) = 674.6 N/m², D = 0.020 × 674.6 × 9.7 = <b>130.9 N</b>. Check: W/(L/D) = 5,150/39.35 = 130.9 N.</li>
+            <li>Range: R = h(L/D) = 2 km × 39.35 = <b>78.7 km</b>. Glide angle θ = 1/39.35 = 0.0254 rad = 1.46°.</li>
+          </ol>
+          <div class="answer"><span class="eyebrow">Answer</span><p>Best glide at about <b>36.6 m/s</b> with C<sub>D</sub> = <b>0.020</b> and D ≈ <b>131 N</b>. From 2 km it can glide about <b>79 km</b>.</p></div>
+          <p class="note">The glide range does not depend on weight or altitude, only on L/D: a heavier Ventus flies the same path faster. For your own glider the process is identical: estimate C<sub>D0</sub> and e<sub>0</sub>, get k from the aspect ratio, find (L/D)<sub>max</sub>, multiply by the launch height. Sink rate here is V·θ = 0.93 m/s; flying at the minimum-power speed (27.8 m/s) instead lowers it to 0.82 m/s but shortens the glide.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="prob">
+      <header class="prob-head">
+        <span class="eyebrow">Practice Set 2 · Problem 9 · CLB3, CLB4</span>
+        <h3>Reading the F-16 P<sub>s</sub> / He diagram</h3>
+        <div class="btnrow">
+          <button type="button" class="btn ghost" data-load="en:A">Open point A</button>
+          <button type="button" class="btn ghost" data-load="en:C">C</button>
+          <button type="button" class="btn ghost" data-load="en:I">I</button>
+          <button type="button" class="btn ghost" data-load="en:D">D</button>
+          <button type="button" class="btn ghost" data-load="en:E">E</button>
+          <button type="button" class="btn ghost" data-load="en:F">F</button>
+          <button type="button" class="btn ghost" data-load="en:G">G</button>
+        </div>
+      </header>
+      <div class="prob-grid">
+        <div class="prob-given">
+          <h4>Given</h4>
+          <ul class="kv">
+            <li><span>Chart</span><span>F-16C, 1 g, max power</span></li>
+            <li><span>Weight</span><span>21,737 lb</span></li>
+            <li><span>g</span><span>32.2 ft/s²</span></li>
+            <li><span>a above 36,152 ft</span><span>968.1 ft/s</span></li>
+          </ul>
+          <h4>Equations</h4>
+          <div class="eq">He = h + <span class="fr"><span>V²</span><span>2g</span></span>,  V = M·a</div>
+          <div class="eq">P<sub>s</sub> = <span class="fr"><span>dh</span><span>dt</span></span> + <span class="fr"><span>V</span><span>g</span></span><span class="fr"><span>dV</span><span>dt</span></span> = <span class="fr"><span>dHe</span><span>dt</span></span></div>
+          <h4>Readings</h4>
+          <div class="compact-t table-wrap">
+            <table class="data">
+              <thead><tr><th>Point</th><th>M</th><th>h (ft)</th><th>He (ft)</th><th>P<sub>s</sub></th></tr></thead>
+              <tbody>
+                <tr><td>A</td><td>0.96</td><td>11,000</td><td>27,500</td><td>600</td></tr>
+                <tr><td>C</td><td>1.18</td><td>28,500</td><td>50,000</td><td>400</td></tr>
+                <tr><td>I</td><td>1.86</td><td>45,500</td><td>96,000</td><td>0</td></tr>
+                <tr><td>D</td><td>0.37</td><td>15,500</td><td>18,000</td><td>200</td></tr>
+                <tr><td>E</td><td>0.79</td><td>55,000</td><td>64,000</td><td>0</td></tr>
+                <tr><td>F</td><td>1.08</td><td>63,500</td><td>80,500</td><td>&lt; 0</td></tr>
+                <tr><td>G</td><td>2.11</td><td>45,000</td><td>110,000</td><td>&lt; 0</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="prob-solve">
+          <h4>Solve</h4>
+          <ol class="work">
+            <li><strong>Energy height.</strong> Either follow the dashed line through the point back to the altitude axis, or compute it. A: a ≈ 1,073 ft/s at 11,000 ft, V = 0.96 × 1,073 = 1,030 ft/s, V²/2g = 16,500 ft, so He ≈ <b>27,500 ft</b>. C: V = 1.18 × 1,001 = 1,181 ft/s, V²/2g = 21,700 ft, He ≈ <b>50,000 ft</b> (it sits on the 50,000 ft line). I: V = 1.86 × 968 = 1,803 ft/s, V²/2g = 50,500 ft, He ≈ <b>96,000 ft</b>.</li>
+            <li><strong>Specific excess power.</strong> Each point sits on a contour: A on 600, C on 400, I on 0. So P<sub>s</sub> = <b>600, 400 and 0 ft/s</b>.</li>
+            <li><strong>Maximum sustained ceiling</strong> = top of the P<sub>s</sub> = 0 line. Subsonic: about <b>59,500 ft</b> near M 0.96. Supersonic: about <b>57,500 ft</b> near M 1.3.</li>
+            <li><strong>Maximum zoom ceiling</strong> = the largest He line that still touches the envelope. It touches near point I, just under the 100,000 ft line: about <b>96,000 ft</b>.</li>
+            <li><strong>D</strong> is inside the envelope (on the 200 contour): <b>sustainable and reachable</b>. <strong>E</strong> is on P<sub>s</sub> = 0: <b>both</b>, but only just, with nothing left to climb or accelerate. <strong>F</strong> is above the P<sub>s</sub> = 0 line, so not sustainable, but its He (80,500 ft) is below 96,000 ft: <b>reachable only</b>, in a zoom. <strong>G</strong> is outside and its He (110,000 ft) is more than the airplane can ever have: <b>neither</b>.</li>
+            <li><strong>Mach for maximum climb rate</strong> = where P<sub>s</sub> is largest along that altitude. At sea level the 800 contour spans M 0.75–0.95, so the peak is about <b>M 0.9</b>. At 40,000 ft, look just under the tops of the 200 contour: there are two humps, about 43,000 ft at M 0.95 and 44,500 ft at M 1.35. The supersonic one is higher, so about <b>M 1.3–1.4</b> (P<sub>s</sub> ≈ 260 ft/s), with M 0.95 nearly as good (≈ 240 ft/s).</li>
+            <li><strong>Steady climb rate.</strong> At constant speed dV/dt = 0, so dh/dt = P<sub>s</sub>. C: <b>400 ft/s (24,000 ft/min)</b>. I: <b>0</b>, it can hold altitude and no more.</li>
+          </ol>
+          <div class="answer"><span class="eyebrow">Answer</span><p>He ≈ 27,500 / 50,000 / 96,000 ft and P<sub>s</sub> = 600 / 400 / 0 ft/s at A / C / I. Sustained ceilings ≈ 59,500 ft subsonic and 57,500 ft supersonic; zoom ceiling ≈ 96,000 ft. D and E: both. F: reachable only. G: neither. Best climb at M ≈ 0.9 (sea level) and M ≈ 1.3–1.4 (40,000 ft). Climb rate 400 ft/s at C and 0 at I.</p></div>
+          <p class="note">These are chart readings, so expect your own numbers to differ a little: a couple of thousand feet on altitudes and He, and a few hundredths on Mach. What matters is the method for each one. The 40,000 ft answer is close between the two humps; say which contour you used. Turn on “Show the ceilings, zoom limit and best-climb points” in the explorer to see all of these drawn on the chart.</p>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ======================= 07 CONCEPT DRILL ======================= -->
+<section id="quiz">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">07 · Concept drill</span>
+      <h2>48 questions, a reason for every option</h2>
+      <p class="lede">Pick-one questions grade as soon as you choose. Select-all questions grade when you press “Check answer”, and only count if every option is judged correctly, which is the strictest way they can be scored. After grading, every option shows why it is right or wrong. Answer order is reshuffled on each attempt.</p>
+    </div>
+    <div class="drill-bar">
+      <div class="chips" id="quiz-topics" role="group" aria-label="Topic"></div>
+    </div>
+    <div class="drill-bar">
+      <div class="drill-stats"><span id="quiz-score">Correct 0 / 0 answered</span></div>
+      <div class="btnrow">
+        <button type="button" class="btn" id="quiz-missed" disabled>Retry missed</button>
+        <button type="button" class="btn ghost" id="quiz-reset">Start over</button>
+      </div>
+    </div>
+    <p class="drill-empty" id="quiz-empty" hidden>Nothing to show here. Pick a topic above or start over.</p>
+    <div class="quiz" id="quiz-list"></div>
+  </div>
+</section>
+
+<!-- ======================= 08 REFERENCE ======================= -->
+<section id="reference">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">08 · Cheat sheet</span>
+      <h2>What the equation sheet gives you, and what it doesn’t</h2>
+      <p class="lede">The equations on the left are on the sheet. The conditions on the right are not: you have to bring them.</p>
+    </div>
+    <div class="ref-grid">
+      <div class="ref-card">
+        <h3>On the sheet: range, endurance, glide</h3>
+        <div class="eq">c<sub>t</sub> = Ẇ<sub>f</sub>/T,   c = Ẇ<sub>f</sub>/P</div>
+        <div class="eq">Jet: E = (1/c<sub>t</sub>)(C<sub>L</sub>/C<sub>D</sub>) ln(W<sub>1</sub>/W<sub>2</sub>)</div>
+        <div class="eq">Jet: R = √(8/(ρ<sub>∞</sub>S)) (1/c<sub>t</sub>)(C<sub>L</sub><sup>1/2</sup>/C<sub>D</sub>)(√W<sub>1</sub> − √W<sub>2</sub>)</div>
+        <div class="eq">Prop: R = (η/c)(C<sub>L</sub>/C<sub>D</sub>) ln(W<sub>1</sub>/W<sub>2</sub>)</div>
+        <div class="eq">Prop: E = (η/c)(C<sub>L</sub><sup>3/2</sup>/C<sub>D</sub>)√(2ρ<sub>∞</sub>S)(1/√W<sub>2</sub> − 1/√W<sub>1</sub>)</div>
+        <div class="eq">Glide: θ = 1/(L/D),  R = h(L/D),  sink = V<sub>∞</sub> sin θ = P<sub>R</sub>/W</div>
+      </div>
+      <div class="ref-card">
+        <h3>Not on the sheet: which C<sub>L</sub> to use</h3>
+        <ul>
+          <li><strong>(C<sub>L</sub><sup>3/2</sup>/C<sub>D</sub>)<sub>max</sub>:</strong> C<sub>L</sub> = √(3C<sub>D0</sub>/k), C<sub>D</sub> = 4C<sub>D0</sub>. Prop endurance, glider minimum sink, prop best rate of climb.</li>
+          <li><strong>(C<sub>L</sub>/C<sub>D</sub>)<sub>max</sub>:</strong> C<sub>L</sub> = √(C<sub>D0</sub>/k), C<sub>D</sub> = 2C<sub>D0</sub>, (L/D)<sub>max</sub> = 1/(2√(kC<sub>D0</sub>)). Jet endurance, prop range, best glide, jet best climb angle.</li>
+          <li><strong>(C<sub>L</sub><sup>1/2</sup>/C<sub>D</sub>)<sub>max</sub>:</strong> C<sub>L</sub> = √(C<sub>D0</sub>/(3k)), C<sub>D</sub> = <sup>4</sup>⁄<sub>3</sub>C<sub>D0</sub>. Jet range.</li>
+          <li>Speeds: 0.76 : 1 : 1.32 times V<sub>L/D</sub>. Then V = √(2W/(ρSC<sub>L</sub>)) with the weight <em>at that moment</em>.</li>
+          <li>k = 1/(πe<sub>0</sub>AR), AR = b²/S. For a tapered wing S = (b/2)c<sub>r</sub>(1 + λ).</li>
+        </ul>
+      </div>
+      <div class="ref-card">
+        <h3>On the sheet: climb and energy</h3>
+        <div class="eq">ROC = V<sub>∞</sub> sin θ = (P<sub>A</sub> − P<sub>R</sub>)/W</div>
+        <div class="eq">θ = sin⁻¹((T<sub>A</sub> − T<sub>R</sub>)/W)</div>
+        <div class="eq">He = h + V²/(2g)</div>
+        <div class="eq">P<sub>s</sub> = (T − D)V/W = dh/dt + (V/g)dV/dt = dHe/dt</div>
+        <ul>
+          <li>Jet: best angle at L/D<sub>max</sub>; best rate faster. Prop: best rate at P<sub>R,min</sub>; best angle slower.</li>
+          <li>Absolute ceiling: ROC = 0. Service ceiling: ROC = 100 ft/min.</li>
+          <li>P<sub>s</sub> chart: sustainable if P<sub>s</sub> ≥ 0; reachable if He ≤ the largest He on the envelope; zoom ceiling = that He; sustained ceiling = top of P<sub>s</sub> = 0.</li>
+        </ul>
+      </div>
+      <div class="ref-card">
+        <h3>A routine for every range or endurance problem</h3>
+        <ol style="margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px;font-size:0.92rem">
+          <li>Jet or prop? Range or endurance? Name the ratio to maximize.</li>
+          <li>AR → k → the C<sub>L</sub> and C<sub>D</sub> for that ratio.</li>
+          <li>V = √(2W<sub>1</sub>/(ρSC<sub>L</sub>)) at the start weight.</li>
+          <li>Check the engine: T<sub>A</sub> ≥ T<sub>R</sub> (jet) or P<sub>A</sub> ≥ P<sub>R</sub> (prop) at that altitude.</li>
+          <li>W<sub>2</sub> = W<sub>1</sub> − (fraction burned) × (fuel).</li>
+          <li>Convert the SFC: c<sub>t</sub>/3,600, or c/(550 × 3,600).</li>
+          <li>Put it in the sheet equation. Convert the answer (ft → nmi ÷ 6,076).</li>
+          <li>Sanity check: is the Mach number believable? Is C<sub>L</sub> below about 1.5?</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Sources: ASEN 2502 Practice Set 2 (Fall 2026), the ASEN 2502 Aero Equation Sheet v2.0 (Part 2: range and endurance, gliding flight, climbs, energy) and the Supplemental Data Package v1 (standard atmosphere and conversion factors). Aircraft data are the values given in the practice set; C<sub>L,max</sub> values used to shade stall regions are assumed. The F-16C specific-excess-power chart is redrawn from the practice-set figure (courtesy Dr. Steve Brandt, U.S. Air Force Academy) by tracing its contours, so values read from it here are estimates. Ceiling definitions and the energy-method interpretation follow Brandt et al., <em>Introduction to Aeronautics: A Design Perspective</em>. The lecture slides for these units were not available when this page was written, so check wording against your notes.</p>
+  </div>
+</footer>
+
+<script src="js/util.js"></script>
+<script src="js/aero/data.js"></script>
+<script src="js/range/model.js"></script>
+<script src="js/range/explorer.js"></script>
+<script src="js/range/breguet.js"></script>
+<script src="js/range/climb.js"></script>
+<script src="js/range/energy.js"></script>
+<script src="js/range/quiz.js"></script>
+</body>
+</html>

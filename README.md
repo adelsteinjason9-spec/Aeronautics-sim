@@ -1,6 +1,6 @@
 # ASEN 2502 interactive labs
 
-Three interactive explainers for an intro to aeronautics course (ASEN 2502), linked from each other's top nav:
+Four interactive explainers for an intro to aeronautics course (ASEN 2502), linked from each other's top nav:
 
 - **Stability Lab** (`index.html`): static and dynamic aircraft stability, with a focus on
   lateral-directional (roll/yaw) behavior, plus longitudinal trim.
@@ -9,8 +9,11 @@ Three interactive explainers for an intro to aeronautics course (ASEN 2502), lin
 - **Performance & Structures Lab** (`perf.html`): SLUF thrust and power curves, propulsion
   systems and models, power-off glide, aircraft loads, wing and fuselage structure,
   aeroelasticity and materials.
+- **Range & Climb Lab** (`range.html`): fuel flow, where to fly for range and endurance, the
+  range and endurance equations, climb angle and rate, ceilings, energy height and specific
+  excess power, all nine Practice Set 2 problems solved, and a 48-question concept drill.
 
-Open any of the three files in a modern browser. There is no build step and no dependencies
+Open any of the four files in a modern browser. There is no build step and no dependencies
 (fonts load from Google Fonts when online and fall back to system fonts offline).
 
 ## Stability Lab
@@ -91,6 +94,31 @@ critical-load lists follow Raymer. The span-loading demo is an illustrative tran
 reversal demo is a typical-section model; the flutter demo is a 2-DOF typical section with
 quasi-steady Theodorsen aerodynamics. Material properties are typical handbook values.
 
+## Range & Climb Lab
+
+| Section | What you can do |
+| --- | --- |
+| Mission explorer | Thrust or power required and available for the seven Practice Set 2 aircraft (Cirrus Vision Jet, P-3C, P-8A, Cessna 180, A380, Dash 8 Q400, Ventus 2), each in the units its problem uses. The minimum-power, L/D<sub>max</sub> and C<sub>L</sub><sup>1/2</sup>/C<sub>D</sub> speeds are marked and labelled by what they are for (endurance, range, glide). A fuel-economy view plots time and distance per unit of fuel against airspeed. |
+| Fuel flow | TSFC and SFC, thrust available vs thrust in use, and the unit conversions that go wrong. |
+| Where to fly | The three drag-polar conditions as a speed ladder, and the jet / prop / glider table that follows from them. |
+| Range and endurance | The four equation-sheet forms; range or endurance against cruise altitude for the max-endurance and max-range strategies; what altitude, L/D and SFC do to each. |
+| Climb | Free-body diagram, rate of climb against airspeed with best-rate and best-angle speeds, and best rate of climb against altitude with the absolute and service ceilings. |
+| Energy | A redrawn F-16C P<sub>s</sub> chart with energy-height lines, lettered points A–J and a movable probe that reports He, P<sub>s</sub>, and whether the point is sustainable and reachable. |
+| Worked problems | Practice Set 2 problems 1–9 as given / equations / solve / answer, each with a button that loads it into the matching explorer. |
+| Concept drill | 48 questions (31 pick-one, 17 select-all) with a reason for every option, topic filters and a retry-missed pass. |
+| Cheat sheet | What the equation sheet gives, what it does not (which C<sub>L</sub> to use), and a routine for range and endurance problems. |
+
+### About the models
+
+Aircraft data are the values given in Practice Set 2, with the equation sheet's simplified
+propulsion models and the data package atmosphere and conversion factors (1 kt = 1.69 ft/s,
+1 hp = 550 ft·lb/s, 1 nmi = 6,076 ft). Range and endurance assume constant altitude and constant
+C<sub>L</sub>. C<sub>L,max</sub> is not given in the practice set, so the stall shading uses assumed
+values. The constant-C<sub>D0</sub> drag polar has no compressibility drag, and the page flags results
+above about M 0.85 (the A380 problem's best-range speed comes out at M 1.03). The F-16C chart was
+traced from the practice-set figure (courtesy Dr. Steve Brandt, USAF Academy); P<sub>s</sub> between
+contours is interpolated by distance, so readings are estimates.
+
 ## Files
 
 - `index.html` – Stability Lab page structure and text
@@ -102,6 +130,10 @@ quasi-steady Theodorsen aerodynamics. Material properties are typical handbook v
 - `css/perf.css` – Performance & Structures Lab colors and components (loads after `styles.css`)
 - `js/perf/model.js` – shared aircraft presets and the thrust/power required and available model
 - `js/perf/*.js` – one script per Performance & Structures Lab section (it also uses `js/aero/data.js` for the atmosphere)
+- `range.html` – Range & Climb Lab page structure and text
+- `css/range.css` – Range & Climb Lab colors and components (loads after `styles.css` and `perf.css`)
+- `js/range/model.js` – Practice Set 2 aircraft, unit systems, required/available model, range and endurance equations
+- `js/range/*.js` – one script per Range & Climb Lab section (`quiz.js` holds the concept drill questions)
 - `css/styles.css` – theme (light and dark) and layout
 - `js/util.js` – canvas/animation loop, charts, linear-algebra helpers
 - `js/plane3d.js` – small flat-shaded 3D airplane renderer
