@@ -1,0 +1,748 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>High-Speed &amp; Takeoff Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=B612+Mono:wght@400;700&family=B612:wght@400;700&display=swap">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/perf.css">
+<link rel="stylesheet" href="css/range.css">
+<link rel="stylesheet" href="css/speed.css">
+</head>
+<body>
+
+<nav class="topnav" aria-label="Sections">
+  <div class="wrap">
+    <span class="brand">High-Speed &amp; Takeoff Lab</span>
+    <div class="navlinks">
+      <a href="#quiz">Exam-style drill</a>
+      <a href="#regimes">Mach &amp; regimes</a>
+      <a href="#area">Area–velocity</a>
+      <a href="#shocks">Shocks &amp; fans</a>
+      <a href="#transonic">Transonic</a>
+      <a href="#airfoils">Supersonic airfoils</a>
+      <a href="#wings">Supersonic wings</a>
+      <a href="#arearule">Area rule</a>
+      <a href="#acshift">A.C. shift</a>
+      <a href="#takeoff">Takeoff &amp; landing</a>
+      <a href="#highlift">High-lift devices</a>
+      <a href="#props">Propellers</a>
+      <a href="#notes">Notetaker blanks</a>
+      <a href="#reference">Cheat sheet</a>
+    </div>
+    <div class="crosslinks">
+      <a class="crosslink" href="range.html">Range &amp; Climb →</a>
+      <a class="crosslink" href="perf.html">Performance →</a>
+      <a class="crosslink" href="aero.html">Lift &amp; Drag →</a>
+      <a class="crosslink" href="index.html">Stability →</a>
+    </div>
+  </div>
+</nav>
+
+<main>
+<!-- ======================= HERO: MACH WAVES ======================= -->
+<section id="regimes" class="hero">
+  <div class="wrap hero-grid">
+    <div class="prose">
+      <span class="eyebrow">ASEN 2502 · Transonic and supersonic flight · Takeoff, landing, high-lift devices</span>
+      <h1>High-Speed &amp; Takeoff Lab</h1>
+      <p class="lede">A pressure disturbance travels through air at the speed of sound. Fly slower than that and the air ahead is “warned” that you are coming. Fly faster and it is not, and everything about the flow changes. The <strong>Mach number</strong>, M = V/a, says which side of that line you are on.</p>
+      <div class="eq big">M = <span class="fr"><span>V</span><span>a</span></span>,&emsp; a ∝ √T,&emsp; sin μ = <span class="fr"><span>1</span><span>M</span></span></div>
+      <p>The speed of sound depends <strong>only on temperature</strong>. It falls as you climb through the troposphere, so the same true airspeed is a higher Mach number at altitude. Move the altitude slider and watch a.</p>
+      <div class="callout">
+        <span class="eyebrow">How this page is laid out</span>
+        <p>Sections 01–10 follow the Transonic Flight, Supersonic Flight and Takeoff, Landing and High Lift Devices lectures, plus the propeller blade. <a href="#quiz">Section 11 is an exam-style drill</a> in the four formats your quizzes use: multiple choice, multiple answer, true or false and hot spot, with a 12-question mock quiz button.</p>
+      </div>
+    </div>
+    <div class="panel">
+      <canvas id="mw-canvas" class="ar-16-9 tall-mobile" aria-label="Circular pressure waves spreading from a moving source. Below Mach 1 they run ahead of the source; above Mach 1 they pile up along a Mach cone behind it"></canvas>
+      <div class="regimes" id="mw-bar" aria-hidden="true"></div>
+      <div class="controls">
+        <div class="ctl"><label for="mw-m"><span>Mach number</span> <output id="mw-m-out"></output></label><input type="range" id="mw-m" min="0.1" max="6" step="0.05" value="0.6"></div>
+        <div class="ctl"><label for="mw-h"><span>Altitude (standard day)</span> <output id="mw-h-out"></output></label><input type="range" id="mw-h" min="0" max="60000" step="1000" value="30000"></div>
+      </div>
+      <div class="readouts wide" id="mw-read" aria-live="polite"></div>
+      <p class="hint" id="mw-note" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 01 AREA-VELOCITY ======================= -->
+<section id="area">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">01 · Flow regimes and the area–velocity relationship (TSF1)</span>
+      <h2>Squeeze a subsonic flow and it speeds up. Squeeze a supersonic flow and it slows down.</h2>
+      <p class="lede">Compressibility is what makes high-speed flight different. Continuity and Bernoulli don’t work the same way once density is free to change, and above Mach 1 a duct does the opposite of what your subsonic intuition says.</p>
+    </div>
+    <div class="sec-grid">
+      <div class="prose">
+        <div class="table-wrap">
+          <table class="data" style="min-width:0">
+            <thead><tr><th>Regime</th><th>Mach range</th><th>What characterizes it</th></tr></thead>
+            <tbody>
+              <tr><td><b>Incompressible</b></td><td class="sym">M &lt; 0.3</td><td>Not truly incompressible; the effects are negligible. Rules of thumb: V &lt; 100 m/s, 225 mph, 330 ft/s.</td></tr>
+              <tr><td><b>Subsonic</b></td><td class="sym">0.3 &lt; M &lt; ~0.75</td><td>Compressible but below Mach 1 everywhere. Above about 0.75, supersonic flow appears somewhere, usually above the wing.</td></tr>
+              <tr><td><b>Transonic</b></td><td class="sym">~0.75 &lt; M &lt; 1.2</td><td>A mixture of subsonic and supersonic flow. Airliners actually fly here, just above the critical Mach number.</td></tr>
+              <tr><td><b>Supersonic</b></td><td class="sym">M &gt; 1.2</td><td>All the flow is supersonic. Heating is not yet a huge factor.</td></tr>
+              <tr><td><b>Hypersonic</b></td><td class="sym">M &gt; 5</td><td>Heating and ionization effects become important.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="eq big"><span class="fr"><span>dA</span><span>A</span></span> = (M² − 1) <span class="fr"><span>dV</span><span>V</span></span></div>
+        <p>You don’t need to derive this, but it holds the whole idea. Below Mach 1 the bracket is negative: area and velocity move in <strong>opposite</strong> directions (ordinary continuity). Above Mach 1 it is positive: they move <strong>together</strong>, because the density drops faster than the velocity rises as the flow expands.</p>
+        <table class="mini-table updown">
+          <thead><tr><th></th><th>Area gets smaller</th><th>Area gets larger</th></tr></thead>
+          <tbody>
+            <tr><td>Subsonic (M &lt; 1)</td><td>velocity ↑, pressure ↓</td><td>velocity ↓, pressure ↑</td></tr>
+            <tr><td>Supersonic (M &gt; 1)</td><td>velocity ↓, pressure ↑</td><td>velocity ↑, pressure ↓</td></tr>
+          </tbody>
+        </table>
+        <div class="callout warn">
+          <span class="eyebrow">Design for one regime hurts the other</span>
+          <p>Supersonic airfoils are terrible subsonic airfoils, and vice versa. Most of what follows is about that compromise.</p>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="row between">
+          <div class="seg" id="du-shape" role="group" aria-label="Duct shape">
+            <button type="button" data-value="conv" aria-pressed="true">Area gets smaller</button>
+            <button type="button" data-value="div" aria-pressed="false">Area gets larger</button>
+          </div>
+          <span class="pill stable" id="du-pill"></span>
+        </div>
+        <canvas id="du-canvas" class="ar-2-1" aria-label="A duct whose area changes along its length, with arrows showing the flow velocity at each station"></canvas>
+        <div class="controls">
+          <div class="ctl"><label for="du-m"><span>Mach number entering</span> <output id="du-m-out"></output></label><input type="range" id="du-m" min="0.2" max="3" step="0.02" value="0.5"></div>
+          <div class="ctl"><label for="du-ar"><span>Area change</span> <output id="du-ar-out"></output></label><input type="range" id="du-ar" min="1.05" max="2" step="0.05" value="1.3"></div>
+        </div>
+        <div class="readouts wide" id="du-read" aria-live="polite"></div>
+        <p class="hint" id="du-note" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 02 SHOCKS AND FANS ======================= -->
+<section id="shocks">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">02 · Shock waves and expansion fans (TSF2, SSF1)</span>
+      <h2>Turn supersonic flow into itself and you get a shock. Turn it away and you get a fan.</h2>
+      <p class="lede">Any time the Mach number exceeds 1, a shock wave will form somewhere. Pressure disturbances can’t travel upstream against a flow that is moving as fast as they are, so they build up into one thin, powerful jump.</p>
+    </div>
+    <div class="dia-grid">
+      <div class="dia">
+        <svg class="sk" viewBox="0 0 240 130" role="img" aria-label="Supersonic flow meeting a ramp: a straight oblique shock leaves the corner at an angle and the flow behind it follows the ramp">
+          <polygon class="body" points="90,96 226,96 226,62"/>
+          <line class="ground" x1="10" y1="96" x2="90" y2="96"/>
+          <line class="shock" x1="90" y1="96" x2="176" y2="10"/>
+          <path class="flow" d="M14 50h66"/><polygon class="ah" points="80,46 90,50 80,54"/>
+          <path class="flow" d="M150 44l58 -14.5"/><polygon class="ah" points="207,25 218,26.5 209,33"/>
+          <text x="14" y="40" class="t-acc">M₁ &gt; 1</text><text x="182" y="52" class="t-acc">M₂ &lt; M₁</text>
+          <text x="14" y="16" class="t-shock">oblique shock</text>
+        </svg>
+        <h4 class="c-shock">Shock wave</h4>
+        <p>Forms when supersonic flow hits something. <strong>Pressure, density and temperature go up. The flow slows down.</strong> A shock always slows the flow.</p>
+      </div>
+      <div class="dia">
+        <svg class="sk" viewBox="0 0 240 130" role="img" aria-label="Supersonic flow over a corner that falls away: a fan of Mach waves spreads from the corner and the flow turns to follow the surface">
+          <polygon class="body" points="10,70 110,70 228,104 228,124 10,124"/>
+          <path class="fan" d="M110 70L176 8M110 70L196 14M110 70L214 24M110 70L228 38"/>
+          <path class="flow" d="M14 44h66"/><polygon class="ah" points="80,40 90,44 80,48"/>
+          <path class="flow" d="M150 70l52 15"/><polygon class="ah" points="199.5,80 211,87.5 199,88.8"/>
+          <text x="14" y="34" class="t-acc">M₁ &gt; 1</text><text x="236" y="64" text-anchor="end" class="t-acc">M₂ &gt; M₁</text>
+          <text x="60" y="18" class="t-fan">expansion fan</text>
+        </svg>
+        <h4 class="c-fan">Expansion fan</h4>
+        <p>Forms when supersonic flow expands around a corner: a continuous series of Mach waves. <strong>Pressure, density and temperature go down. The flow speeds up.</strong></p>
+      </div>
+      <div class="dia">
+        <svg class="sk" viewBox="0 0 240 130" role="img" aria-label="Supersonic flow meeting a blunt body: a curved bow shock stands off ahead of the nose">
+          <path class="body" d="M238 28 L150 28 A37 37 0 0 0 150 102 L238 102Z"/>
+          <path class="shock" d="M150 4 C 84 34, 84 96, 150 126"/>
+          <path class="flow" d="M14 65h58"/><polygon class="ah" points="72,61 82,65 72,69"/>
+          <text x="14" y="55" class="t-acc">M₁ &gt; 1</text><text x="122" y="62">M &lt; 1</text>
+          <text x="14" y="18" class="t-shock">bow (normal) shock</text>
+        </svg>
+        <h4 class="c-shock">Two kinds of shock</h4>
+        <p><strong>Normal or “bow” shock:</strong> the flow behind it is <em>subsonic</em>; very high drag and heating. <strong>Oblique shock:</strong> the flow behind is <em>still supersonic</em>; occurs on sharp corners; much lower drag.</p>
+      </div>
+    </div>
+    <div class="sec-grid" style="margin-top:22px">
+      <div class="prose">
+        <div class="table-scroll"><table class="mini-table updown">
+          <thead><tr><th>Through a…</th><th>Pressure</th><th>Density</th><th>Temp.</th><th>Velocity, Mach</th></tr></thead>
+          <tbody>
+            <tr><td><b class="c-shock">Shock wave</b></td><td class="u">↑</td><td class="u">↑</td><td class="u">↑</td><td class="d">↓</td></tr>
+            <tr><td><b class="c-fan">Expansion fan</b></td><td class="d">↓</td><td class="d">↓</td><td class="d">↓</td><td class="u">↑</td></tr>
+          </tbody>
+        </table></div>
+        <p class="hint">Memory aid: a shock is a sudden squeeze, so everything a squeeze raises goes up and the flow pays for it with speed. A fan is the exact opposite in every column.</p>
+      </div>
+      <div class="prose">
+        <p><strong>The Mach angle</strong> μ is the half-angle of the cone that weak disturbances (Mach waves) pile up along: sin μ = 1/M. It is the same Greek letter as viscosity; they are unrelated.</p>
+        <p>Blunt shapes make bow shocks; sharp ones make oblique shocks. That is why the Bell X-1 was shaped like a bullet, the only thing known to fly faster than sound, and why supersonic airplanes are pointed.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 03 TRANSONIC ======================= -->
+<section id="transonic">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">03 · Critical Mach number and drag divergence (TSF3)</span>
+      <h2>The airplane is subsonic, but part of the flow over the wing isn’t</h2>
+      <p class="lede">A wing makes lift by speeding the air up over its top surface. So the air on top reaches Mach 1 while the airplane itself is still well below it. That is the start of the transonic problem.</p>
+    </div>
+    <div class="sec-grid flip">
+      <div class="panel">
+        <div class="row between">
+          <div class="seg" id="ts-af" role="group" aria-label="Airfoil type">
+            <button type="button" data-value="conv" aria-pressed="true">Conventional airfoil</button>
+            <button type="button" data-value="super" aria-pressed="false">Supercritical airfoil</button>
+          </div>
+          <span class="pill stable" id="ts-pill"></span>
+        </div>
+        <canvas id="ts-foil" class="ar-5-2" aria-label="Airfoil with the region of supersonic flow on its upper surface, the shock wave that ends it and the separated flow behind the shock"></canvas>
+        <canvas id="ts-canvas" class="ar-16-9" aria-label="Drag coefficient against freestream Mach number with the critical Mach number and the drag divergence Mach number marked"></canvas>
+        <div class="controls">
+          <div class="ctl"><label for="ts-m"><span>Flight Mach number</span> <output id="ts-m-out"></output></label><input type="range" id="ts-m" min="0.4" max="1.05" step="0.005" value="0.66"></div>
+          <div class="ctl"><label for="ts-tc"><span>Airfoil thickness</span> <output id="ts-tc-out"></output></label><input type="range" id="ts-tc" min="4" max="18" step="1" value="12"></div>
+          <div class="ctl"><label for="ts-sw"><span>Wing sweep</span> <output id="ts-sw-out"></output></label><input type="range" id="ts-sw" min="-45" max="45" step="1" value="0"></div>
+          <div class="ctl"><label for="ts-cl"><span>Lift coefficient (camber, loading)</span> <output id="ts-cl-out"></output></label><input type="range" id="ts-cl" min="0.1" max="0.9" step="0.05" value="0.4"></div>
+        </div>
+        <div class="readouts wide" id="ts-read" aria-live="polite"></div>
+        <p class="hint">M<sub>dd</sub> is estimated with Korn’s equation and simple sweep theory, and the drag rise with Lock’s fourth-power law. The numbers are illustrative; which way each slider moves the curve is the point.</p>
+      </div>
+      <div class="prose">
+        <ul>
+          <li><strong>Critical Mach number, M<sub>crit</sub>:</strong> the flight Mach number at which the flow <em>somewhere on the wing</em> first reaches Mach 1.</li>
+          <li>Go a little faster and a pocket of supersonic flow forms above the wing. It has to return to subsonic, and it does so through a <strong>shock wave</strong>.</li>
+          <li><strong>Drag divergence Mach number, M<sub>dd</sub>:</strong> slightly above M<sub>crit</sub>, where drag starts to increase rapidly. Right at M<sub>crit</sub> the shock is infinitely weak, so the drag rise does not start there.</li>
+        </ul>
+        <div class="callout">
+          <span class="eyebrow">Why the drag rises so sharply</span>
+          <p>The shock itself costs energy (wave drag). Worse, its pressure jump reaches upstream through the subsonic boundary layer and <strong>separates the flow</strong>, often making a second shock ahead of the first (a “lambda” shock). Separation means buffet, lost lift and controls that stop working.</p>
+        </div>
+        <h3>Two ways to raise M<sub>crit</sub> (plus one)</h3>
+        <ol class="howto">
+          <li><strong>Thinner airfoil.</strong> Less thickness, less speed-up over the top. Typical: 9–12% thick.</li>
+          <li><strong>Swept wing.</strong> Only the velocity component perpendicular to the leading edge accelerates over the airfoil: the wing feels M cos Λ. Typical: 25–35°. <em>Forward</em> sweep raises M<sub>crit</sub> identically; its drawbacks are spanwise flow, stability and control, and structural divergence.</li>
+          <li><strong>Supercritical airfoil.</strong> A flattened upper surface keeps the flow from speeding up too much, with camber moved aft to help at low speed (NASA’s F-8A demonstrator).</li>
+        </ol>
+        <p>More thickness or more camber both make the air speed up <em>more</em>, so they <strong>lower</strong> M<sub>crit</sub>. Try each slider.</p>
+        <div class="callout warn">
+          <span class="eyebrow">Things the lecture expects you to know</span>
+          <p>Airliners cruise at or near M<sub>dd</sub> (707 0.80, 747-400 0.85, A380 0.89): faster for only a slight drag increase. Boeing’s Sonic Cruiser aimed for M 0.95–0.98, a very bad place to fly, and was never built. The “vapor cone” photo of an F/A-18 shows <em>transonic</em> flow: the airplane is below Mach 1. And the X-1 era “elevator effectiveness” problem was shock waves on the tail upsetting the pressures the elevator relies on.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 04 SUPERSONIC AIRFOILS ======================= -->
+<section id="airfoils">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">04 · Supersonic airfoils (SSF2)</span>
+      <h2>Lift from a shock on one side and a fan on the other</h2>
+      <p class="lede">Supersonically, pressure only changes through shocks and expansion fans, so you can work out the pattern on any sharp airfoil one corner at a time. For each corner ask: does the surface turn <em>into</em> the flow (shock, pressure up) or <em>away</em> from it (fan, pressure down)?</p>
+    </div>
+    <div class="sec-grid">
+      <div class="prose">
+        <h3>The ideal supersonic airfoil: a flat plate</h3>
+        <ul>
+          <li><strong>Leading edge:</strong> expansion fan on top (low pressure), oblique shock underneath (high pressure).</li>
+          <li><strong>Trailing edge:</strong> the reverse, as each stream turns back to the freestream direction: shock on top, fan underneath.</li>
+          <li>Highest pressure: the whole lower surface. Lowest: the whole upper surface.</li>
+        </ul>
+        <h3>The practical one: a diamond wedge</h3>
+        <p>Compare the angle of attack with the wedge <strong>half-angle δ/2</strong>.</p>
+        <table class="mini-table">
+          <thead><tr><th>Corner</th><th>α &lt; δ/2 (low α)</th><th>α &gt; δ/2 (high α)</th></tr></thead>
+          <tbody>
+            <tr><td>Leading edge, top</td><td><b class="c-shock">shock</b> (weaker)</td><td><b class="c-fan">expansion fan</b></td></tr>
+            <tr><td>Leading edge, bottom</td><td><b class="c-shock">shock</b> (stronger)</td><td><b class="c-shock">shock</b> (stronger still)</td></tr>
+            <tr><td>Mid-chord corners</td><td><b class="c-fan">fans</b>, top and bottom</td><td><b class="c-fan">fans</b>, top and bottom</td></tr>
+            <tr><td>Trailing edge, top</td><td><b class="c-shock">shock</b></td><td><b class="c-shock">shock</b></td></tr>
+            <tr><td>Trailing edge, bottom</td><td><b class="c-shock">shock</b></td><td><b class="c-fan">expansion fan</b></td></tr>
+          </tbody>
+        </table>
+        <p><strong>Highest pressure: lower front surface. Lowest pressure: upper rear surface.</strong> Shocks at both the front and the back are also why a fast enough vehicle makes a double sonic boom.</p>
+        <div class="eq">Diamond wedge: C<sub>D</sub> = <span class="fr"><span>4(t/c)²</span><span>√(M<sub>∞</sub>² − 1)</span></span>&emsp; Biconvex: C<sub>D</sub> = <span class="fr"><span>16(t/c)²</span><span>3√(M<sub>∞</sub>² − 1)</span></span></div>
+        <p>You won’t be asked to calculate these, but read the trend: zero-lift wave drag depends on <strong>thickness squared</strong>, so supersonic airfoils are very thin. The diamond is a little more efficient (4 against 16/3), but the biconvex’s smooth curves behave better subsonically. The F-104 uses a <em>modified</em> biconvex only 3.36% thick, flat underneath for a bit of camber.</p>
+      </div>
+      <div class="panel">
+        <div class="row between">
+          <div class="seg" id="sa-shape" role="group" aria-label="Airfoil shape">
+            <button type="button" data-value="diamond" aria-pressed="true">Diamond wedge</button>
+            <button type="button" data-value="plate" aria-pressed="false">Flat plate</button>
+          </div>
+          <span class="pill stable" id="sa-pill"></span>
+        </div>
+        <canvas id="sa-canvas" class="ar-16-10 tall-mobile" aria-label="Supersonic airfoil with the shock waves and expansion fans at each corner and the pressure on each surface"></canvas>
+        <div class="legend">
+          <span><i class="line" style="background:var(--unstable)"></i><span class="t">shock wave</span></span>
+          <span><i class="line" style="background:var(--ind)"></i><span class="t">expansion fan, low pressure</span></span>
+          <span><i class="line" style="background:var(--par)"></i><span class="t">high pressure</span></span>
+        </div>
+        <div class="controls">
+          <div class="ctl"><label for="sa-a"><span>Angle of attack α</span> <output id="sa-a-out"></output></label><input type="range" id="sa-a" min="0" max="14" step="0.5" value="3"></div>
+          <div class="ctl"><label for="sa-d"><span>Wedge half-angle δ/2</span> <output id="sa-d-out"></output></label><input type="range" id="sa-d" min="2" max="10" step="0.5" value="6"></div>
+          <div class="ctl"><label for="sa-m"><span>Mach number</span> <output id="sa-m-out"></output></label><input type="range" id="sa-m" min="1.5" max="4" step="0.05" value="2.2"></div>
+        </div>
+        <div class="readouts wide" id="sa-read" aria-live="polite"></div>
+        <p class="hint">Practice the exam skill: set α below and then above δ/2 and redraw the pattern from memory before you look. Pressures use linear supersonic theory; wave angles are close but not exact.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 05 SUPERSONIC WINGS ======================= -->
+<section id="wings">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">05 · Supersonic wings and leading edges (SSF3)</span>
+      <h2>Sweep has a different job once you are past Mach 1</h2>
+      <p class="lede">In transonic flight, sweep is about staying below M<sub>dd</sub>. In supersonic flight you are above M<sub>crit</sub> however much you sweep, so the question becomes: is the leading edge inside the Mach cone or outside it?</p>
+    </div>
+    <div class="sec-grid flip">
+      <div class="panel">
+        <div class="row between"><h3>Top view</h3><span class="pill stable" id="sw-pill"></span></div>
+        <canvas id="sw-canvas" class="ar-16-10" aria-label="Top view of a swept wing with the Mach cone from its apex, showing whether the leading edge lies inside or outside the cone"></canvas>
+        <div class="controls">
+          <div class="ctl"><label for="sw-m"><span>Flight Mach number</span> <output id="sw-m-out"></output></label><input type="range" id="sw-m" min="0.7" max="3" step="0.05" value="1.8"></div>
+          <div class="ctl"><label for="sw-l"><span>Leading-edge sweep Λ</span> <output id="sw-l-out"></output></label><input type="range" id="sw-l" min="0" max="75" step="1" value="45"></div>
+        </div>
+        <div class="readouts wide" id="sw-read" aria-live="polite"></div>
+        <p class="hint" id="sw-note" aria-live="polite"></p>
+      </div>
+      <div class="prose">
+        <div class="table-wrap">
+          <table class="data" style="min-width:0">
+            <thead><tr><th></th><th>Subsonic leading edge</th><th>Supersonic leading edge</th></tr></thead>
+            <tbody>
+              <tr><td>Condition</td><td>Λ &gt; 90° − μ<br><span class="hint">edge behind the Mach cone, M cos Λ &lt; 1</span></td><td>Λ &lt; 90° − μ<br><span class="hint">edge ahead of the Mach cone, M cos Λ &gt; 1</span></td></tr>
+              <tr><td>Leading edge</td><td>Can be <strong>rounded</strong></td><td>Must be <strong>sharp</strong>, with a thin supersonic section</td></tr>
+              <tr><td>Advantage</td><td>Good subsonic and low-speed behavior</td><td>Wing can be straight and small</td></tr>
+              <tr><td>Disadvantage</td><td>Less air flows across the wing, so it must be <strong>very large</strong> (deltas)</td><td>Poor at low speed</td></tr>
+              <tr><td>Example</td><td>F-106 delta</td><td>F-104</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p><strong>Variable-geometry wings</strong> (B-1) get out of the compromise: spread for low speed, swept back to keep a subsonic leading edge when supersonic. Engines face the same problem, hence variable-geometry inlets.</p>
+        <div class="callout">
+          <span class="eyebrow">One sentence each</span>
+          <p><strong>Transonic sweep:</strong> lower the Mach number the airfoil feels (M cos Λ) so it stays under M<sub>dd</sub>.</p>
+          <p><strong>Supersonic sweep:</strong> put the leading edge behind the Mach cone so it can stay round.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 06 AREA RULE ======================= -->
+<section id="arearule">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">06 · Area ruling (SSF4)</span>
+      <h2>Wave drag depends on how the cross-sectional area changes along the airplane</h2>
+    </div>
+    <div class="sec-grid">
+      <div class="prose">
+        <p>The <strong>area rule</strong>: wave drag is lowest when the airplane’s <strong>total cross-sectional area varies smoothly</strong> from nose to tail. A large, sudden change makes a lot of drag, and a straight wing bolted to a tube fuselage (think of a P-3) is exactly that.</p>
+        <p>The fix is to <strong>narrow the fuselage where the wing adds area</strong>, giving the “Coke-bottle” waist of the T-38.</p>
+        <ul>
+          <li><strong>High speed (transonic and supersonic):</strong> lower wave drag. This is the whole point.</li>
+          <li><strong>Low speed (subsonic):</strong> no benefit; the lecture’s T-38 comparison shows low-speed flight suffers.</li>
+          <li>Strictly, the simple rule (cutting the airplane with planes perpendicular to the flight path) is valid at <strong>M = 1</strong>. For supersonic Mach numbers the cutting planes are <strong>inclined at the Mach angle</strong>.</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <svg class="sk" viewBox="0 0 520 210" role="img" aria-label="Cross-sectional area against position along the airplane: a smooth curve for an area-ruled design, and the same curve with a sharp bump where the wing is for a design that is not area-ruled">
+          <line class="ax" x1="40" y1="180" x2="500" y2="180"/><line class="ax" x1="40" y1="20" x2="40" y2="180"/>
+          <path class="bad" d="M40 180 C 110 120, 170 96, 215 92 C 228 60, 258 44, 290 46 C 316 48, 330 76, 340 98 C 400 112, 460 150, 500 180"/>
+          <path class="good" d="M40 180 C 120 112, 200 78, 270 78 C 340 78, 430 122, 500 180"/>
+          <text x="46" y="30">total cross-sectional area</text><text x="500" y="198" text-anchor="end">position along the airplane (nose → tail)</text>
+          <text x="304" y="36" class="t-shock">not area-ruled: sudden bump at the wing</text>
+          <text x="176" y="150" class="t-good">area-ruled: smooth</text>
+        </svg>
+        <p class="hint">Sketch only. The green curve is what the designer aims for; the red bump is what the wing does to the total area if the fuselage is left alone.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 07 AC SHIFT ======================= -->
+<section id="acshift">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">07 · Aerodynamic center shift: Mach tuck and trim drag (SSF5)</span>
+      <h2>Going supersonic moves the lift aft</h2>
+      <p class="lede">Subsonically an airfoil’s aerodynamic center sits near the quarter chord. Supersonically each surface has uniform pressure, so the lift acts at mid-chord. As the Mach number goes from below 1 to above 1, the <strong>a.c. moves from c/4 to c/2</strong>.</p>
+    </div>
+    <div class="sec-grid flip">
+      <div class="panel">
+        <canvas id="ac-canvas" class="ar-5-2" aria-label="Side view: lift at the aerodynamic center moving aft of the center of gravity as Mach number rises, with the tail download that balances it"></canvas>
+        <div class="controls">
+          <div class="ctl"><label for="ac-m"><span>Mach number</span> <output id="ac-m-out"></output></label><input type="range" id="ac-m" min="0.5" max="2" step="0.02" value="0.7"></div>
+          <div class="ctl"><span class="lbl">Fix</span><label class="toggle"><input type="checkbox" id="ac-fuel"> Pump fuel aft (move the c.g. back)</label></div>
+        </div>
+        <div class="readouts wide" id="ac-read" aria-live="polite"></div>
+        <p class="hint" id="ac-note" aria-live="polite"></p>
+      </div>
+      <div class="prose">
+        <ol class="chain">
+          <li>The a.c. moves aft, so lift now acts further <strong>behind the c.g.</strong></li>
+          <li>That is a <strong>nose-down pitching moment</strong>: <strong>Mach tuck</strong> (transonic tuck).</li>
+          <li>The static margin (a.c. behind c.g.) gets larger, so the airplane becomes <strong>more</strong> longitudinally stable.</li>
+          <li>To hold the nose up, the tail needs more download: <strong>upward tail deflection (aft stick)</strong>.</li>
+          <li>A harder-working tail has more drag: <strong>trim drag</strong>.</li>
+          <li>Reduce it by <strong>moving the c.g. aft</strong>, pumping fuel rearward.</li>
+        </ol>
+        <p>The lecture’s example is the F4D Skyray: full nose-up trim to hold M 0.98, then the afterburner was shut off. The airplane slowed, the tuck went away, the trim was suddenly far too much, and it pitched up to 9.1 g against a 7 g limit.</p>
+        <p class="hint">This links to the <a href="index.html#pitch">Stability Lab</a>: static margin = h<sub>NP</sub> − h<sub>cg</sub>. A bigger margin means more stability and more elevator needed to trim.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 08 TAKEOFF & LANDING ======================= -->
+<section id="takeoff">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">08 · Takeoff and landing performance (TOL1, TOL2)</span>
+      <h2>Everything starts from the stall speed</h2>
+      <p class="lede">The slowest an airplane can fly is set by its maximum lift coefficient. Takeoff and landing speeds are fixed margins above that, and the distances follow from how hard you can accelerate or brake to and from those speeds.</p>
+    </div>
+    <div class="sec-grid">
+      <div class="prose">
+        <div class="eq big">V<sub>stall</sub> = √<span class="fr"><span>2W</span><span>ρ S C<sub>L,max</sub></span></span></div>
+        <div class="eq big">V<sub>TO</sub> = 1.2 V<sub>stall</sub>,&emsp; V<sub>L</sub> = 1.3 V<sub>stall</sub></div>
+        <p>Those two are the FAA rules of thumb to know. The speeds you hear on a flight deck are for awareness: <strong>V<sub>1</sub></strong>, beyond which the takeoff can no longer be safely aborted; <strong>V<sub>R</sub></strong>, rotation; <strong>V<sub>2</sub></strong>, the takeoff safety speed at which the airplane can climb on one engine; <strong>V<sub>3</sub></strong>, flap retraction.</p>
+        <h3>Ground roll model</h3>
+        <div class="eq">S<sub>TO</sub> = <span class="fr"><span>1.44 W²</span><span>g ρ S C<sub>L,max</sub> [T − D − μ(W − L)]<sub>0.7V<sub>TO</sub></sub></span></span></div>
+        <div class="eq">S<sub>L</sub> = <span class="fr"><span>1.69 W²</span><span>g ρ S C<sub>L,max</sub> [D + μ(W − L)]<sub>0.7V<sub>L</sub></sub></span></span></div>
+        <p>These are <strong>not on the equation sheet</strong>, so read them for what they say. 1.44 = 1.2² and 1.69 = 1.3². The force is treated as constant, evaluated at 70% of the liftoff or touchdown speed. They give the <strong>ground roll only</strong>, not the distance to clear an obstacle.</p>
+        <table class="mini-table">
+          <thead><tr><th>Factor</th><th>Effect on takeoff and landing distance</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Weight</strong></td><td>Very sensitive: proportional to <strong>W²</strong>.</td></tr>
+            <tr><td><strong>Wing loading W/S</strong></td><td>Lower W/S <strong>decreases</strong> both.</td></tr>
+            <tr><td><strong>Thrust-to-weight T/W</strong></td><td>Higher T/W <strong>decreases</strong> both (reverse thrust on landing).</td></tr>
+            <tr><td><strong>C<sub>L,max</sub></strong></td><td>Higher C<sub>L,max</sub> <strong>decreases</strong> both. Flaps and slats raise it a lot.</td></tr>
+            <tr><td><strong>Drag</strong></td><td>Less drag: <span class="c-up">shorter takeoff</span>, <span class="c-down">longer landing</span>.</td></tr>
+            <tr><td><strong>Density altitude</strong></td><td>Affects every force. Distances ∝ <strong>1/ρ</strong>: hot and high is long.</td></tr>
+            <tr><td><strong>Rolling resistance μ</strong></td><td>Concrete 0.02–0.03, hard turf or short grass 0.05, long grass 0.10, soft ground 0.10–0.30. Braking on a hard surface: 0.4–0.6.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="panel">
+        <div class="chips" id="to-ac" role="group" aria-label="Aircraft"></div>
+        <canvas id="to-canvas" class="ar-5-2" aria-label="Two runway strips showing the takeoff ground roll and the landing ground roll, each compared with the baseline distance"></canvas>
+        <div class="controls">
+          <div class="ctl"><label for="to-w"><span>Weight</span> <output id="to-w-out"></output></label><input type="range" id="to-w" min="70" max="115" step="1" value="100"></div>
+          <div class="ctl"><label for="to-h"><span>Density altitude</span> <output id="to-h-out"></output></label><input type="range" id="to-h" min="0" max="10000" step="500" value="0"></div>
+          <div class="ctl"><label for="to-cl"><span>C<sub>L,max</sub> (flap setting)</span> <output id="to-cl-out"></output></label><input type="range" id="to-cl" min="1.2" max="3" step="0.05" value="1.6"></div>
+          <div class="ctl"><label for="to-t"><span>Thrust</span> <output id="to-t-out"></output></label><input type="range" id="to-t" min="50" max="130" step="1" value="100"></div>
+          <div class="ctl"><label for="to-cd"><span>Parasite drag on the ground</span> <output id="to-cd-out"></output></label><input type="range" id="to-cd" min="50" max="400" step="10" value="100"></div>
+          <div class="ctl">
+            <span class="lbl">Runway surface</span>
+            <div class="seg" id="to-surf" role="group" aria-label="Runway surface">
+              <button type="button" data-value="concrete" aria-pressed="true">Concrete</button>
+              <button type="button" data-value="grass" aria-pressed="false">Short grass</button>
+              <button type="button" data-value="long" aria-pressed="false">Long grass</button>
+              <button type="button" data-value="soft" aria-pressed="false">Soft</button>
+            </div>
+          </div>
+        </div>
+        <div class="readouts wide" id="to-read" aria-live="polite"></div>
+        <p class="hint">Change one slider at a time and predict which way each distance moves first. For the exam, distance ∝ W²: +10% weight is 1.21× from that term alone. The calculator’s ratio differs a little because the net force in the bracket changes with weight too (a heavier propeller airplane accelerates more slowly; heavier wheels brake harder). The drag slider is the one that moves the two distances in opposite directions. Aircraft numbers are representative, and landing uses a braking coefficient of 0.4.</p>
+      </div>
+    </div>
+
+    <h3 class="sub-h">Distance definitions and balanced field length (TOL2)</h3>
+    <div class="sec-grid">
+      <div class="prose">
+        <svg class="sk" viewBox="0 0 520 150" role="img" aria-label="Takeoff profile: ground roll from brake release to liftoff, then a climb over an obstacle 35 or 50 feet high. The ground roll and the full takeoff distance are marked">
+          <line class="ground" x1="20" y1="118" x2="500" y2="118"/>
+          <path class="good" d="M30 114 H 310 C 360 114, 400 96, 470 58"/>
+          <line class="ax" x1="470" y1="118" x2="470" y2="58" stroke-dasharray="3 3"/>
+          <rect x="462" y="78" width="16" height="40" style="fill:var(--ink-3)"/>
+          <text x="484" y="84">35 or</text><text x="484" y="96">50 ft</text>
+          <line class="ax" x1="30" y1="132" x2="310" y2="132"/><line class="ax" x1="30" y1="127" x2="30" y2="137"/><line class="ax" x1="310" y1="127" x2="310" y2="137"/>
+          <text x="170" y="146" text-anchor="middle">ground roll (the lecture equation)</text>
+          <line class="ax" x1="30" y1="30" x2="470" y2="30"/><line class="ax" x1="30" y1="25" x2="30" y2="35"/><line class="ax" x1="470" y1="25" x2="470" y2="35"/>
+          <text x="250" y="22" text-anchor="middle">takeoff distance (ground roll + climb to clear the obstacle)</text>
+          <text x="30" y="106">V = 0</text><text x="196" y="106" class="t-acc">V₁</text><text x="262" y="106" class="t-acc">V_R</text><text x="318" y="100" class="t-good">V_TO = 1.2 V_stall</text>
+        </svg>
+        <ul>
+          <li><strong>Part 23, single-engine or low-speed multi-engine:</strong> ground roll + climb distance to <strong>50 ft</strong>.</li>
+          <li><strong>Part 23, high-speed multi-engine:</strong> balanced field length; ground roll + climb to <strong>35 ft</strong>.</li>
+          <li><strong>Part 25, transport category:</strong> the greater of the distance to 35 ft, or 115% of the all-engines distance to 35 ft.</li>
+        </ul>
+      </div>
+      <div class="prose">
+        <svg class="sk" viewBox="0 0 520 190" role="img" aria-label="Distance against the speed at which an engine fails. The distance to stop rises with speed; the distance to continue the takeoff falls. They cross at V1, and that distance is the balanced field length">
+          <line class="ax" x1="50" y1="160" x2="500" y2="160"/><line class="ax" x1="50" y1="14" x2="50" y2="160"/>
+          <path class="bad" d="M70 140 C 200 122, 330 84, 480 26"/>
+          <path class="good" d="M70 32 C 200 78, 330 112, 480 132"/>
+          <line class="ax" x1="282" y1="160" x2="282" y2="96" stroke-dasharray="3 3"/><line class="ax" x1="50" y1="96" x2="282" y2="96" stroke-dasharray="3 3"/>
+          <circle cx="282" cy="96" r="5" style="fill:var(--accent)"/>
+          <text x="282" y="176" text-anchor="middle" class="t-acc">V₁</text><text x="56" y="90" class="t-acc">balanced field length</text>
+          <text x="500" y="178" text-anchor="end">speed at which the engine fails</text><text x="56" y="22">distance needed</text>
+          <text x="330" y="52" class="t-shock">accelerate, then stop</text><text x="350" y="146" class="t-good">continue on the remaining engines</text>
+        </svg>
+        <p><strong>Balanced field length:</strong> lose an engine early and stopping is shorter; lose it late and continuing is shorter. At the critical speed <strong>V<sub>1</sub></strong> the two distances are equal, and that distance is the balanced field length. An <strong>obstacle-clearance takeoff</strong> is the all-engines case: ground roll plus the climb to 35 or 50 ft.</p>
+      </div>
+    </div>
+
+    <h3 class="sub-h">Ground effect</h3>
+    <div class="sec-grid flip">
+      <div class="panel">
+        <canvas id="ge-canvas" class="ar-5-2" aria-label="Fraction of normal induced drag against height above the ground divided by wingspan"></canvas>
+        <div class="controls"><div class="ctl"><label for="ge-h"><span>Height above the ground</span> <output id="ge-h-out"></output></label><input type="range" id="ge-h" min="0.01" max="0.5" step="0.01" value="0.1"></div></div>
+        <p class="hint" id="ge-read" aria-live="polite"></p>
+      </div>
+      <div class="prose">
+        <div class="eq">φ = <span class="fr"><span>(16h/b)²</span><span>1 + (16h/b)²</span></span>,&emsp; C<sub>D</sub> = C<sub>D0</sub> + φ <span class="fr"><span>C<sub>L</sub>²</span><span>π e<sub>0</sub> AR</span></span></div>
+        <p>Close to the ground, the surface gets in the way of the wingtip vortices and weakens them, “kind of like a winglet”. <strong>Induced drag falls</strong> the closer you get: φ runs from 1 well clear of the ground toward 0 at the surface. This is good and bad: it helps the takeoff roll, and it makes an airplane float on landing. The Soviet “Caspian Sea Monster” ekranoplan was built never to leave ground effect, which is how something that big flew on such small wings.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 09 HIGH LIFT ======================= -->
+<section id="highlift">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">09 · High-lift devices (TOL3, TOL4)</span>
+      <h2>Flaps move the lift curve. Slats stretch it.</h2>
+      <p class="lede">Low camber and a small wing are good for high speed, but the airplane also has to take off and land slowly. High-lift devices raise C<sub>L,max</sub>, which lowers the stall speed, only when it is needed.</p>
+    </div>
+    <div class="sec-grid">
+      <div class="panel">
+        <div class="row between">
+          <div class="chips" id="hl-type" role="group" aria-label="Trailing-edge flap type"></div>
+          <label class="toggle"><input type="checkbox" id="hl-slat"> Leading-edge slat</label>
+        </div>
+        <span class="pill neutral" id="hl-pill" style="align-self:flex-start"></span>
+        <canvas id="hl-canvas" class="ar-16-10" aria-label="Lift coefficient against angle of attack for the clean section and with the chosen flap and slat, with maximum lift, stall angle and zero-lift angle marked"></canvas>
+        <canvas id="hl-foil" class="ar-3-1" aria-label="Airfoil section with the chosen flap deflected and the slat extended"></canvas>
+        <div class="controls"><div class="ctl"><label for="hl-d"><span>Flap deflection</span> <output id="hl-d-out"></output></label><input type="range" id="hl-d" min="5" max="40" step="1" value="30"></div></div>
+        <div class="readouts wide" id="hl-read" aria-live="polite"></div>
+        <p class="hint">Teaching model of a 2-D section. The exam skill is the sketch: draw the clean curve, then where each device moves c<sub>l,max</sub>, α<sub>stall</sub> and α<sub>L=0</sub>.</p>
+      </div>
+      <div class="prose">
+        <div class="table-wrap">
+          <table class="data" style="min-width:0">
+            <thead><tr><th></th><th>Trailing-edge flap</th><th>Leading-edge slat (or boundary-layer control)</th></tr></thead>
+            <tbody>
+              <tr><td>Lift curve</td><td>Shifts <strong>up and to the left</strong></td><td><strong>Extends</strong> to a higher angle</td></tr>
+              <tr><td>c<sub>l,max</sub></td><td><span class="c-inc">↑</span></td><td><span class="c-inc">↑</span></td></tr>
+              <tr><td>α<sub>stall</sub></td><td><span class="c-dec">↓</span> a little</td><td><span class="c-inc">↑</span></td></tr>
+              <tr><td>α<sub>L=0</sub></td><td><span class="c-dec">↓</span> more negative</td><td>about unchanged</td></tr>
+              <tr><td>Slope</td><td>about unchanged</td><td>unchanged</td></tr>
+              <tr><td>How</td><td><strong>Increases camber</strong> (Fowler: also area)</td><td><strong>Prevents separation</strong> at the leading edge</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>Trailing-edge devices</h3>
+        <ul>
+          <li><strong>Plain</strong>: a hinged rear section. <strong>Split</strong>: only the lower surface drops. <strong>Slotted</strong>: a gap opens. <strong>Fowler</strong>: slides aft, so it increases camber <em>and</em> wing area.</li>
+          <li>A <strong>slot</strong> takes high-energy air from below the wing and feeds it into the upper-surface boundary layer. The extra momentum <strong>prevents separation</strong> over the flap.</li>
+          <li>Crucially, a flap gives a higher C<sub>L</sub> <strong>at a given angle of attack</strong>.</li>
+          <li>Flaps generally <strong>increase drag</strong>. Airliners use big multi-slotted Fowler flaps because they can’t afford the cruise drag of a larger wing.</li>
+        </ul>
+        <h3>Leading-edge devices</h3>
+        <ul>
+          <li>Slats, leading-edge flaps and Krueger flaps all work the same way. They add a little camber, but that isn’t the purpose.</li>
+          <li>They are <strong>all about the boundary layer</strong>. At high angle of attack they reduce the local curvature the flow has to follow at the nose, which weakens the <strong>adverse pressure gradient</strong> and prevents separation. A slot adds momentum to the upper-surface boundary layer as well.</li>
+          <li>Boundary-layer control by suction or blowing does the same job, and has the same effect on the lift curve.</li>
+        </ul>
+        <p class="hint">Separation, adverse pressure gradients and why an energized boundary layer stays attached are in the <a href="aero.html#sep">Lift &amp; Drag Lab</a>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 10 PROPELLERS ======================= -->
+<section id="props">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">10 · The propeller blade: twist and tip speed</span>
+      <h2>A propeller is a wing that goes around</h2>
+      <p class="lede">Every section of the blade moves around at rω and forward at V<sub>∞</sub> together. The air meets it along the combination of the two, and that direction is different at every radius.</p>
+    </div>
+    <div class="sec-grid flip">
+      <div class="panel">
+        <div class="row between"><h3>One blade section</h3><span class="pill stable" id="pp-pill"></span></div>
+        <canvas id="pp-canvas" class="ar-16-9 tall-mobile" aria-label="Velocity triangle at one blade station, the blade section set at its pitch angle, and the pitch angle needed along the blade from hub to tip"></canvas>
+        <div class="controls">
+          <div class="ctl"><label for="pp-r"><span>Station along the blade</span> <output id="pp-r-out"></output></label><input type="range" id="pp-r" min="0.15" max="1" step="0.01" value="0.75"></div>
+          <div class="ctl"><label for="pp-rpm"><span>Rotation speed</span> <output id="pp-rpm-out"></output></label><input type="range" id="pp-rpm" min="1000" max="3600" step="50" value="2400"></div>
+          <div class="ctl"><label for="pp-v"><span>Forward speed</span> <output id="pp-v-out"></output></label><input type="range" id="pp-v" min="0" max="300" step="5" value="100"></div>
+        </div>
+        <div class="readouts wide" id="pp-read" aria-live="polite"></div>
+        <p class="hint">A 76-inch propeller at sea level, with each section held at a 4° angle of attack. Slide the station from tip to hub and watch the pitch needed climb.</p>
+      </div>
+      <div class="prose">
+        <div class="eq">φ = tan⁻¹<span class="fr"><span>V<sub>∞</sub></span><span>rω</span></span>,&emsp; β = φ + α</div>
+        <h3>Why the blade is twisted</h3>
+        <p>The tangential speed rω is <strong>small near the hub and large at the tip</strong>, while the forward speed is the same everywhere. So the oncoming flow arrives at a steep angle near the hub and a shallow one at the tip. To keep a useful angle of attack along the whole blade, the pitch angle β has to <strong>increase from the tip toward the hub</strong>. The twist compensates for the lower rω near the hub.</p>
+        <h3>Why props run out of speed</h3>
+        <p>The tip sees the rotation and the forward speed combined, √(V<sub>∞</sub>² + (Rω)²). As that nears Mach 1, <strong>shock waves form on the blade tips</strong>: a massive increase in drag and a loss of lift, exactly the transonic problem from section 03, happening on the propeller. Performance decays rapidly, which is why propeller airplanes are limited to low subsonic speeds.</p>
+        <div class="callout">
+          <span class="eyebrow">Fixed pitch vs variable pitch</span>
+          <p>Fly faster at the same rpm and φ grows at every station. With a fixed blade angle, the angle of attack shrinks and thrust falls off. A constant-speed propeller increases β to keep the blade working.</p>
+        </div>
+        <p class="hint">Engine types and the thrust and power available models are in the <a href="perf.html#engines">Performance Lab</a>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 11 DRILL ======================= -->
+<section id="quiz">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">11 · Exam-style drill</span>
+      <h2>65 questions in the four quiz formats</h2>
+      <p class="lede">Multiple choice and true or false grade when you choose. Multiple answer grades when you press “Check answer”, and only counts if every option is judged correctly. Hot spot asks you to click the right part of a figure. After grading, every option shows why it is right or wrong. The mock quiz draws 12 mixed questions, like the course quizzes.</p>
+    </div>
+    <div class="drill-bar">
+      <div class="chips" id="quiz-topics" role="group" aria-label="Topic"></div>
+    </div>
+    <div class="drill-bar">
+      <div class="drill-stats"><span id="quiz-score">Correct 0 / 0 answered</span></div>
+      <div class="btnrow">
+        <button type="button" class="btn" id="quiz-mock">12-question mock quiz</button>
+        <button type="button" class="btn ghost" id="quiz-missed" disabled>Retry missed</button>
+        <button type="button" class="btn ghost" id="quiz-reset">Start over</button>
+      </div>
+    </div>
+    <p class="drill-empty" id="quiz-empty" hidden>Nothing to show here. Pick a topic above or start over.</p>
+    <div class="quiz" id="quiz-list"></div>
+  </div>
+</section>
+
+<!-- ======================= 12 NOTETAKER ======================= -->
+<section id="notes">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">12 · Notetaker fill-ins</span>
+      <h2>The blanks in the Takeoff, Landing and High Lift Devices notetaker</h2>
+      <p class="lede">My reading of each blank from the slide text around it. Ones marked <span class="likely" style="margin-left:0">likely</span> could be worded differently in lecture, so check them against your notes. The Transonic and Supersonic notetakers have diagrams to annotate instead of blanks; sections 02–07 cover what goes on them.</p>
+    </div>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Slide</th><th>Blank</th><th>Fill-in</th></tr></thead>
+        <tbody>
+          <tr><td>5 · Takeoff and landing velocity</td><td>V<sub>to</sub> = <span class="blank">___</span> V<sub>stall</sub></td><td><span class="fill">1.2</span></td></tr>
+          <tr><td>5 · Takeoff and landing velocity</td><td>V<sub>L</sub> = <span class="blank">___</span> V<sub>stall</sub></td><td><span class="fill">1.3</span></td></tr>
+          <tr><td>7 · Environmental factors</td><td><span class="blank">___</span> altitude impacts across all forces!</td><td><span class="fill">Density</span> altitude</td></tr>
+          <tr><td>7 · Environmental factors</td><td>Distances proportional to <span class="blank">___</span></td><td><span class="fill">1/ρ</span> (inversely proportional to density) <span class="likely">likely</span></td></tr>
+          <tr><td>10 · Design factors</td><td>Weight: proportional to <span class="blank">___</span>!</td><td><span class="fill">W²</span></td></tr>
+          <tr><td>10 · Design factors</td><td>Lower W/S <span class="blank">___</span> both takeoff and landing distances</td><td><span class="fill">decreases</span></td></tr>
+          <tr><td>10 · Design factors</td><td><span class="blank">___</span> T/W decrease both takeoff and landing distances</td><td><span class="fill">Higher (increasing)</span></td></tr>
+          <tr><td>10 · Design factors</td><td>High C<sub>L,max</sub> <span class="blank">___</span> both takeoff and landing distances</td><td><span class="fill">decreases</span></td></tr>
+          <tr><td>10 · Design factors</td><td>Reducing drag: Good = decreases <span class="blank">___</span> distance</td><td><span class="fill">takeoff</span></td></tr>
+          <tr><td>10 · Design factors</td><td>Reducing drag: Bad = increases <span class="blank">___</span> distance</td><td><span class="fill">landing</span></td></tr>
+          <tr><td>16 · Why high-lift devices?</td><td><span class="blank">___</span> camber good for high speed</td><td><span class="fill">Low</span> <span class="likely">likely</span></td></tr>
+          <tr><td>16 · Why high-lift devices?</td><td>Landing speeds limited by <span class="blank">___</span></td><td><span class="fill">stall speed (C<sub>L,max</sub>)</span> <span class="likely">likely</span></td></tr>
+          <tr><td>16 · Why high-lift devices?</td><td>Higher C<sub>L,max</sub> <span class="blank">___</span> stall speed</td><td><span class="fill">decreases (lowers)</span></td></tr>
+          <tr><td>16 · Why high-lift devices?</td><td>High lift devices allow a higher C<sub>L</sub> at a <span class="blank">___</span></td><td><span class="fill">given angle of attack</span> <span class="likely">likely</span></td></tr>
+          <tr><td>17 · Trailing edge devices</td><td>Trailing edge devices <span class="blank">___</span> the camber of the wing</td><td><span class="fill">increase</span></td></tr>
+          <tr><td>18 · Fowler / slotted flaps</td><td>Taking <span class="blank">___</span> from the air travelling below the wing</td><td><span class="fill">energy (momentum)</span> <span class="likely">likely</span></td></tr>
+          <tr><td>18 · Fowler / slotted flaps</td><td>This additional momentum prevents <span class="blank">___</span></td><td><span class="fill">separation</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 13 REFERENCE ======================= -->
+<section id="reference">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">13 · Cheat sheet</span>
+      <h2>One screen per lecture</h2>
+      <p class="lede">Almost none of this is on the equation sheet, which is why these topics are tested conceptually. What the sheet does have that touches them: M = V/a, V = √(2W/(ρSC<sub>L</sub>)), and the range, endurance, climb and stability equations.</p>
+    </div>
+    <div class="ref-grid">
+      <div class="ref-card">
+        <h3>Transonic flight</h3>
+        <ul>
+          <li>Regimes: incompressible &lt; 0.3, subsonic to ~0.75, transonic ~0.75–1.2, supersonic &gt; 1.2, hypersonic &gt; 5.</li>
+          <li>a ∝ √T only. M = V/a. sin μ = 1/M.</li>
+          <li>Area–velocity: subsonic, smaller area → faster. Supersonic, smaller area → <strong>slower</strong>.</li>
+          <li>Shock: P, ρ, T up; V down. Fan: P, ρ, T down; V up.</li>
+          <li>Normal/bow shock: subsonic behind, high drag. Oblique: still supersonic behind, sharp corners, low drag.</li>
+          <li>M<sub>crit</sub>: first sonic point on the wing. M<sub>dd</sub>: just above, where drag rises rapidly. Cause: shock + shock-induced separation.</li>
+          <li>Raise M<sub>crit</sub>: thinner airfoil, sweep (aft or forward), supercritical airfoil. Lower it: more thickness, more camber.</li>
+        </ul>
+      </div>
+      <div class="ref-card">
+        <h3>Supersonic flight</h3>
+        <ul>
+          <li>Flat plate at +α: LE fan on top, shock below; TE shock on top, fan below.</li>
+          <li>Diamond, α &lt; δ/2: LE shock/shock, mid fans, TE shock/shock. α &gt; δ/2: LE fan on top; TE fan on the bottom.</li>
+          <li>Highest pressure lower front; lowest upper rear.</li>
+          <li>Wave drag ∝ (t/c)²/√(M²−1): be thin. Diamond 4, biconvex 16/3.</li>
+          <li>Subsonic LE: Λ &gt; 90° − μ, round edge, big wing. Supersonic LE: Λ &lt; 90° − μ, sharp edge, small wing.</li>
+          <li>Area rule: smooth total cross-sectional area; waisted fuselage; helps at high speed only.</li>
+          <li>a.c. moves c/4 → c/2: Mach tuck (nose down), more stable, more tail download, trim drag; fix by moving the c.g. aft.</li>
+        </ul>
+      </div>
+      <div class="ref-card">
+        <h3>Takeoff and landing</h3>
+        <ul>
+          <li>V<sub>stall</sub> = √(2W/(ρSC<sub>L,max</sub>)). <strong>V<sub>TO</sub> = 1.2 V<sub>stall</sub>, V<sub>L</sub> = 1.3 V<sub>stall</sub>.</strong></li>
+          <li>Distances ∝ W², ∝ 1/ρ, ∝ 1/C<sub>L,max</sub>, ∝ 1/S. More thrust: shorter.</li>
+          <li>Less drag: shorter takeoff, longer landing.</li>
+          <li>Obstacle: 50 ft (Part 23 single-engine), 35 ft (high-speed multi-engine and Part 25).</li>
+          <li>Balanced field length: engine fails at V<sub>1</sub>; stop distance = continue distance.</li>
+          <li>V<sub>1</sub> decision, V<sub>R</sub> rotate, V<sub>2</sub> safe one-engine climb, V<sub>3</sub> flap retraction.</li>
+          <li>Ground effect: less induced drag near the ground; φ → 0 as h/b → 0.</li>
+        </ul>
+      </div>
+      <div class="ref-card">
+        <h3>High-lift devices and propellers</h3>
+        <ul>
+          <li>Flap: curve up and left; c<sub>l,max</sub> ↑, α<sub>L=0</sub> more negative, α<sub>stall</sub> ↓ slightly; more camber; more drag.</li>
+          <li>Slat / boundary-layer control: curve extended; c<sub>l,max</sub> ↑, α<sub>stall</sub> ↑, α<sub>L=0</sub> unchanged; prevents leading-edge separation.</li>
+          <li>Slot: high-energy air from below into the upper boundary layer.</li>
+          <li>Fowler: camber + area. Split: lower surface only.</li>
+          <li>Prop twist: pitch β increases toward the hub because rω is lower there.</li>
+          <li>Prop tip near Mach 1: shocks on the tips, drag up, lift down.</li>
+          <li>Prop: range at (L/D)<sub>max</sub>, endurance at minimum power. Jet: endurance at (L/D)<sub>max</sub>, range faster.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Sources: ASEN 2502 Fall 2026 notetakers for Transonic Flight, Supersonic Flight, and Takeoff, Landing and High Lift Devices, with the learning objectives (TSF, SSF, TOL) quoted from them, and the ASEN 2502 Aero Equation Sheet v2.0. The critical-Mach explorer uses Korn’s equation and Lock’s drag-rise law; the supersonic airfoil uses linear (Ackeret) theory and the oblique-shock θ–β–M relation; the takeoff calculator uses the lecture’s ground-roll model with representative aircraft numbers; the lift-curve and propeller demos are teaching models. All show trends, not certified numbers. The propeller section follows standard blade-element reasoning; the propulsion lecture slides were not available when it was written.</p>
+  </div>
+</footer>
+
+<script src="js/util.js"></script>
+<script src="js/aero/data.js"></script>
+<script src="js/speed/flow.js"></script>
+<script src="js/speed/transonic.js"></script>
+<script src="js/speed/supersonic.js"></script>
+<script src="js/speed/field.js"></script>
+<script src="js/speed/prop.js"></script>
+<script src="js/drill.js"></script>
+<script src="js/speed/quiz.js"></script>
+</body>
+</html>

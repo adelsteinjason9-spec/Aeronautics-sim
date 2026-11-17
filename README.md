@@ -1,6 +1,6 @@
 # ASEN 2502 interactive labs
 
-Four interactive explainers for an intro to aeronautics course (ASEN 2502), linked from each other's top nav:
+Five interactive explainers for an intro to aeronautics course (ASEN 2502), linked from each other's top nav:
 
 - **Stability Lab** (`index.html`): static and dynamic aircraft stability, with a focus on
   lateral-directional (roll/yaw) behavior, plus longitudinal trim.
@@ -12,8 +12,12 @@ Four interactive explainers for an intro to aeronautics course (ASEN 2502), link
 - **Range & Climb Lab** (`range.html`): fuel flow, where to fly for range and endurance, the
   range and endurance equations, climb angle and rate, ceilings, energy height and specific
   excess power, all nine Practice Set 2 problems solved, and a 48-question concept drill.
+- **High-Speed & Takeoff Lab** (`speed.html`): flow regimes and the area–velocity relationship,
+  shock waves and expansion fans, critical Mach number and drag divergence, supersonic airfoils
+  and wings, area ruling, the aerodynamic-center shift, takeoff and landing performance,
+  high-lift devices, the propeller blade, and a 65-question exam-style drill.
 
-Open any of the four files in a modern browser. There is no build step and no dependencies
+Open any of the five files in a modern browser. There is no build step and no dependencies
 (fonts load from Google Fonts when online and fall back to system fonts offline).
 
 ## Stability Lab
@@ -119,6 +123,32 @@ above about M 0.85 (the A380 problem's best-range speed comes out at M 1.03). Th
 traced from the practice-set figure (courtesy Dr. Steve Brandt, USAF Academy); P<sub>s</sub> between
 contours is interpolated by distance, so readings are estimates.
 
+## High-Speed & Takeoff Lab
+
+| Section | What you can do |
+| --- | --- |
+| Mach waves | Pressure waves from a moving source: running ahead below Mach 1, piling into a Mach cone above it. The five flow regimes, the speed of sound at altitude and the Mach angle. |
+| Area–velocity | A duct that shrinks or grows, with a subsonic or supersonic inlet: velocity, pressure, density and temperature changes from quasi-1-D isentropic flow. |
+| Shocks and fans | Diagrams of an oblique shock, an expansion fan and a bow shock, with what each does to the flow properties. |
+| Transonic | Drag against Mach number with M<sub>crit</sub> and M<sub>dd</sub>, and an airfoil showing the supersonic pocket, shock and separation. Thickness, sweep (aft or forward), lift coefficient and a supercritical section all move the curve. |
+| Supersonic airfoils | Flat plate or diamond wedge: the shock or expansion fan at every corner, the pressure on every surface, and how the pattern changes when α passes the wedge half-angle. |
+| Supersonic wings | Top view of a swept wing and its Mach cone: subsonic or supersonic leading edge. |
+| Area rule, a.c. shift | Area-distribution sketch; the aerodynamic center moving from c/4 to c/2 with Mach tuck, trim drag and the fuel-transfer fix. |
+| Takeoff and landing | Ground roll from the lecture model for a propeller trainer or a jet airliner: weight, density altitude, C<sub>L,max</sub>, thrust, drag and runway surface. Takeoff profile, balanced field length and ground effect. |
+| High-lift devices | Lift curve with any flap type, deflection and a slat: c<sub>l,max</sub>, α<sub>stall</sub> and α<sub>L=0</sub> against the clean section. |
+| Propeller blade | Velocity triangle at any station, the pitch needed from hub to tip, and the helical tip Mach number. |
+| Exam-style drill | 65 questions as multiple choice, multiple answer, true or false and hot spot (click the spar cap, web, stringer, rib or skin on a wing section), with a reason for every option and a 12-question mock quiz. |
+| Notetaker and cheat sheet | Fill-ins for the takeoff and landing notetaker, and a one-screen summary per lecture. |
+
+### About the models
+
+Content follows the Transonic Flight, Supersonic Flight, and Takeoff, Landing and High Lift Devices
+notetakers. M<sub>dd</sub> uses Korn's equation with simple sweep theory and the drag rise Lock's
+fourth-power law; the supersonic airfoil uses linear (Ackeret) theory for pressures and the oblique-shock
+θ–β–M relation for shock angles; the ground roll uses the lecture's constant-force model with
+representative aircraft numbers; the flap, slat and propeller demos are teaching models. All show
+trends, not certified numbers.
+
 ## Files
 
 - `index.html` – Stability Lab page structure and text
@@ -134,6 +164,10 @@ contours is interpolated by distance, so readings are estimates.
 - `css/range.css` – Range & Climb Lab colors and components (loads after `styles.css` and `perf.css`)
 - `js/range/model.js` – Practice Set 2 aircraft, unit systems, required/available model, range and endurance equations
 - `js/range/*.js` – one script per Range & Climb Lab section (`quiz.js` holds the concept drill questions)
+- `speed.html` – High-Speed & Takeoff Lab page structure and text
+- `css/speed.css` – High-Speed & Takeoff Lab colors and components (loads after `styles.css`, `perf.css` and `range.css`)
+- `js/speed/*.js` – one script per group of sections (`flow.js` holds the shared compressible-flow helpers, `quiz.js` the questions)
+- `js/drill.js` – shared quiz engine: multiple choice, multiple answer, true or false, hot spot, topic filters, retry missed, mock quiz
 - `css/styles.css` – theme (light and dark) and layout
 - `js/util.js` – canvas/animation loop, charts, linear-algebra helpers
 - `js/plane3d.js` – small flat-shaded 3D airplane renderer

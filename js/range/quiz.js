@@ -1,5 +1,5 @@
-/* Concept drill for the Range & Climb Lab: single-answer and select-all questions with a reason for
-   every option, topic filters and a "retry missed" pass. Also wires the worked-problem "Open in…" buttons. */
+/* Concept drill questions for the Range & Climb Lab (the engine is js/drill.js).
+   Also wires the worked-problem "Open in…" buttons. */
 (function () {
   'use strict';
   const R = window.ASL.range;
@@ -13,8 +13,7 @@
     });
   }
 
-  const list = document.getElementById('quiz-list');
-  if (!list) return;
+  if (!document.getElementById('quiz-list')) return;
   const TOPICS = { curves: 'Required & available', fuel: 'Fuel flow & units', range: 'Range & endurance', glide: 'Glide', climb: 'Climb & ceilings', energy: 'Energy & P_s' };
 
   /* o: [text, 1 if correct else 0, why]. multi: true = select all that apply. */
@@ -339,93 +338,5 @@
     ], why: 'Moving along He lines is free and fast. Crossing them takes time: Δt = ΔHe/P_s.' },
   ];
 
-  const f = R.html;
-  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const state = Q.map(() => ({ done: false, ok: false, order: [], sel: new Set() }));
-  let topic = 'all', missedOnly = false;
-
-  const filt = document.getElementById('quiz-topics');
-  const stats = document.getElementById('quiz-score');
-  const btnMissed = document.getElementById('quiz-missed'), btnReset = document.getElementById('quiz-reset'), empty = document.getElementById('quiz-empty');
-  const count = (t) => Q.filter((x) => t === 'all' || x.t === t).length;
-  filt.innerHTML = [['all', 'All topics']].concat(Object.entries(TOPICS)).map(([k, n]) => `<button type="button" class="chip" data-t="${k}" aria-pressed="${k === topic}">${f(n)} · ${count(k)}</button>`).join('');
-  for (const b of filt.querySelectorAll('.chip')) b.addEventListener('click', () => { topic = b.dataset.t; missedOnly = false; for (const c of filt.querySelectorAll('.chip')) c.setAttribute('aria-pressed', String(c === b)); show(); });
-
-  function card(i) {
-    const x = Q[i], s = state[i];
-    const el = document.createElement('div');
-    el.className = 'q'; el.dataset.i = i;
-    const nOk = x.o.filter((o) => o[1]).length;
-    el.innerHTML = `
-      <div class="qhead"><span class="qn">Question ${i + 1} of ${Q.length} · ${f(TOPICS[x.t])}</span><span class="kind${x.multi ? ' multi' : ''}">${x.multi ? 'Select all that apply' : 'Pick one'}</span></div>
-      <div class="qt">${f(x.q)}</div>
-      <div class="opts" role="${x.multi ? 'group' : 'radiogroup'}">${s.order.map((j) => `<button type="button" class="opt" role="${x.multi ? 'checkbox' : 'radio'}" aria-checked="false" data-j="${j}"><span class="mark ${x.multi ? 'box' : 'radio'}"></span><span class="body"><span class="ot">${f(x.o[j][0])}</span><span class="ow" hidden></span></span></button>`).join('')}</div>
-      ${x.multi ? `<div class="qfoot"><button type="button" class="btn check">Check answer</button><span class="hint">There may be one correct option, several, or all of them. Credit needs every option judged correctly.</span></div>` : ''}
-      <div class="why" hidden></div>`;
-    const opts = [...el.querySelectorAll('.opt')], why = el.querySelector('.why');
-    const grade = () => {
-      s.done = true;
-      let right = 0;
-      for (const b of opts) {
-        const j = +b.dataset.j, [, good, reason] = x.o[j], picked = s.sel.has(j), ow = b.querySelector('.ow'), mk = b.querySelector('.mark');
-        b.disabled = true;
-        const okHere = !!good === picked; if (okHere) right++;
-        let label;
-        if (good && picked) { b.classList.add('right'); mk.textContent = '✓'; label = 'Correct'; }
-        else if (good && !picked) { b.classList.add(x.multi ? 'missed' : 'right'); mk.textContent = '✓'; label = x.multi ? 'Should be selected' : 'Correct answer'; }
-        else if (!good && picked) { b.classList.add('wrong'); mk.textContent = '✕'; label = 'Not correct'; }
-        else label = x.multi ? 'Correctly left out' : 'Why not';
-        ow.hidden = false; ow.innerHTML = `<b class="${good ? 'c-stable' : picked ? 'c-unstable' : ''}">${label}:</b> ${f(reason)}`;
-      }
-      s.ok = right === x.o.length;
-      el.classList.add(s.ok ? 'done-ok' : 'done-bad');
-      const head = s.ok ? '<b class="c-stable">Correct.</b>' : x.multi ? `<b class="c-unstable">Not quite:</b> ${right} of ${x.o.length} options judged correctly (${nOk} ${nOk === 1 ? 'is' : 'are'} true).` : '<b class="c-unstable">Not quite.</b>';
-      why.hidden = false; why.innerHTML = `${head} ${f(x.why)}`;
-      const foot = el.querySelector('.qfoot'); if (foot) foot.hidden = true;
-      score();
-    };
-    for (const b of opts) b.addEventListener('click', () => {
-      if (s.done) return;
-      const j = +b.dataset.j;
-      if (x.multi) { s.sel.has(j) ? s.sel.delete(j) : s.sel.add(j); b.setAttribute('aria-checked', String(s.sel.has(j))); }
-      else { s.sel = new Set([j]); b.setAttribute('aria-checked', 'true'); grade(); }
-    });
-    const chk = el.querySelector('.check'); if (chk) chk.addEventListener('click', grade);
-    return el;
-  }
-  function build(only) {
-    Q.forEach((x, i) => {
-      if (only && !only.includes(i)) return;
-      state[i] = { done: false, ok: false, order: shuffle(x.o.map((_, j) => j)), sel: new Set() };
-      const old = list.querySelector(`.q[data-i="${i}"]`), el = card(i);
-      old ? old.replaceWith(el) : list.appendChild(el);
-    });
-  }
-  function show() {
-    let n = 0;
-    for (const el of list.querySelectorAll('.q')) {
-      const i = +el.dataset.i, vis = (topic === 'all' || Q[i].t === topic) && (!missedOnly || el.dataset.retry === '1');
-      el.hidden = !vis; if (vis) n++;
-    }
-    empty.hidden = n > 0;
-    score();
-  }
-  function score() {
-    const idx = Q.map((_, i) => i).filter((i) => topic === 'all' || Q[i].t === topic);
-    const done = idx.filter((i) => state[i].done), ok = done.filter((i) => state[i].ok), missed = Q.map((_, i) => i).filter((i) => state[i].done && !state[i].ok);
-    stats.textContent = `Correct ${ok.length} / ${done.length} answered · ${idx.length - done.length} left${topic === 'all' ? '' : ' in this topic'}`;
-    btnMissed.disabled = missed.length === 0;
-    btnMissed.textContent = missed.length ? `Retry the ${missed.length} missed` : 'Retry missed';
-  }
-  btnMissed.addEventListener('click', () => {
-    const missed = Q.map((_, i) => i).filter((i) => state[i].done && !state[i].ok);
-    if (!missed.length) return;
-    build(missed);
-    for (const el of list.querySelectorAll('.q')) el.dataset.retry = missed.includes(+el.dataset.i) ? '1' : '0';
-    topic = 'all'; missedOnly = true;
-    for (const c of filt.querySelectorAll('.chip')) c.setAttribute('aria-pressed', String(c.dataset.t === 'all'));
-    show(); R.scroll('quiz');
-  });
-  btnReset.addEventListener('click', () => { missedOnly = false; build(); show(); });
-  build(); show();
+  window.ASL.drill({ Q, TOPICS, html: R.html });
 })();
