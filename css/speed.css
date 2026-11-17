@@ -69,6 +69,30 @@
 .hotfig .skin.wrong { stroke: var(--unstable); }
 .q .kind.hot { border-color: var(--marginal); color: var(--marginal); }
 
+/* turbojet cross-section: labelled diagram and hot-spot figure */
+.eng { width: 100%; height: auto; display: block; background: var(--surface-2); border-radius: 8px; }
+.eng text { font-family: var(--font-mono); font-size: 10px; fill: var(--ink-2); }
+.eng text.zl { font-weight: 700; fill: var(--ink); }
+.eng .zone { stroke: var(--surface-2); stroke-width: 1.5; }
+.eng .z-inlet { fill: color-mix(in srgb, var(--ind) 20%, var(--surface)); }
+.eng .z-comp { fill: color-mix(in srgb, var(--ind) 42%, var(--surface)); }
+.eng .z-burn { fill: color-mix(in srgb, var(--par) 50%, var(--surface)); }
+.eng .z-turb { fill: color-mix(in srgb, var(--par) 30%, var(--surface)); }
+.eng .z-nozz { fill: color-mix(in srgb, var(--par) 14%, var(--surface)); }
+.eng .wall { fill: none; stroke: var(--ink); stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; pointer-events: none; }
+.eng .detail { pointer-events: none; }
+.eng .detail rect, .eng .detail ellipse { fill: var(--ink-2); }
+.eng .detail line { stroke: var(--ink-2); stroke-width: 3; }
+.eng .detail .flame { fill: color-mix(in srgb, var(--par) 85%, var(--surface)); stroke: none; }
+.eng .flowa { stroke: var(--accent); stroke-width: 2.2; fill: none; } .eng .flowh { fill: var(--accent); }
+.eng .st { stroke: var(--ink-3); stroke-width: 1; stroke-dasharray: 3 3; }
+/* in a hot spot the zones start out identical, so the colors do not give the answer away */
+.hotfig .eng .zone { fill: color-mix(in srgb, var(--ink-3) 14%, var(--surface)); stroke: var(--ink-3); stroke-width: 1; }
+.hotfig .eng .detail .flame { fill: var(--ink-3); }
+.hotfig .eng .zone:not(.graded):hover, .hotfig .eng .zone:not(.graded):focus-visible { fill: color-mix(in srgb, var(--accent) 34%, var(--surface)); }
+.hotfig .eng .zone.right { fill: color-mix(in srgb, var(--stable) 60%, var(--surface)); }
+.hotfig .eng .zone.wrong { fill: color-mix(in srgb, var(--unstable) 55%, var(--surface)); }
+
 .readout.bad .v { color: var(--unstable); }
 input[type="range"]:disabled { opacity: 0.4; }
 .sub-h + .hint { margin-top: -8px; margin-bottom: 12px; }

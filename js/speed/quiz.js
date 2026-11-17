@@ -6,7 +6,7 @@
   'use strict';
   const ASL = window.ASL, A = ASL.aero, S = ASL.speed;
   if (!document.getElementById('quiz-list')) return;
-  const TOPICS = { tran: 'Transonic flight', sup: 'Supersonic flight', field: 'Takeoff & landing', lift: 'High-lift devices', prop: 'Propellers', mix: 'Performance & structures review' };
+  const TOPICS = { tran: 'Transonic flight', sup: 'Supersonic flight', field: 'Takeoff & landing', lift: 'High-lift devices', prop: 'Propulsion', mix: 'Performance & structures review' };
   const T = (why) => ['True', 1, why], F = (why) => ['False', 1, why];
   const NT = (why) => ['True', 0, why], NF = (why) => ['False', 0, why];
 
@@ -40,6 +40,15 @@
     skin: 'The skin is the outer surface. It takes the pressure loads of the air and carries torsion as shear flow around the closed box.',
   };
   const hot = (target) => ['cap', 'web', 'stringer', 'rib', 'skin'].map((k) => [{ cap: 'Spar cap', web: 'Shear web', stringer: 'Stringer', rib: 'Rib', skin: 'Skin' }[k], k === target ? 1 : 0, PARTS[k], k]);
+  /* Turbojet components for the engine hot-spot questions (figure: S.engineSVG in prop.js). */
+  const ENG = {
+    inlet: ['Inlet / diffuser', 'The inlet (diffuser) is the widening duct at the front. It slows the incoming air to subsonic speed, starts compressing it and conditions the flow for the compressor.'],
+    comp: ['Compressor', 'The compressor is the set of blade rows on the front of the shaft. It adds work (energy) to the flow and raises its total pressure, typically 16:1 to 30:1.'],
+    burn: ['Burner / combustor', 'The burner is the open chamber in the middle. Fuel burns there, adding heat (energy) to the flow at constant pressure.'],
+    turb: ['Turbine', 'The turbine is the short set of blade rows behind the burner, on the same shaft as the compressor. It extracts work from the hot flow to drive the compressor.'],
+    nozz: ['Nozzle', 'The nozzle is the narrowing duct at the back. It accelerates the flow (an expansion), raising the exit velocity that makes the thrust.'],
+  };
+  const hotEng = (target) => Object.entries(ENG).map(([k, v]) => [v[0], k === target ? 1 : 0, v[1], k]);
 
   const Q = [
     /* ---------------- transonic flight (TSF1–TSF3) ---------------- */
@@ -384,6 +393,112 @@
       NT('Maximum C_L is the stall. Endurance wants minimum power required, where C_L^{3/2}/C_D is largest.'),
       F('Maximum endurance is at minimum power required: kC_L² = 3C_D0. That is slower than (L/D)_max but well above the stall.'),
     ], why: 'Do not mix up maximum C_L with maximum C_L^{3/2}/C_D.' },
+    { t: 'prop', multi: true, q: 'From T = ṁ(V_e − V_{∞}), what are the two fundamental ways to produce more thrust? (JET2)', o: [
+      ['Move a larger mass flow of air', 1, 'A bigger ṁ: what propellers and big fans do.'],
+      ['Give the air a larger increase in velocity', 1, 'A bigger V_e − V_{∞}: what turbojets and afterburners do.'],
+      ['Increase the flight speed V_{∞}', 0, 'For a given exit velocity, a higher V_{∞} makes the velocity change smaller, not larger.'],
+      ['Reduce the mass flow so the engine is lighter', 0, 'Less ṁ means less thrust for the same velocity change.'],
+    ], why: 'More air or more speed-up. More air is the efficient way; more speed-up is the compact way.' },
+    { t: 'prop', q: 'How does a piston engine with a propeller make its thrust, compared with a jet?', o: [
+      ['It changes the momentum of a large mass of air through a small increase in velocity', 1, 'The jet does the opposite: a small mass of air through a large increase in velocity.'],
+      ['It changes the momentum of a small mass of air through a large increase in velocity', 0, 'That is the jet engine.'],
+      ['It uses pressure thrust from a shaped nozzle', 0, 'A propeller has no nozzle.'],
+      ['It does not change the air’s momentum at all', 0, 'No momentum change, no thrust: Newton’s second law.'],
+    ], why: 'A lot of air sped up a little is the thermodynamically efficient way to make thrust.' },
+    { t: 'prop', q: 'Props are called “power producers” and jets “thrust producers”. What is the primary difference that causes this?', o: [
+      ['The inlet, which controls the speed of the air entering a jet engine’s fan', 1, 'Air reaches the fan at about the same speed on the ramp and in cruise, so thrust is roughly constant. A propeller meets the air at the airplane’s own speed.'],
+      ['Jets burn a different fuel', 0, 'The fuel is not what sets how thrust varies with speed.'],
+      ['Propellers have fewer blades than fans', 0, 'Blade count is not the reason.'],
+      ['Jets fly at higher altitude', 0, 'Altitude lowers both types’ output through density. It does not explain constant thrust against constant power.'],
+    ], why: 'Prop: power ≈ constant with speed, so thrust falls. Jet: thrust ≈ constant, so power rises. It is also why props are rated in hp or kW and jets in lb or kN.' },
+    { t: 'prop', q: 'Propeller efficiency η_P is…', o: [
+      ['Power available from the propeller divided by the power delivered by the shaft; always less than 1', 1, 'η_P = P_A/P_{shaft} = T_{A}V_{∞}/P_{shaft}.'],
+      ['Thrust divided by the airplane’s weight', 0, 'That is the thrust-to-weight ratio.'],
+      ['Fuel flow divided by shaft power', 0, 'That is specific fuel consumption, c.'],
+      ['Shaft power divided by power available; always greater than 1', 0, 'It is the other way up. An efficiency is useful output over input.'],
+    ], why: 'Typical values: about 0.70 at takeoff, 0.80 in climb, 0.85 in cruise.' },
+    { t: 'prop', multi: true, q: 'Which of these are sources of propeller losses? (PROP5)', o: [
+      ['Turning mechanical energy into kinetic energy of the airflow', 1, 'Energy left in the moving slipstream is not doing useful work.'],
+      ['Viscous (frictional) losses', 1, 'Skin friction on the blades.'],
+      ['Compressibility and tip effects', 1, 'Think of induced drag and wave drag, on the blades.'],
+      ['Heat rejected in the engine’s exhaust', 0, 'That is the engine’s thermal efficiency, already accounted for in its shaft horsepower rating.'],
+    ], why: 'Propeller efficiency covers only the shaft-to-thrust conversion.' },
+    { t: 'prop', q: 'The advance ratio of a propeller is…', o: [
+      ['J = V_{∞}/(nD): forward speed over rotation rate times diameter', 1, 'A non-dimensional number that sets the efficiency of a propeller at a fixed pitch angle.'],
+      ['The ratio of tip speed to the speed of sound', 0, 'That is the tip Mach number.'],
+      ['Thrust divided by shaft power', 0, 'Not non-dimensional, and not the advance ratio.'],
+      ['The number of blades times the pitch angle', 0, 'No.'],
+    ], why: 'On the efficiency chart, each blade angle has its own curve against J, peaking at a different advance ratio.' },
+    { t: 'prop', q: 'What does a constant-speed propeller do that a fixed-pitch propeller cannot?', o: [
+      ['It varies its pitch angle, so it stays near peak efficiency over many airspeeds while the rpm stays constant', 1, 'It moves from one efficiency curve to the next as the advance ratio changes.'],
+      ['It holds the airplane at a constant airspeed', 0, '“Constant speed” refers to the propeller’s rpm.'],
+      ['It changes its diameter', 0, 'The blades rotate about their own axes; the diameter is fixed.'],
+      ['It removes the need for a gearbox', 0, 'Unrelated.'],
+    ], why: 'A fixed-pitch propeller is simple, light and cheap, and is at its best at only one flight condition: a climb prop or a cruise prop.' },
+    { t: 'prop', tf: true, q: 'A fixed-pitch propeller reaches its peak efficiency at only one flight condition.', o: [
+      T('With β fixed, the blade has its best angle of attack at one advance ratio only.'),
+      NF('That is exactly the limitation a constant-speed propeller removes.'),
+    ], why: 'Hence “climb props” and “cruise props”.' },
+    { t: 'prop', q: 'In a turbojet, which component extracts work from the flow to drive the compressor?', o: [
+      ['The turbine', 1, 'It sits behind the burner on the same shaft as the compressor.'],
+      ['The nozzle', 0, 'The nozzle accelerates the flow to make thrust. It has no moving parts taking work out.'],
+      ['The burner', 0, 'The burner adds energy; it does not extract any.'],
+      ['The inlet', 0, 'The inlet slows and conditions the incoming air.'],
+    ], why: 'Compressor adds work, turbine takes it back out. Their names say which way the energy goes.' },
+    { t: 'prop', q: 'What happens in the burner (combustor) of a jet engine?', o: [
+      ['Heat is added to the flow at constant pressure', 1, 'Burning fuel raises the temperature and energy of the flow without raising its pressure.'],
+      ['The flow is compressed by rotating blades', 0, 'That is the compressor.'],
+      ['The flow is slowed to subsonic speed', 0, 'That is the inlet.'],
+      ['Work is extracted to turn the shaft', 0, 'That is the turbine.'],
+    ], why: 'Inlet slows, compressor adds work, burner adds heat, turbine extracts work, nozzle accelerates.' },
+    { t: 'prop', q: 'The bypass ratio of a turbofan is…', o: [
+      ['The mass flow passing outside the core divided by the mass flow through the core', 1, 'ṁ_{bypass}/ṁ_{core}.'],
+      ['The mass flow through the core divided by the mass flow bypassing it', 0, 'Upside down.'],
+      ['Fan diameter divided by core diameter', 0, 'It is a ratio of mass flows, not sizes.'],
+      ['The ratio of thrust to fuel flow', 0, 'That is the inverse of TSFC.'],
+    ], why: 'A piston prop is the limit of an infinite bypass ratio; a turbojet has a bypass ratio of zero.' },
+    { t: 'prop', multi: true, q: 'Which statements about a high-bypass turbofan are true? (PROP2)', o: [
+      ['Most of its thrust comes from the fan, only about 15–20% from the core', 1, 'That is what makes it “high bypass”, more than the exact ratio.'],
+      ['Its bypass ratio is greater than about 5', 1, 'The lecture’s rule of thumb.'],
+      ['Its TSFC is lower than a turbojet’s', 1, 'It moves a huge mass of air through a small velocity change.'],
+      ['Its specific thrust is higher than a turbojet’s', 0, 'Lower. A lot of the energy goes into turning the big fan.'],
+      ['It is the usual choice for supersonic fighters', 0, 'Fighters use low-bypass turbofans with afterburners.'],
+    ], why: 'High bypass: medium specific thrust, medium-low TSFC. Airliners and cargo airplanes.' },
+    { t: 'prop', q: 'Which list is in order of increasing specific thrust (and increasing fuel consumption)?', o: [
+      ['Piston prop, turboprop, high-bypass turbofan, low-bypass turbofan, turbojet, ramjet', 1, 'From the most air moved slowly to the least air moved fastest.'],
+      ['Ramjet, turbojet, low-bypass turbofan, high-bypass turbofan, turboprop, piston prop', 0, 'That is decreasing order.'],
+      ['Turbojet, piston prop, ramjet, turboprop, high-bypass turbofan, low-bypass turbofan', 0, 'Props belong at the low end and the ramjet at the high end.'],
+      ['High-bypass turbofan, piston prop, turboprop, turbojet, low-bypass turbofan, ramjet', 0, 'Props have lower specific thrust than any turbofan.'],
+    ], why: 'Specific thrust and TSFC rise together. Pick the lowest one on the list that still reaches your design Mach number.' },
+    { t: 'prop', q: 'Why compare engines by specific thrust (T/ṁ) and not just thrust?', o: [
+      ['It compares engines of different size fairly: thrust for the amount of air they take in', 1, 'A small fighter engine and a huge airliner fan can make similar thrust from very different inlet sizes.'],
+      ['It is the same thing as fuel efficiency', 0, 'Fuel efficiency is TSFC. High specific thrust usually goes with poor fuel efficiency.'],
+      ['It removes the effect of altitude', 0, 'Not its purpose.'],
+      ['It is easier to measure than thrust', 0, 'It needs thrust and mass flow both.'],
+    ], why: 'High specific thrust: little air, big speed-up. Low specific thrust: lots of air, small speed-up.' },
+    { t: 'prop', q: 'On a fighter’s low-bypass turbofan, what is the bypass air mainly for?', o: [
+      ['Cooling air to protect the airplane from the engine’s heat, and fresh unburned air for the afterburner', 1, 'On these engines the bypass helps fuel efficiency only a little.'],
+      ['Producing most of the thrust', 0, 'That is the high-bypass turbofan. A low-bypass engine gets most of its thrust from the jet.'],
+      ['Driving the propeller', 0, 'There is no propeller.'],
+      ['Slowing the airplane on landing', 0, 'No.'],
+    ], why: 'Bypass ratio under 5, usually near 1.2, on almost all modern fighters.' },
+    { t: 'prop', q: 'Why does a ramjet need no compressor and no turbine?', o: [
+      ['It flies so fast that the air is compressed naturally by shock waves in the inlet', 1, 'No compressor to turn means no turbine needed. The catch: it has to be going very fast (about Mach 3 and up) before it works.'],
+      ['It carries its own oxidizer like a rocket', 0, 'A ramjet breathes air.'],
+      ['It uses a propeller to compress the air', 0, 'It has no moving parts.'],
+      ['It burns no fuel', 0, 'It burns a lot: extreme TSFC.'],
+    ], why: 'Ramjet: subsonic flow in the combustor. Scramjet: supersonic flow through the whole engine.' },
+    { t: 'prop', q: 'What is the primary problem with all-electric aircraft today?', o: [
+      ['The energy density of batteries: about 200–300 Wh/kg against roughly 12,000 Wh/kg for jet fuel', 1, 'Better efficiency in the electric system helps, but not enough to close a gap that large.'],
+      ['Electric motors are less efficient than turbine engines', 0, 'The electric drive chain is more efficient (the lecture’s example: 69% against 39%).'],
+      ['Electric motors cannot turn a propeller', 0, 'They do it well.'],
+      ['Electric motors lose power at altitude', 0, 'They need no air, so they do not lose power with altitude the way a piston engine does.'],
+    ], why: 'Bonus material in the lecture: the battery, not the motor, is the limit.' },
+    { t: 'prop', hot: 'engine', q: 'Click on the component that adds work to the flow and raises its pressure.', o: hotEng('comp'), why: 'The compressor: rows of blades at the front of the shaft.' },
+    { t: 'prop', hot: 'engine', q: 'Click on the component that extracts work from the flow to drive the compressor.', o: hotEng('turb'), why: 'The turbine: just behind the burner, on the same shaft.' },
+    { t: 'prop', hot: 'engine', q: 'Click on the component where heat is added to the flow at constant pressure.', o: hotEng('burn'), why: 'The burner (combustor), between the compressor and the turbine.' },
+    { t: 'prop', hot: 'engine', q: 'Click on the component that slows the incoming air to subsonic speed.', o: hotEng('inlet'), why: 'The inlet (diffuser) at the front.' },
+    { t: 'prop', hot: 'engine', q: 'Click on the component that accelerates the flow to increase the exit velocity.', o: hotEng('nozz'), why: 'The nozzle at the back. An afterburner, if fitted, sits just ahead of it.' },
 
     /* ---------------- performance & structures review ---------------- */
     { t: 'mix', q: 'What aeroelastic phenomenon made the B-47 roll opposite to the pilot’s aileron input at high speed?', o: [
@@ -415,5 +530,5 @@
     { t: 'mix', hot: 'wingbox', q: 'Click on the part that takes the pressure loads of the air directly.', o: hot('skin'), why: 'The skin is what the air touches; it passes those loads to the stringers and ribs.' },
   ];
 
-  ASL.drill({ Q, TOPICS, html: S.html, figures: { wingbox }, mockSize: 12 });
+  ASL.drill({ Q, TOPICS, html: S.html, figures: { wingbox, engine: () => S.engineSVG(false) }, mockSize: 12 });
 })();

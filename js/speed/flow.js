@@ -26,8 +26,8 @@
   S.readouts = (el, rows) => { el.innerHTML = rows.map(([k, v, cls]) => `<div class="readout${cls ? ' ' + cls : ''}"><span class="k">${k}</span><span class="v">${v}</span></div>`).join(''); };
   S.html = (t) => t
     .replace(/\^\{([^}]+)\}/g, '<sup>$1</sup>')
-    .replace(/([A-Za-zαβδηρσθμΛ∞)])_\{([^}]+)\}/g, '$1<sub>$2</sub>')
-    .replace(/([A-Za-zαβδηρσθμΛ∞)])_([A-Za-z0-9]+(?:,[A-Za-z0-9]+)?)/g, '$1<sub>$2</sub>');
+    .replace(/([A-Za-zαβδηρσθμΛ∞)ṁẆ])_\{([^}]+)\}/g, '$1<sub>$2</sub>')
+    .replace(/([A-Za-zαβδηρσθμΛ∞)ṁẆ])_([A-Za-z0-9]+(?:,[A-Za-z0-9]+)?)/g, '$1<sub>$2</sub>');
   S.scroll = (id) => $(id).scrollIntoView({ behavior: ASL.reducedMotion ? 'auto' : 'smooth', block: 'start' });
   S.pill = (el, cls, txt) => { el.className = 'pill ' + cls; el.innerHTML = txt; };
 

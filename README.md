@@ -15,7 +15,7 @@ Five interactive explainers for an intro to aeronautics course (ASEN 2502), link
 - **High-Speed & Takeoff Lab** (`speed.html`): flow regimes and the area–velocity relationship,
   shock waves and expansion fans, critical Mach number and drag divergence, supersonic airfoils
   and wings, area ruling, the aerodynamic-center shift, takeoff and landing performance,
-  high-lift devices, the propeller blade, and a 65-question exam-style drill.
+  high-lift devices, propulsion fundamentals, and an 87-question exam-style drill.
 
 Open any of the five files in a modern browser. There is no build step and no dependencies
 (fonts load from Google Fonts when online and fall back to system fonts offline).
@@ -136,9 +136,9 @@ contours is interpolated by distance, so readings are estimates.
 | Area rule, a.c. shift | Area-distribution sketch; the aerodynamic center moving from c/4 to c/2 with Mach tuck, trim drag and the fuel-transfer fix. |
 | Takeoff and landing | Ground roll from the lecture model for a propeller trainer or a jet airliner: weight, density altitude, C<sub>L,max</sub>, thrust, drag and runway surface. Takeoff profile, balanced field length and ground effect. |
 | High-lift devices | Lift curve with any flap type, deflection and a slat: c<sub>l,max</sub>, α<sub>stall</sub> and α<sub>L=0</sub> against the clean section. |
-| Propeller blade | Velocity triangle at any station, the pitch needed from hub to tip, and the helical tip Mach number. |
-| Exam-style drill | 65 questions as multiple choice, multiple answer, true or false and hot spot (click the spar cap, web, stringer, rib or skin on a wing section), with a reason for every option and a 12-question mock quiz. |
-| Notetaker and cheat sheet | Fill-ins for the takeoff and landing notetaker, and a one-screen summary per lecture. |
+| Propulsion fundamentals | Thrust and power producers; a propeller blade's velocity triangle, the pitch needed from hub to tip and the helical tip Mach number; efficiency against advance ratio for fixed-pitch and constant-speed propellers; a labelled turbojet with what each component does. |
+| Exam-style drill | 87 questions as multiple choice, multiple answer, true or false and hot spot (click a part of a wing section or a component of a turbojet), with a reason for every option and a 12-question mock quiz. |
+| Notetaker and cheat sheet | Fill-ins for the takeoff and Propulsion 1 notetakers, and a one-screen summary per lecture. |
 
 ### About the models
 

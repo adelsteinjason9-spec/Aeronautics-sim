@@ -30,7 +30,7 @@
       <a href="#acshift">A.C. shift</a>
       <a href="#takeoff">Takeoff &amp; landing</a>
       <a href="#highlift">High-lift devices</a>
-      <a href="#props">Propellers</a>
+      <a href="#props">Propulsion</a>
       <a href="#notes">Notetaker blanks</a>
       <a href="#reference">Cheat sheet</a>
     </div>
@@ -55,7 +55,7 @@
       <p>The speed of sound depends <strong>only on temperature</strong>. It falls as you climb through the troposphere, so the same true airspeed is a higher Mach number at altitude. Move the altitude slider and watch a.</p>
       <div class="callout">
         <span class="eyebrow">How this page is laid out</span>
-        <p>Sections 01–10 follow the Transonic Flight, Supersonic Flight and Takeoff, Landing and High Lift Devices lectures, plus the propeller blade. <a href="#quiz">Section 11 is an exam-style drill</a> in the four formats your quizzes use: multiple choice, multiple answer, true or false and hot spot, with a 12-question mock quiz button.</p>
+        <p>Sections 01–10 follow the Transonic Flight, Supersonic Flight, Takeoff, Landing and High Lift Devices, and Propulsion 1 lectures. <a href="#quiz">Section 11 is an exam-style drill</a> in the four formats your quizzes use: multiple choice, multiple answer, true or false and hot spot, with a 12-question mock quiz button.</p>
       </div>
     </div>
     <div class="panel">
@@ -576,9 +576,34 @@
 <section id="props">
   <div class="wrap">
     <div class="sec-head">
-      <span class="sec-num">10 · The propeller blade: twist and tip speed</span>
-      <h2>A propeller is a wing that goes around</h2>
-      <p class="lede">Every section of the blade moves around at rω and forward at V<sub>∞</sub> together. The air meets it along the combination of the two, and that direction is different at every radius.</p>
+      <span class="sec-num">10 · Propulsion fundamentals: propellers and jet engine components (PROP3–PROP5, JET1–JET3)</span>
+      <h2>Thrust is momentum added to air. A propeller is a wing that goes around.</h2>
+      <p class="lede">From the Propulsion 1 lecture. Every engine makes thrust the same way, with pressure and shear forces and Newton’s second law. What differs is how much air it grabs and how much it speeds that air up.</p>
+    </div>
+    <div class="sec-grid" style="margin-bottom:28px">
+      <div class="prose">
+        <div class="eq big">T = ṁ(V<sub>e</sub> − V<sub>∞</sub>) + (P<sub>e</sub> − P<sub>∞</sub>)A<sub>e</sub></div>
+        <p>Ignore the small “pressure thrust” term and there are <strong>two ways to make thrust</strong>: move <strong>more air</strong> (a bigger ṁ), or speed it up <strong>more</strong> (a bigger V<sub>e</sub> − V<sub>∞</sub>).</p>
+        <ul>
+          <li><span class="c-prop"><strong>Piston engine and propeller:</strong></span> change the momentum of a <strong>large</strong> mass of air through a <strong>small</strong> increase in velocity.</li>
+          <li><span class="c-jet"><strong>Jet engine:</strong></span> change the momentum of a <strong>small</strong> mass of air through a <strong>large</strong> increase in velocity.</li>
+        </ul>
+        <p>A lot of air sped up a little is far more efficient than a little air sped up a lot, which is why airliner engines keep getting bigger. In the end, just like lift and drag, thrust is largely about <strong>pressure</strong> differentials on the engine’s surfaces.</p>
+      </div>
+      <div class="prose">
+        <div class="table-wrap">
+          <table class="data" style="min-width:0">
+            <thead><tr><th></th><th class="c-prop">Props (and turboprops)</th><th class="c-jet">“Jets” (turbines with an inlet)</th></tr></thead>
+            <tbody>
+              <tr><td>Think of them as</td><td><strong>Power</strong> producers</td><td><strong>Thrust</strong> producers</td></tr>
+              <tr><td>As speed rises</td><td>Power ≈ constant, thrust falls</td><td>Thrust ≈ constant, power rises</td></tr>
+              <tr><td>Rated in</td><td>hp or kW</td><td>lb or kN of thrust</td></tr>
+              <tr><td>Air arriving at the blades</td><td>At the airplane’s forward speed</td><td>At a speed the <strong>inlet</strong> sets</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>The primary difference is the <strong>inlet</strong>. It controls the speed of the air going into the fan or compressor, so that speed is about the same on the ramp and at 30,000 ft (around Mach 0.4 for a 737 engine), and the engine makes roughly constant thrust. A propeller has no inlet: the air arrives at the airplane’s own speed, and it makes less thrust the faster it goes.</p>
+      </div>
     </div>
     <div class="sec-grid flip">
       <div class="panel">
@@ -602,7 +627,71 @@
           <span class="eyebrow">Fixed pitch vs variable pitch</span>
           <p>Fly faster at the same rpm and φ grows at every station. With a fixed blade angle, the angle of attack shrinks and thrust falls off. A constant-speed propeller increases β to keep the blade working.</p>
         </div>
-        <p class="hint">Engine types and the thrust and power available models are in the <a href="perf.html#engines">Performance Lab</a>.</p>
+        <p class="hint">β is measured from the plane of rotation, as on the lecture’s blade diagram: small at the tip section, large at the root section.</p>
+      </div>
+    </div>
+
+    <h3 class="sub-h">Propeller efficiency and advance ratio (PROP5)</h3>
+    <div class="sec-grid">
+      <div class="prose">
+        <div class="eq big">η<sub>P</sub> = <span class="fr"><span>P<sub>A</sub></span><span>P<sub>shaft</sub></span></span> = <span class="fr"><span>T<sub>A</sub>V<sub>∞</sub></span><span>P<sub>shaft</sub></span></span>&emsp; J = <span class="fr"><span>V<sub>∞</sub></span><span>nD</span></span></div>
+        <p><strong>Propeller efficiency</strong> is the ratio of the <strong>power available</strong> from the propeller to the power delivered by the motor shaft. Just like a wing, there is a cost to generating the force, so it is <strong>always less than 1</strong>. The losses come from:</p>
+        <ul>
+          <li>turning mechanical energy into kinetic energy of the airflow,</li>
+          <li><strong>viscous (frictional)</strong> losses,</li>
+          <li>compressibility and tip effects (think induced drag and wave drag).</li>
+        </ul>
+        <table class="mini-table">
+          <thead><tr><th>Flight condition</th><th>Typical η<sub>P</sub></th></tr></thead>
+          <tbody><tr><td>Takeoff</td><td class="num">0.70</td></tr><tr><td>Climb</td><td class="num">0.80</td></tr><tr><td>Cruise</td><td class="num">0.85</td></tr></tbody>
+        </table>
+        <p>The <strong>advance ratio</strong> J is a non-dimensional number that ties a propeller’s efficiency at a fixed pitch angle to its diameter D, its rotation rate n (revolutions per second) and the airplane’s speed.</p>
+        <ul>
+          <li><strong>Fixed-pitch propeller:</strong> simple, light and cheap, but it reaches peak efficiency at <strong>one</strong> flight condition. You pick a “climb prop” or a “cruise prop”.</li>
+          <li><strong>Constant-speed propeller:</strong> varies its <strong>pitch angle</strong>, so it stays near maximum efficiency over many airspeeds while the rpm stays constant.</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <div class="row between"><h3>Efficiency against advance ratio</h3><span class="pill stable" id="pj-pill"></span></div>
+        <canvas id="pj-canvas" class="ar-16-10" aria-label="Propeller efficiency against advance ratio for blade angles from 15 to 45 degrees, with the envelope a constant-speed propeller follows"></canvas>
+        <div class="controls">
+          <div class="ctl"><label for="pj-beta"><span>Fixed blade angle β</span> <output id="pj-beta-out"></output></label><input type="range" id="pj-beta" min="15" max="45" step="1" value="20"></div>
+          <div class="ctl"><label for="pj-v"><span>Airspeed</span> <output id="pj-v-out"></output></label><input type="range" id="pj-v" min="10" max="400" step="5" value="110"></div>
+        </div>
+        <div class="readouts wide" id="pj-read" aria-live="polite"></div>
+        <p class="hint">A 76-inch propeller at 2,400 rpm. Each grey curve is one fixed blade angle: efficiency climbs with speed, peaks, then collapses when the blade’s angle of attack is gone. The dashed green line is what a constant-speed propeller gets by re-pitching. Curve shapes are a model of the lecture’s chart.</p>
+      </div>
+    </div>
+
+    <h3 class="sub-h">Jet engine components (JET3)</h3>
+    <div class="sec-grid flip">
+      <div class="panel">
+        <div id="eng-fig"></div>
+        <p class="hint">Single-spool turbojet, with the lecture’s station numbers. A <strong>turbofan</strong> wraps this core with a fan and a bypass duct (stations 12–13). The fan is a low-pressure compression stage, and <strong>bypass ratio = ṁ<sub>bypass</sub> / ṁ<sub>core</sub></strong>: the mass flow passing outside the core over the mass flow through it. The bypass cools the core or, when large, adds mass flow and thrust.</p>
+      </div>
+      <div class="prose">
+        <table class="mini-table">
+          <thead><tr><th>Stations</th><th>Component</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td class="num">1–2</td><td><strong>Inlet / diffuser</strong></td><td><strong>Slows</strong> the flow to subsonic, compresses it and conditions it for the compressor.</td></tr>
+            <tr><td class="num">2–3</td><td><strong>Compressor</strong></td><td><strong>Adds</strong> work (energy) to the flow and raises its total pressure. Typical compression ratio 16:1 to 30:1.</td></tr>
+            <tr><td class="num">3–4</td><td><strong>Burner / combustor</strong></td><td>Adds <strong>heat (energy)</strong> to the flow by burning fuel, at constant pressure.</td></tr>
+            <tr><td class="num">4–5</td><td><strong>Turbine</strong></td><td><strong>Extracts</strong> work from the flow to drive the compressor. Extremely demanding loads and temperatures.</td></tr>
+            <tr><td class="num">5–6</td><td><strong>Nozzle</strong></td><td><strong>Accelerates</strong> the flow (an expansion) to raise the exit velocity. Can include reheat, an afterburner.</td></tr>
+          </tbody>
+        </table>
+        <div class="callout">
+          <span class="eyebrow">A way to remember the order</span>
+          <p>Suck, squeeze, bang, blow, with one twist: the turbine sits between “bang” and “blow” and takes back just enough energy to keep the compressor turning. Whatever is left leaves through the nozzle as thrust.</p>
+        </div>
+        <h3>Comparing engines</h3>
+        <ul>
+          <li><strong>Specific thrust = T/ṁ.</strong> Thrust per unit of air swallowed: a fair way to compare engines of different size. A small inlet with lots of thrust (a fighter engine) is high specific thrust; a huge fan is low.</li>
+          <li><strong>SFC, c = Ẇ<sub>f</sub>/P</strong> for props: weight of fuel per unit power per unit time, usually given in lb/(hp·hr).</li>
+          <li><strong>TSFC, c<sub>t</sub> = Ẇ<sub>f</sub>/T</strong> for jets: weight of fuel per unit thrust per unit time, usually given in 1/hr.</li>
+          <li>Both must be converted to consistent units before use (the <a href="range.html#fuel">Range &amp; Climb Lab</a> has the conversions).</li>
+        </ul>
+        <p class="hint">Engine types from piston prop to scramjet, their specific thrust and TSFC rankings, and the thrust and power available models (Propulsion 2) are in the <a href="perf.html#engines">Performance Lab</a>.</p>
       </div>
     </div>
   </div>
@@ -613,7 +702,7 @@
   <div class="wrap">
     <div class="sec-head">
       <span class="sec-num">11 · Exam-style drill</span>
-      <h2>65 questions in the four quiz formats</h2>
+      <h2>87 questions in the four quiz formats</h2>
       <p class="lede">Multiple choice and true or false grade when you choose. Multiple answer grades when you press “Check answer”, and only counts if every option is judged correctly. Hot spot asks you to click the right part of a figure. After grading, every option shows why it is right or wrong. The mock quiz draws 12 mixed questions, like the course quizzes.</p>
     </div>
     <div class="drill-bar">
@@ -637,7 +726,7 @@
   <div class="wrap">
     <div class="sec-head">
       <span class="sec-num">12 · Notetaker fill-ins</span>
-      <h2>The blanks in the Takeoff, Landing and High Lift Devices notetaker</h2>
+      <h2>The blanks in the takeoff and propulsion notetakers</h2>
       <p class="lede">My reading of each blank from the slide text around it. Ones marked <span class="likely" style="margin-left:0">likely</span> could be worded differently in lecture, so check them against your notes. The Transonic and Supersonic notetakers have diagrams to annotate instead of blanks; sections 02–07 cover what goes on them.</p>
     </div>
     <div class="table-wrap">
@@ -661,6 +750,35 @@
           <tr><td>17 · Trailing edge devices</td><td>Trailing edge devices <span class="blank">___</span> the camber of the wing</td><td><span class="fill">increase</span></td></tr>
           <tr><td>18 · Fowler / slotted flaps</td><td>Taking <span class="blank">___</span> from the air travelling below the wing</td><td><span class="fill">energy (momentum)</span> <span class="likely">likely</span></td></tr>
           <tr><td>18 · Fowler / slotted flaps</td><td>This additional momentum prevents <span class="blank">___</span></td><td><span class="fill">separation</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="sub-h">Propulsion 1: Fundamentals</h3>
+    <p class="hint">Most of these are confirmed by the lecture’s own “Key Propulsion Concept Takeaways” slide. The Propulsion 2 blanks are in the <a href="perf.html#reference">Performance Lab’s notetaker table</a>.</p>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Slide</th><th>Blank</th><th>Fill-in</th></tr></thead>
+        <tbody>
+          <tr><td>6 · Fundamental mechanisms of thrust</td><td>Fundamental sources of forces of <span class="blank">___</span> &amp; Newton’s 2nd Law</td><td><span class="fill">pressure &amp; shear</span></td></tr>
+          <tr><td>6 · Fundamental mechanisms of thrust</td><td>Piston/propeller: a <span class="blank">___</span> mass of air through a <span class="blank">___</span> increase in velocity</td><td><span class="fill">large</span> mass, <span class="fill">small</span> increase</td></tr>
+          <tr><td>6 · Fundamental mechanisms of thrust</td><td>Jet engine: a <span class="blank">___</span> mass of air through a <span class="blank">___</span> increase in velocity</td><td><span class="fill">small</span> mass, <span class="fill">large</span> increase</td></tr>
+          <tr><td>7 · Production of thrust</td><td>Fundamentally, what are the two ways to produce thrust?</td><td><span class="fill">More mass flow (ṁ)</span>, or a <span class="fill">bigger velocity change (V<sub>e</sub> − V<sub>∞</sub>)</span></td></tr>
+          <tr><td>10 · Props vs jets convention</td><td>Props can be thought of as <span class="blank">___</span> producers</td><td><span class="fill">power</span></td></tr>
+          <tr><td>10 · Props vs jets convention</td><td>Turbine engines with an inlet can be thought of as <span class="blank">___</span> producers</td><td><span class="fill">thrust</span></td></tr>
+          <tr><td>10 · Props vs jets convention</td><td>The primary difference is the <span class="blank">___</span>, which controls the speed of air into the fan</td><td><span class="fill">inlet</span></td></tr>
+          <tr><td>14 · Prop efficiency</td><td>Ratio of <span class="blank">___</span> from propeller to power delivered by motor shaft</td><td><span class="fill">power available</span></td></tr>
+          <tr><td>14 · Prop efficiency</td><td>Always <span class="blank">___</span></td><td><span class="fill">less than 1</span> <span class="likely">likely</span></td></tr>
+          <tr><td>14 · Prop efficiency</td><td><span class="blank">___</span> losses</td><td><span class="fill">Viscous / frictional</span></td></tr>
+          <tr><td>20 · Inlet / diffuser</td><td><span class="blank">___</span> flow to subsonic</td><td><span class="fill">Slow</span> <span class="likely">likely</span></td></tr>
+          <tr><td>20 · Compressor</td><td><span class="blank">___</span> work/energy to flow</td><td><span class="fill">Adds</span> <span class="likely">likely</span></td></tr>
+          <tr><td>20 · Burner / combustor</td><td>Add <span class="blank">___</span> to flow</td><td><span class="fill">heat (energy)</span> <span class="likely">likely</span></td></tr>
+          <tr><td>20 · Turbine</td><td><span class="blank">___</span> work/energy from flow</td><td><span class="fill">Extracts</span> <span class="likely">likely</span></td></tr>
+          <tr><td>20 · Nozzle</td><td><span class="blank">___</span> flow</td><td><span class="fill">Accelerate</span> <span class="likely">likely</span></td></tr>
+          <tr><td>20 · Fan / bypass</td><td>Bypass is proportion of <span class="blank">___</span> passing outside of the core vs inside</td><td><span class="fill">mass flow (air)</span> <span class="likely">likely</span></td></tr>
+          <tr><td>20 · Fan / bypass</td><td>ṁ<sub>bypass</sub> / ṁ<sub>core</sub> = <span class="blank">___</span></td><td><span class="fill">bypass ratio (BPR)</span></td></tr>
+          <tr><td>21 · Jet thrust mechanisms</td><td>Thrust is largely about <span class="blank">___</span> differentials!</td><td><span class="fill">pressure</span></td></tr>
+          <tr><td>23 · Specific thrust</td><td>Specific thrust = <span class="blank">___</span></td><td><span class="fill">T / ṁ</span> (thrust per unit mass flow)</td></tr>
         </tbody>
       </table>
     </div>
@@ -713,15 +831,22 @@
         </ul>
       </div>
       <div class="ref-card">
-        <h3>High-lift devices and propellers</h3>
+        <h3>High-lift devices</h3>
         <ul>
           <li>Flap: curve up and left; c<sub>l,max</sub> ↑, α<sub>L=0</sub> more negative, α<sub>stall</sub> ↓ slightly; more camber; more drag.</li>
           <li>Slat / boundary-layer control: curve extended; c<sub>l,max</sub> ↑, α<sub>stall</sub> ↑, α<sub>L=0</sub> unchanged; prevents leading-edge separation.</li>
           <li>Slot: high-energy air from below into the upper boundary layer.</li>
           <li>Fowler: camber + area. Split: lower surface only.</li>
-          <li>Prop twist: pitch β increases toward the hub because rω is lower there.</li>
-          <li>Prop tip near Mach 1: shocks on the tips, drag up, lift down.</li>
-          <li>Prop: range at (L/D)<sub>max</sub>, endurance at minimum power. Jet: endurance at (L/D)<sub>max</sub>, range faster.</li>
+        </ul>
+        <h3>Propulsion</h3>
+        <ul>
+          <li>T = ṁ(V<sub>e</sub> − V<sub>∞</sub>): more air (props, fans) or more speed-up (jets).</li>
+          <li>Props: power producers. Jets: thrust producers. The difference is the inlet.</li>
+          <li>η<sub>P</sub> = P<sub>A</sub>/P<sub>shaft</sub> &lt; 1 (0.70 takeoff, 0.80 climb, 0.85 cruise). J = V<sub>∞</sub>/(nD).</li>
+          <li>Fixed pitch: best at one condition. Constant speed: varies pitch.</li>
+          <li>Prop twist: pitch β increases toward the hub because rω is lower there. Tip near Mach 1: shocks, drag up, lift down.</li>
+          <li>Inlet slows · compressor adds work · burner adds heat · turbine extracts work · nozzle accelerates. BPR = ṁ<sub>bypass</sub>/ṁ<sub>core</sub>.</li>
+          <li>Specific thrust T/ṁ and TSFC both rise from piston prop → turboprop → high-bypass → low-bypass → turbojet → ramjet.</li>
         </ul>
       </div>
     </div>
@@ -731,7 +856,7 @@
 
 <footer>
   <div class="wrap">
-    <p>Sources: ASEN 2502 Fall 2026 notetakers for Transonic Flight, Supersonic Flight, and Takeoff, Landing and High Lift Devices, with the learning objectives (TSF, SSF, TOL) quoted from them, and the ASEN 2502 Aero Equation Sheet v2.0. The critical-Mach explorer uses Korn’s equation and Lock’s drag-rise law; the supersonic airfoil uses linear (Ackeret) theory and the oblique-shock θ–β–M relation; the takeoff calculator uses the lecture’s ground-roll model with representative aircraft numbers; the lift-curve and propeller demos are teaching models. All show trends, not certified numbers. The propeller section follows standard blade-element reasoning; the propulsion lecture slides were not available when it was written.</p>
+    <p>Sources: ASEN 2502 Fall 2026 notetakers for Transonic Flight, Supersonic Flight, and Takeoff, Landing and High Lift Devices, with the learning objectives (TSF, SSF, TOL) quoted from them, and the ASEN 2502 Aero Equation Sheet v2.0. The critical-Mach explorer uses Korn’s equation and Lock’s drag-rise law; the supersonic airfoil uses linear (Ackeret) theory and the oblique-shock θ–β–M relation; the takeoff calculator uses the lecture’s ground-roll model with representative aircraft numbers; the lift-curve and propeller demos are teaching models. All show trends, not certified numbers. Section 10 follows the Propulsion 1: Fundamentals notetaker (blade geometry and angles, propeller efficiency, advance ratio, jet engine components and stations); the efficiency-against-advance-ratio curves are a model shaped like the lecture’s chart.</p>
   </div>
 </footer>
 
