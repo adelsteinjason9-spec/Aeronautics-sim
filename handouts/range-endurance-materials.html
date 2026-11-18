@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Range, Endurance and Materials Rundown</title>
+<style>
+  @page { size: Letter; margin: 0.45in 0.5in; }
+  :root { --ink: #14202a; --ink2: #4a5a66; --line: #c9d3da; --jet: #0e7c86; --prop: #a16207; --up: #17865a; --down: #c0392b; --tint: #eef2f4; --warn: #fbf3df; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 10.6pt/1.36 "Helvetica Neue", Arial, "Liberation Sans", sans-serif; color: var(--ink); }
+  .page { break-after: page; }
+  .page:last-child { break-after: auto; }
+  .brk { break-before: page; margin-top: 0 !important; }
+  tr, .box, .warn, .ladder { break-inside: avoid; }
+  h1 { font-size: 18pt; margin: 0 0 1pt; letter-spacing: -0.01em; }
+  .sub { color: var(--ink2); font-size: 9.2pt; margin: 0 0 8pt; }
+  h2 { font-size: 12pt; margin: 11pt 0 4pt; padding-bottom: 2pt; border-bottom: 1.2pt solid var(--ink); break-after: avoid; }
+  p { margin: 0 0 5pt; }
+  ul { margin: 0; padding-left: 14pt; }
+  li { margin-bottom: 2.5pt; }
+  table { border-collapse: collapse; width: 100%; font-size: 9.7pt; }
+  th, td { border: 0.6pt solid var(--line); padding: 3.6pt 6pt; vertical-align: top; text-align: left; }
+  th { background: var(--tint); font-size: 8.2pt; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink2); }
+  td.c, th.c { text-align: center; }
+  .jet { color: var(--jet); font-weight: 700; } .prop { color: var(--prop); font-weight: 700; }
+  .up { color: var(--up); font-weight: 700; } .down { color: var(--down); font-weight: 700; } .same { color: var(--ink2); font-weight: 700; }
+  .box { background: var(--tint); border-radius: 4pt; padding: 7pt 9pt; margin: 0 0 7pt; }
+  .warn { background: var(--warn); border-left: 2.5pt solid #b07a00; border-radius: 0 4pt 4pt 0; padding: 7pt 9pt; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12pt; }
+  .eq { font-family: "Times New Roman", "Liberation Serif", serif; font-size: 12.5pt; white-space: nowrap; margin-bottom: 9pt; }
+  .fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.15; font-size: 0.92em; margin: 0 1pt; }
+  .fr > span:first-child { border-bottom: 0.6pt solid currentColor; padding: 0 2pt; }
+  .fr > span:last-child { padding: 0 2pt; }
+  sub, sup { font-size: 0.72em; line-height: 0; }
+  .small { font-size: 8.8pt; color: var(--ink2); }
+  .ladder { display: grid; grid-template-columns: repeat(3, 1fr); border: 0.6pt solid var(--line); border-radius: 4pt; overflow: hidden; margin: 7pt 0; }
+  .ladder > div { padding: 6pt 8pt; border-right: 0.6pt solid var(--line); }
+  .ladder > div:last-child { border-right: 0; }
+  .ladder .spd { font-size: 8.2pt; color: var(--ink2); text-transform: uppercase; letter-spacing: 0.04em; }
+  .ladder .r { font-weight: 700; font-size: 12pt; margin: 2pt 0; }
+  .bar { display: flex; height: 6pt; border-radius: 2pt; overflow: hidden; margin: 4pt 0 2pt; }
+  .bar i { display: block; height: 100%; } .bar .p { background: #d4502b; } .bar .i { background: #2f63d6; }
+  .foot { margin-top: 8pt; font-size: 8pt; color: var(--ink2); }
+</style>
+</head>
+<body>
+
+<!-- ============================ PAGE 1 ============================ -->
+<div class="page">
+  <h1>Range &amp; Endurance: jets vs props</h1>
+  <p class="sub">ASEN 2502 quick rundown · equations are the ones on Equation Sheet Part 2 (W<sub>1</sub> = start weight, W<sub>2</sub> = end weight)</p>
+
+  <div class="box">
+    <b>The whole idea in three lines.</b> <b>Endurance</b> = time per pound of fuel, so burn the least fuel per <i>hour</i>. <b>Range</b> = distance per pound of fuel, so burn the least fuel per <i>mile</i>.
+    A <span class="jet">jet’s</span> fuel flow follows <b>thrust</b> (c<sub>t</sub> = Ẇ<sub>f</sub>/T). A <span class="prop">prop’s</span> fuel flow follows <b>power</b> (c = Ẇ<sub>f</sub>/P). In level flight thrust = drag and power = drag × speed. Everything below follows from that.
+  </div>
+
+  <h2>1. Where to fly (the speed that gives the maximum)</h2>
+  <table>
+    <tr><th></th><th>Maximum endurance</th><th>Maximum range</th></tr>
+    <tr><td><span class="jet">Jet</span></td>
+        <td><b>(C<sub>L</sub>/C<sub>D</sub>)<sub>max</sub> = L/D<sub>max</sub></b> · minimum thrust required (bottom of the T<sub>R</sub> curve)</td>
+        <td><b>(C<sub>L</sub><sup>1/2</sup>/C<sub>D</sub>)<sub>max</sub></b> · faster than L/D<sub>max</sub> (tangent from the origin to the T<sub>R</sub> curve)</td></tr>
+    <tr><td><span class="prop">Prop</span></td>
+        <td><b>(C<sub>L</sub><sup>3/2</sup>/C<sub>D</sub>)<sub>max</sub></b> · minimum power required (bottom of the P<sub>R</sub> curve), slower than L/D<sub>max</sub></td>
+        <td><b>(C<sub>L</sub>/C<sub>D</sub>)<sub>max</sub> = L/D<sub>max</sub></b> (tangent from the origin to the P<sub>R</sub> curve)</td></tr>
+    <tr><td>Glider</td><td>Minimum sink: (C<sub>L</sub><sup>3/2</sup>/C<sub>D</sub>)<sub>max</sub></td><td>Best glide: L/D<sub>max</sub>, R = h·(L/D)</td></tr>
+  </table>
+  <p class="small" style="margin-top:3pt"><b>Two rules rebuild the table:</b> range is one step <i>faster</i> than endurance; a jet is one step <i>faster</i> than a prop.</p>
+
+  <div class="ladder">
+    <div><div class="spd">Slowest · 0.76 V<sub>L/D</sub></div><div class="r">(C<sub>L</sub><sup>3/2</sup>/C<sub>D</sub>)<sub>max</sub></div>
+      <div>kC<sub>L</sub>² = 3C<sub>D0</sub> · C<sub>L</sub> = √(3C<sub>D0</sub>/k)</div><div class="bar"><i class="p" style="width:25%"></i><i class="i" style="width:75%"></i></div>
+      <div class="small">drag due to lift = 3 × parasite</div><div><span class="prop">Prop endurance</span></div></div>
+    <div><div class="spd">Middle · V<sub>L/D</sub></div><div class="r">(C<sub>L</sub>/C<sub>D</sub>)<sub>max</sub></div>
+      <div>kC<sub>L</sub>² = C<sub>D0</sub> · C<sub>L</sub> = √(C<sub>D0</sub>/k)</div><div class="bar"><i class="p" style="width:50%"></i><i class="i" style="width:50%"></i></div>
+      <div class="small">the two drags are equal</div><div><span class="jet">Jet endurance</span> · <span class="prop">Prop range</span></div></div>
+    <div><div class="spd">Fastest · 1.32 V<sub>L/D</sub></div><div class="r">(C<sub>L</sub><sup>1/2</sup>/C<sub>D</sub>)<sub>max</sub></div>
+      <div>kC<sub>L</sub>² = C<sub>D0</sub>/3 · C<sub>L</sub> = √(C<sub>D0</sub>/3k)</div><div class="bar"><i class="p" style="width:75%"></i><i class="i" style="width:25%"></i></div>
+      <div class="small">parasite = 3 × drag due to lift</div><div><span class="jet">Jet range</span></div></div>
+  </div>
+
+  <h2>2. Changing speed: which way gets you closer to the maximum?</h2>
+  <table>
+    <tr><th>You are flying…</th><th><span class="jet">Jet</span> endurance</th><th><span class="jet">Jet</span> range</th><th><span class="prop">Prop</span> endurance</th><th><span class="prop">Prop</span> range</th></tr>
+    <tr><td>at V<sub>L/D</sub> (minimum drag)</td><td class="up">at the max</td><td>speed up (to 1.32×)</td><td>slow down (to 0.76×)</td><td class="up">at the max</td></tr>
+    <tr><td>at the minimum-power speed</td><td>speed up</td><td>speed up a lot</td><td class="up">at the max</td><td>speed up</td></tr>
+    <tr><td>near V<sub>max</sub> (full throttle)</td><td>slow down</td><td>slow down</td><td>slow down</td><td>slow down</td></tr>
+    <tr><td>near the stall (maximum C<sub>L</sub>)</td><td>speed up</td><td>speed up</td><td>speed up (max C<sub>L</sub> is <b>not</b> max endurance)</td><td>speed up</td></tr>
+  </table>
+  <p class="small" style="margin-top:3pt">The speed for any of these is V = √(2W / (ρ S C<sub>L</sub>)) with that condition’s C<sub>L</sub>. The C<sub>L</sub> is fixed by the drag polar; the <i>speed</i> moves with weight and altitude.</p>
+
+  <h2 class="brk">3. What each variable does to the maximum</h2>
+  <table>
+    <tr><th>Change</th><th class="c"><span class="jet">Jet</span> endurance</th><th class="c"><span class="jet">Jet</span> range</th><th class="c"><span class="prop">Prop</span> endurance</th><th class="c"><span class="prop">Prop</span> range</th><th>Why</th></tr>
+    <tr><td><b>Fly higher</b> (same weight, same C<sub>L</sub>)</td><td class="c same">no change</td><td class="c up">↑ ∝ 1/√ρ</td><td class="c down">↓ ∝ √ρ</td><td class="c same">no change</td><td>Same drag at any altitude, but higher true airspeed. Free miles for a jet; more power needed for a prop.</td></tr>
+    <tr><td><b>Heavier airplane</b>, same fuel</td><td class="c down">↓</td><td class="c down">↓</td><td class="c down">↓</td><td class="c down">↓</td><td>More drag, more fuel flow; W<sub>1</sub>/W<sub>2</sub> is smaller. Best speed is <i>higher</i> (V ∝ √W).</td></tr>
+    <tr><td><b>More fuel</b> (bigger W<sub>1</sub>/W<sub>2</sub>)</td><td class="c up">↑</td><td class="c up">↑</td><td class="c up">↑</td><td class="c up">↑</td><td>Fuel fraction is the last term in every equation.</td></tr>
+    <tr><td><b>Fuel burns off</b> during the flight</td><td colspan="4" class="c">best speed <b>drops</b> (V ∝ √W); hold C<sub>L</sub>, let the speed fall</td><td>L/D<sub>max</sub> itself does <b>not</b> change with weight. Each later pound of fuel goes further.</td></tr>
+    <tr><td><b>Lower SFC</b> (c<sub>t</sub> or c)</td><td class="c up">↑</td><td class="c up">↑</td><td class="c up">↑</td><td class="c up">↑</td><td>All four are ∝ 1/c. Half the SFC, double the range and endurance.</td></tr>
+    <tr><td><b>Higher L/D<sub>max</sub></b>: more AR or e<sub>0</sub>, less C<sub>D0</sub></td><td class="c up">↑</td><td class="c up">↑</td><td class="c up">↑</td><td class="c up">↑</td><td>(L/D)<sub>max</sub> = 1/(2√(kC<sub>D0</sub>)), k = 1/(πe<sub>0</sub>AR).</td></tr>
+    <tr><td><b>Higher prop efficiency η</b></td><td class="c same">n/a</td><td class="c same">n/a</td><td class="c up">↑</td><td class="c up">↑</td><td>η is out front in both prop equations.</td></tr>
+    <tr><td><b>Smaller wing area S</b> (higher W/S), same C<sub>L</sub>/C<sub>D</sub></td><td class="c same">no change</td><td class="c up">↑ ∝ 1/√S</td><td class="c down">↓ ∝ √S</td><td class="c same">no change</td><td>Read straight off the equations: it raises the flight speed, like altitude does.</td></tr>
+  </table>
+
+  <div class="two" style="margin-top:6pt">
+    <div>
+      <h2 style="margin-top:0">4. The four equations</h2>
+      <p class="eq"><span class="jet">Jet</span> E = <span class="fr"><span>1</span><span>c<sub>t</sub></span></span> <span class="fr"><span>C<sub>L</sub></span><span>C<sub>D</sub></span></span> ln<span class="fr"><span>W<sub>1</sub></span><span>W<sub>2</sub></span></span></p>
+      <p class="eq"><span class="jet">Jet</span> R = √<span class="fr"><span>8</span><span>ρS</span></span> <span class="fr"><span>1</span><span>c<sub>t</sub></span></span> <span class="fr"><span>C<sub>L</sub><sup>1/2</sup></span><span>C<sub>D</sub></span></span> (√W<sub>1</sub> − √W<sub>2</sub>)</p>
+      <p class="eq"><span class="prop">Prop</span> R = <span class="fr"><span>η</span><span>c</span></span> <span class="fr"><span>C<sub>L</sub></span><span>C<sub>D</sub></span></span> ln<span class="fr"><span>W<sub>1</sub></span><span>W<sub>2</sub></span></span></p>
+      <p class="eq"><span class="prop">Prop</span> E = <span class="fr"><span>η</span><span>c</span></span> <span class="fr"><span>C<sub>L</sub><sup>3/2</sup></span><span>C<sub>D</sub></span></span> √(2ρS) (<span class="fr"><span>1</span><span>√W<sub>2</sub></span></span> − <span class="fr"><span>1</span><span>√W<sub>1</sub></span></span>)</p>
+      <p class="small">Each equation carries the ratio it wants maximized. ρ appears only in jet range and prop endurance: that is the altitude row above. Units: c<sub>t</sub> [1/hr] ÷ 3,600 → 1/s; c [lb/(hp·hr)] ÷ (550 × 3,600) → 1/ft.</p>
+    </div>
+    <div>
+      <div class="warn">
+        <b>Traps</b>
+        <ul>
+          <li>“Max range at L/D<sub>max</sub>” is true for <span class="prop">props</span> and gliders, <b>false for jets</b>.</li>
+          <li>“Max endurance at minimum power” is true for <span class="prop">props</span>, <b>false for jets</b> (jets: L/D<sub>max</sub>).</li>
+          <li>Prop endurance is at max C<sub>L</sub><sup>3/2</sup>/C<sub>D</sub>, <b>not</b> at max C<sub>L</sub> (that is the stall).</li>
+          <li>More weight changes the <i>speed</i> for L/D<sub>max</sub>, never its <i>value</i>. Same for altitude.</li>
+          <li>Altitude: helps jet range, hurts prop endurance, does nothing to jet endurance or prop range.</li>
+          <li>W<sub>2</sub> is the airplane’s weight at the end (W<sub>1</sub> − fuel burned), not the fuel weight.</li>
+          <li>In cruise the engine makes thrust <i>required</i>, not thrust available. Fuel flow = c<sub>t</sub> × drag.</li>
+          <li>Constant altitude and C<sub>L</sub> means speed falls as fuel burns: quasi-steady, still treated as SLUF.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ PAGE 2 ============================ -->
+<div class="page">
+  <h1>Aircraft materials</h1>
+  <p class="sub">ASEN 2502 quick rundown · from the Structures lecture</p>
+
+  <div class="box">
+    <b>What matters is strength and stiffness <i>per unit weight</i>.</b> Specific strength = σ<sub>ult</sub>/ρ. Specific stiffness = E/ρ. A material that is strong but heavy can lose to one that is weaker but much lighter.
+    Surprise worth remembering: <b>aluminium, steel and titanium all have almost the same specific stiffness</b> (E/ρ ≈ 26). They differ in strength, temperature capability, cost and how hard they are to work.
+  </div>
+
+  <h2>1. The four families</h2>
+  <table>
+    <tr><th style="width:13%">Material</th><th style="width:33%">Good at</th><th style="width:27%">Weak at</th><th>Where it is used</th></tr>
+    <tr><td><b>Aluminium</b></td>
+        <td>Moderate cost. <b>Easy to fabricate, machine and form.</b> Good strength and stiffness. Reasonable temperature capability, fracture toughness and corrosion resistance (with alloying).</td>
+        <td><b>Not the strongest</b> and <b>not the most heat-resistant</b>.</td>
+        <td>Still the most common airframe metal: skins, stringers, ribs, spars. 747 is about 81% aluminium.</td></tr>
+    <tr><td><b>Steel alloys</b></td>
+        <td>High strength and stiffness. Excellent <b>impact strength</b> (fracture toughness) and wear resistance. <b>High temperature</b> capability. Good fatigue resistance. Stainless resists corrosion.</td>
+        <td><b>Heavy</b> (about 3× aluminium’s density).</td>
+        <td>Where it is worth the weight: <b>landing gear</b> (especially carrier aircraft), fittings, fasteners, the stainless XB-70.</td></tr>
+    <tr><td><b>Titanium</b></td>
+        <td><b>High</b> strength and stiffness. <b>High temperature</b> capability. High corrosion resistance, good toughness, low thermal strain. <b>Lightweight</b> for its strength: nearly steel’s strength at about 60% of the weight.</td>
+        <td><b>Fabrication (machining) issues</b> and cost.</td>
+        <td>Hot, highly loaded parts: SR-71 airframe, engine parts, the XB-1 landing gear bulkhead. 15% of the 787, because it pairs well with carbon fiber.</td></tr>
+    <tr><td><b>Composites</b> (carbon/epoxy)</td>
+        <td><b>Excellent specific strength and stiffness.</b> Excellent corrosion resistance. <b>Tailorable</b> (directional) properties. Excellent <b>fatigue</b> endurance.</td>
+        <td><b>Low toughness under impact</b>: damage can hide inside the laminate. Temperature and fluid absorption. Hard to repair.</td>
+        <td>787 is about 50% composite by weight, including fuselage barrels and wings. Modern fighters, sailplanes.</td></tr>
+  </table>
+
+  <h2>2. The shift over time</h2>
+  <table>
+    <tr><th>Airplane</th><th>Era</th><th>Aluminium</th><th>Composites</th><th>What changed</th></tr>
+    <tr><td><b>747</b></td><td>1960s</td><td>about 81%</td><td>about 1%</td><td>Aluminium airplane.</td></tr>
+    <tr><td><b>777</b></td><td>1980s–90s</td><td>mostly</td><td>about 11%</td><td>Composites move into the tail.</td></tr>
+    <tr><td><b>787</b></td><td>2000s</td><td>minority</td><td>about 50%</td><td>Composite fuselage barrels and wings; titanium up to 15%.</td></tr>
+  </table>
+  <p style="margin-top:4pt"><b>Why titanium rose with composites:</b> it does not corrode galvanically against carbon fiber the way aluminium does, and its thermal expansion is much closer to carbon fiber’s.</p>
+
+  <div class="two brk">
+    <div>
+      <h2 style="margin-top:0">3. Typical numbers</h2>
+      <table>
+        <tr><th>Material</th><th class="c">ρ g/cm³</th><th class="c">E GPa</th><th class="c">σ<sub>ult</sub> MPa</th><th class="c">E/ρ</th><th class="c">σ/ρ</th></tr>
+        <tr><td>Aluminium 7075-T6</td><td class="c">2.81</td><td class="c">72</td><td class="c">572</td><td class="c">26</td><td class="c">204</td></tr>
+        <tr><td>Steel 4340</td><td class="c">7.85</td><td class="c">205</td><td class="c">1,280</td><td class="c">26</td><td class="c">163</td></tr>
+        <tr><td>Titanium Ti-6Al-4V</td><td class="c">4.43</td><td class="c">114</td><td class="c">950</td><td class="c">26</td><td class="c">214</td></tr>
+        <tr><td>Carbon/epoxy, along fibers</td><td class="c">1.60</td><td class="c">135</td><td class="c">1,800</td><td class="c"><b>84</b></td><td class="c"><b>1,125</b></td></tr>
+        <tr><td>Carbon/epoxy, quasi-isotropic</td><td class="c">1.60</td><td class="c">60</td><td class="c">600</td><td class="c">38</td><td class="c">375</td></tr>
+        <tr><td>Sitka spruce (along grain)</td><td class="c">0.43</td><td class="c">10.5</td><td class="c">70</td><td class="c">24</td><td class="c">163</td></tr>
+        <tr><td>Balsa (along grain)</td><td class="c">0.16</td><td class="c">3.5</td><td class="c">20</td><td class="c">22</td><td class="c">125</td></tr>
+      </table>
+      <p class="small" style="margin-top:3pt">Typical handbook values; you would not be asked to recall them. Read the <i>pattern</i>: the three metals tie on E/ρ; carbon fiber wins both columns along its fibers; wood is close to the metals per unit weight, which is why it works for gliders.</p>
+    </div>
+    <div>
+      <h2 style="margin-top:0">4. Quick picks</h2>
+      <table>
+        <tr><th>If the question says…</th><th>Answer</th></tr>
+        <tr><td>Easiest to machine and form, moderate cost</td><td><b>Aluminium</b></td></tr>
+        <tr><td>Best impact strength, wear resistance; heavy</td><td><b>Steel</b></td></tr>
+        <tr><td>High temperature <i>and</i> light for its strength</td><td><b>Titanium</b></td></tr>
+        <tr><td>Hard to machine, expensive</td><td><b>Titanium</b></td></tr>
+        <tr><td>Tailorable / directional properties</td><td><b>Composites</b></td></tr>
+        <tr><td>Best fatigue life and corrosion resistance</td><td><b>Composites</b></td></tr>
+        <tr><td>Poor impact toughness, hidden damage, hard to repair</td><td><b>Composites</b></td></tr>
+        <tr><td>Highest specific strength and stiffness</td><td><b>Composites</b></td></tr>
+        <tr><td>Landing gear</td><td><b>Steel</b> (or titanium)</td></tr>
+        <tr><td>Most common airframe metal</td><td><b>Aluminium</b></td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="two" style="margin-top:12pt">
+    <div class="warn">
+      <b>Traps</b>
+      <ul>
+        <li>Stronger is not automatically better: judge per unit weight.</li>
+        <li>Steel is not “stiffer for its weight” than aluminium. Its E/ρ is the same; it is just denser.</li>
+        <li>Composites’ directional properties are a <i>feature</i> (tailorable), not a flaw. Their flaw is impact toughness.</li>
+        <li>Titanium’s problem is making parts from it (fabrication) and cost, not its performance.</li>
+        <li>Aluminium is the baseline because of cost and ease of fabrication, not because it tops any property.</li>
+      </ul>
+    </div>
+    <div class="box" style="margin:0">
+      <b>For the glider build.</b> Ask: what are the main loads and what is the load path to the main structure? Do you need a spar, ribs, frames or longerons at this scale? Where can you save weight without losing needed strength? Common choices and why: carbon rod spar caps (highest specific stiffness along the span), balsa or foam ribs (light, only hold the shape), film or thin fiberglass skin.
+    </div>
+  </div>
+
+  <p class="foot">Materials wording follows the ASEN 2502 Structures lecture notes as captured in the Performance &amp; Structures Lab; a few of that notetaker’s blanks were my best reading, so check exact phrasing against your notes. Range and endurance follow the Aero Equation Sheet v2.0 with a parabolic drag polar C<sub>D</sub> = C<sub>D0</sub> + kC<sub>L</sub>², constant altitude and constant C<sub>L</sub>.</p>
+</div>
+</body>
+</html>
