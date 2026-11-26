@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fundamentals Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=B612+Mono:wght@400;700&family=B612:wght@400;700&display=swap">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/perf.css">
+<link rel="stylesheet" href="css/range.css">
+<link rel="stylesheet" href="css/speed.css">
+<link rel="stylesheet" href="css/fund.css">
+</head>
+<body>
+
+<nav class="topnav" aria-label="Sections">
+  <div class="wrap">
+    <span class="brand">Fundamentals Lab</span>
+    <div class="navlinks">
+      <a href="#quiz">Exam-style drill</a>
+      <a href="#atmos">Density altitude</a>
+      <a href="#quantities">Properties &amp; atmosphere</a>
+      <a href="#flow">Flow field</a>
+      <a href="#continuity">Continuity</a>
+      <a href="#bernoulli">Bernoulli</a>
+      <a href="#problems">Worked problems</a>
+      <a href="#notes">Notetaker blanks</a>
+      <a href="#reference">Cheat sheet</a>
+    </div>
+    <div class="crosslinks">
+      <a class="crosslink" href="final.html">Final Review →</a>
+      <a class="crosslink" href="aero.html">Lift &amp; Drag →</a>
+      <a class="crosslink" href="index.html">Stability →</a>
+      <a class="crosslink" href="perf.html">Performance →</a>
+      <a class="crosslink" href="range.html">Range &amp; Climb →</a>
+      <a class="crosslink" href="speed.html">High-Speed &amp; Takeoff →</a>
+    </div>
+  </div>
+</nav>
+
+<main>
+<!-- ======================= HERO: DENSITY ALTITUDE ======================= -->
+<section id="atmos" class="hero">
+  <div class="wrap hero-grid">
+    <div class="prose">
+      <span class="eyebrow">ASEN 2502 · Physical quantities · Fundamental principles 1 and 2</span>
+      <h1>Fundamentals Lab</h1>
+      <p class="lede">The first three lectures give you four properties of the air at a point and two conservation laws. Everything after that, lift, drag, performance, is built on them. This page covers what the exam asks about them, which is mostly <strong>which assumption belongs to which equation</strong>.</p>
+      <div class="eq big">P = ρRT</div>
+      <p>The ideal gas law ties three of the four properties together. On a standard day you read all three from the table. On any other day you read what you are allowed to and compute the rest. <strong>Density altitude</strong> is the altitude on a standard day that has today’s density. Move the temperature and watch it leave the field elevation behind.</p>
+      <div class="callout">
+        <span class="eyebrow">Start here if you are short on time</span>
+        <p><a href="#bernoulli">The continuity vs Bernoulli table in section 04</a> and <a href="#quiz">the drill in section 06</a>. The drill opens with the continuity and Bernoulli questions, including reworded versions of the ones on Exam 1.</p>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="btnrow" role="group" aria-label="Examples">
+        <button type="button" class="btn ghost" data-atm="6000:105">Denver record day</button>
+        <button type="button" class="btn ghost" data-atm="9000:92">Telluride (Practice Set 1)</button>
+        <button type="button" class="btn ghost" id="at-std">Standard-day temperature</button>
+      </div>
+      <canvas id="at-canvas" class="ar-16-10 tall-mobile" aria-label="Chart of standard-day density against altitude. A point shows today's density at the field's pressure altitude; a dashed line runs across to the standard curve and down to the density altitude"></canvas>
+      <div class="controls">
+        <div class="ctl"><label for="at-h"><span>Pressure altitude of the field</span> <output id="at-h-out"></output></label><input type="range" id="at-h" min="0" max="10000" step="500" value="6000"></div>
+        <div class="ctl"><label for="at-t"><span>Outside air temperature</span> <output id="at-t-out"></output></label><input type="range" id="at-t" min="-20" max="120" step="1" value="105"></div>
+      </div>
+      <div class="readouts wide" id="at-read" aria-live="polite"></div>
+      <p class="hint" id="at-note" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 01 PROPERTIES AND ATMOSPHERE ======================= -->
+<section id="quantities">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">01 · Physical quantities</span>
+      <h2>Four properties describe the air at a point</h2>
+      <p class="lede">Pressure, density, temperature and velocity. The standard atmosphere table gives you the first three for still air. Velocity is not in the table because the atmosphere is assumed to be at rest: velocity is whatever the airplane is doing.</p>
+    </div>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Property</th><th>What it is</th><th>SI</th><th>English</th></tr></thead>
+        <tbody>
+          <tr><td><b>Pressure</b> P</td><td>Force per unit area from the random motion of the molecules. Sets the forces on a surface.</td><td>Pa = N/m²</td><td>lb/ft²</td></tr>
+          <tr><td><b>Density</b> ρ</td><td>Mass per unit volume. Sets how much air flows over the wing at a given speed, so it is in almost every equation.</td><td>kg/m³</td><td>slug/ft³</td></tr>
+          <tr><td><b>Temperature</b> T</td><td>Always absolute in an equation. Sets the speed of sound.</td><td>K = °C + 273.15</td><td>°R = °F + 459.67</td></tr>
+          <tr><td><b>Velocity</b> V</td><td>Speed and direction of the flow at the point.</td><td>m/s</td><td>ft/s</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="sec-grid" style="margin-top:22px">
+      <div class="prose">
+        <h3>The standard atmosphere</h3>
+        <ul>
+          <li><strong>Why it exists:</strong> a common baseline for comparing and predicting performance. These exact conditions essentially never occur.</li>
+          <li><strong>Sea level:</strong> 101,325 Pa, 288 K (15 °C), 1.225 kg/m³. In English units 2,116.2 lb/ft², 518.69 °R, 0.002377 slug/ft³.</li>
+          <li><strong>Built from two equations:</strong> the ideal gas law and the hydrostatic equation.</li>
+          <li><strong>Assumptions:</strong> the atmosphere is static (velocity zero everywhere), uniform around the globe, gravity is constant, and the air is dry.</li>
+          <li><strong>Temperature</strong> falls linearly through the troposphere and is constant in the lower stratosphere. The table is needed because it does not vary one simple way all the way up.</li>
+        </ul>
+        <div class="callout warn">
+          <span class="eyebrow">Two exam rules</span>
+          <p>Do <strong>not</strong> assume a standard day unless the problem says so. And for table data, use the <strong>closest table entry at full precision</strong>: no interpolating, no rounding the table value.</p>
+        </div>
+      </div>
+      <div class="prose">
+        <h3>Table, or ideal gas law?</h3>
+        <p>Each kind of altitude names the one column of the table you are allowed to read.</p>
+        <div class="table-scroll">
+          <table class="vs">
+            <thead><tr><th>You are told</th><th>Read from the table</th><th>Then</th></tr></thead>
+            <tbody>
+              <tr><th>“Standard day at h”</th><td>P, T and ρ</td><td>Done.</td></tr>
+              <tr><th>Pressure altitude h<sub>P</sub></th><td>P only</td><td>ρ = P/(RT) with the actual T.</td></tr>
+              <tr><th>Density altitude h<sub>ρ</sub></th><td>ρ only</td><td>P = ρRT with the actual T.</td></tr>
+              <tr><th>Temperature altitude h<sub>T</sub></th><td>T only</td><td>Need one more given.</td></tr>
+              <tr><th>Actual P and T</th><td>Nothing</td><td>ρ = P/(RT). To report h<sub>P</sub> or h<sub>ρ</sub>, find the table row closest to your P or ρ.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="hint">R = 287 J/(kg·K) = 1716 ft·lb/(slug·°R). Convert first: knots and mph to ft/s, °F to °R, in Hg to lb/ft², horsepower × 550. The notes call the convert step “a source of a lot of missed points on exams”.</p>
+        <div class="callout">
+          <span class="eyebrow">Why pilots care</span>
+          <p>High density altitude means thin air: you need a higher true airspeed to lift off, you accelerate more slowly, and you climb more slowly. Hot day plus high field is the worst case.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 02 FLOW FIELD ======================= -->
+<section id="flow">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">02 · Fundamental principles 1</span>
+      <h2>Four words that are not the same word</h2>
+      <p class="lede">Steady, one-dimensional, incompressible and inviscid are four separate assumptions. Most of the conceptual questions on these lectures come down to knowing which one a statement is really about.</p>
+    </div>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Assumption</th><th>It is about</th><th>What it says</th><th>When it is fair</th></tr></thead>
+        <tbody>
+          <tr><td><b>Steady</b></td><td>Time</td><td>Properties at each point do not change with time. Different points can still differ.</td><td>Cruise, a wind tunnel running at a set speed.</td></tr>
+          <tr><td><b>One-dimensional</b></td><td>The cross-section</td><td>Properties are uniform across each cross-section and vary only along the flow.</td><td>Ducts and stream tubes.</td></tr>
+          <tr><td><b>Incompressible</b></td><td>Density</td><td>Density is constant. No air flow really is, but it is a good approximation.</td><td>Below Mach 0.3 (about 100 m/s, 225 mph or 335 ft/s at sea level).</td></tr>
+          <tr><td><b>Inviscid</b></td><td>Friction</td><td>Internal friction is neglected.</td><td>Away from walls, with no separation: airfoils at low angles of attack. Not inside boundary layers, not in separated flow, not around bluff bodies.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="sec-grid" style="margin-top:22px">
+      <div class="prose">
+        <h3>Drawing the flow</h3>
+        <ul>
+          <li><strong>Pathline:</strong> the trajectory one particle traces out over time.</li>
+          <li><strong>Streakline:</strong> the line connecting every particle that has passed through one point. Dye injected into a flow.</li>
+          <li><strong>Streamline:</strong> a line instantaneously tangent to all the velocity vectors it passes through.</li>
+          <li>In <strong>steady</strong> flow all three are the same line, so we just say streamline.</li>
+          <li><strong>Stream tube:</strong> a tube made of streamlines. Fluid cannot cross a streamline, because velocity is tangent to it, so the tube behaves like a pipe with no real wall.</li>
+          <li><strong>Mass flow rate:</strong> ṁ = ρAV, in kg/s or slug/s.</li>
+        </ul>
+      </div>
+      <div class="prose">
+        <h3>Mach number and the five regimes</h3>
+        <div class="eq">M = <span class="fr"><span>V</span><span>a</span></span>,&emsp; a = √(γRT)</div>
+        <div class="table-scroll">
+          <table class="vs">
+            <thead><tr><th>Regime</th><th>Mach</th><th>What marks it</th></tr></thead>
+            <tbody>
+              <tr><th>Incompressible</th><td>&lt; 0.3</td><td>Density treated as constant.</td></tr>
+              <tr><th>Subsonic compressible</th><td>0.3 to ~0.75</td><td>Density changes; flow subsonic everywhere.</td></tr>
+              <tr><th>Transonic</th><td>~0.75 to 1.2</td><td>A mixture of subsonic and supersonic flow. High drag, shock interactions.</td></tr>
+              <tr><th>Supersonic</th><td>1.2 to 5</td><td>All of the flow around the aircraft is supersonic.</td></tr>
+              <tr><th>Hypersonic</th><td>&gt; 5</td><td>Heating and ionization matter.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="hint">The speed of sound depends only on temperature, so it falls as you climb through the troposphere. The same true airspeed is a higher Mach number at altitude. The <a href="speed.html#regimes">High-Speed Lab</a> has the Mach-wave picture.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 03 CONTINUITY ======================= -->
+<section id="continuity">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">03 · Continuity</span>
+      <h2>What goes in must come out</h2>
+      <p class="lede">Continuity is conservation of mass applied to a stream tube. In steady flow the mass flow rate is the same at every station.</p>
+    </div>
+    <div class="sec-grid">
+      <div class="prose">
+        <div class="eq big">ρ<sub>1</sub>A<sub>1</sub>V<sub>1</sub> = ρ<sub>2</sub>A<sub>2</sub>V<sub>2</sub></div>
+        <ul>
+          <li><strong>Principle:</strong> mass can be neither created nor destroyed.</li>
+          <li><strong>Assumptions:</strong> steady flow and 1-D flow. That is all.</li>
+          <li><strong>It applies to</strong> compressible and incompressible flow, and to viscous and inviscid flow. Friction does not destroy mass, and ρ is still in the equation.</li>
+          <li><strong>Add “incompressible”</strong> and the densities cancel: A<sub>1</sub>V<sub>1</sub> = A<sub>2</sub>V<sub>2</sub>.</li>
+        </ul>
+        <p><strong>What it means:</strong> as area decreases, velocity increases. A thumb over a garden hose. This is only true for incompressible flow. Once density can change you cannot cancel it, and in supersonic flow a smaller area slows the flow down.</p>
+        <div class="callout warn">
+          <span class="eyebrow">The Exam 1 trap</span>
+          <p>“Which assumptions are needed for ρ<sub>1</sub>A<sub>1</sub>V<sub>1</sub> = ρ<sub>2</sub>A<sub>2</sub>V<sub>2</sub>?” Steady, 1-D, and mass is conserved. <strong>Not</strong> incompressible and <strong>not</strong> inviscid: those two belong to Bernoulli.</p>
+        </div>
+        <p class="hint">Watch what the problem gives you. A diameter or side-length ratio has to be squared to get the area ratio. And check which end you are asked for: the big end is the slow end.</p>
+      </div>
+      <div class="panel">
+        <div class="row between">
+          <span class="eyebrow">Stream tube: stations 1 and 2</span>
+          <span class="pill stable" id="st-pill"></span>
+        </div>
+        <canvas id="st-canvas" class="ar-5-2" aria-label="A duct whose area changes between station 1 and station 2, with streamlines and a velocity arrow at each station"></canvas>
+        <canvas id="st-bars" class="ar-2-1" aria-label="Three bars showing static pressure in blue and dynamic pressure in orange at station 1, station 2 and a stagnation point. All three reach the same total pressure line"></canvas>
+        <p class="hint">Bars: <span class="c-static">static pressure</span> + <span class="c-dyn">dynamic pressure</span> = total pressure, in Pa. The axis is cut off at the bottom so the dynamic part is visible; static pressure is really about 100,000 Pa.</p>
+        <div class="controls">
+          <div class="ctl"><label for="st-ar"><span>Area at station 2</span> <output id="st-ar-out"></output></label><input type="range" id="st-ar" min="0.15" max="2" step="0.01" value="0.25"></div>
+          <div class="ctl"><label for="st-v"><span>Velocity at station 1</span> <output id="st-v-out"></output></label><input type="range" id="st-v" min="2" max="60" step="1" value="12"></div>
+          <div class="ctl"><label for="st-h"><span>Altitude (standard day)</span> <output id="st-h-out"></output></label><input type="range" id="st-h" min="0" max="4" step="0.5" value="0"></div>
+        </div>
+        <div class="readouts wide" id="st-read" aria-live="polite"></div>
+        <p class="hint" id="st-note" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 04 BERNOULLI ======================= -->
+<section id="bernoulli">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">04 · Fundamental principles 2</span>
+      <h2>Faster air has lower static pressure, if four things are true</h2>
+      <p class="lede">Bernoulli’s equation is conservation of momentum: Newton’s second law applied to a fluid element, then integrated along a streamline. It says total pressure stays constant.</p>
+    </div>
+    <div class="eq big">P<sub>1</sub> + ½ρV<sub>1</sub>² = P<sub>2</sub> + ½ρV<sub>2</sub>² = P<sub>0</sub></div>
+    <h3 class="sub-h">Continuity and Bernoulli side by side</h3>
+    <div class="table-wrap">
+      <table class="vs">
+        <thead><tr><th></th><th>Continuity</th><th>Bernoulli</th></tr></thead>
+        <tbody>
+          <tr><th>Conserves</th><td>Mass</td><td>Momentum (F = ma)</td></tr>
+          <tr><th>Equation</th><td>ρ<sub>1</sub>A<sub>1</sub>V<sub>1</sub> = ρ<sub>2</sub>A<sub>2</sub>V<sub>2</sub></td><td>P<sub>1</sub> + ½ρV<sub>1</sub>² = P<sub>2</sub> + ½ρV<sub>2</sub>²</td></tr>
+          <tr><th>Steady</th><td><span class="yes">Needed</span></td><td><span class="yes">Needed</span></td></tr>
+          <tr><th>1-D / streamline</th><td><span class="yes">Needed</span> (1-D flow)</td><td><span class="yes">Needed</span> (the two points are on one streamline)</td></tr>
+          <tr><th>Incompressible</th><td><span class="no">Not needed.</span> Optional: it gives A<sub>1</sub>V<sub>1</sub> = A<sub>2</sub>V<sub>2</sub></td><td><span class="yes">Needed</span></td></tr>
+          <tr><th>Inviscid</th><td><span class="no">Not needed</span></td><td><span class="yes">Needed</span></td></tr>
+          <tr><th>Inside a boundary layer?</th><td>Works</td><td><span class="no">Does not work</span> (viscous)</td></tr>
+          <tr><th>At Mach 0.8?</th><td>Works, keeping both densities</td><td><span class="no">Does not work</span> (compressible)</td></tr>
+          <tr><th>Tells you</th><td>Velocity from area</td><td>Pressure from velocity</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="sec-grid" style="margin-top:26px">
+      <div class="prose">
+        <h3>Three pressures</h3>
+        <ul>
+          <li><strong class="c-static">Static pressure, P.</strong> From the disorganized motion of the molecules. It is what “pressure” means on its own, what the atmosphere table lists, and the only pressure a surface can feel.</li>
+          <li><strong class="c-dyn">Dynamic pressure, q = ½ρV².</strong> The kinetic energy of the organized bulk motion. A defined quantity, valid at any Mach number. Slow the air down and it turns into static pressure.</li>
+          <li><strong>Total pressure, P<sub>0</sub>.</strong> The pressure when the flow is brought to rest. In incompressible flow P<sub>0</sub> = P + q.</li>
+        </ul>
+        <p>If the flow far upstream is uniform, every streamline starts with the same P and V, so P<sub>0</sub> is the same <strong>everywhere</strong> in the flow field, not only along one streamline. That is what lets you compare the top of a wing with the bottom.</p>
+        <div class="callout warn">
+          <span class="eyebrow">The Exam 1 traps</span>
+          <p><strong>Boundary layer:</strong> you cannot use Bernoulli between two points inside a boundary layer. It is the viscous region.</p>
+          <p><strong>Stagnation point:</strong> the static pressure there equals the freestream <strong>total pressure</strong>, because the velocity is <strong>zero</strong>, so all the <strong>dynamic pressure</strong> has been converted to <strong>static pressure</strong>.</p>
+        </div>
+      </div>
+      <div class="prose">
+        <h3>The stagnation point</h3>
+        <svg class="sk" viewBox="0 0 420 150" role="img" aria-label="Streamlines dividing around an airfoil. The dividing streamline ends at the stagnation point on the nose, where the velocity is zero">
+          <path class="flow" d="M10 40 C 100 40, 140 20, 225 26 S 360 48, 412 50"/>
+          <path class="flow" d="M10 110 C 100 110, 140 122, 225 116 S 360 98, 412 98"/>
+          <path class="flow" d="M10 75 L 148 75"/>
+          <path class="body" d="M150 75 C 168 44, 262 50, 345 76 C 262 94, 170 100, 150 75 Z"/>
+          <circle cx="150" cy="75" r="5" fill="var(--unstable)"/>
+          <text x="150" y="134" text-anchor="middle" class="t-shock">stagnation point: V = 0, P = P₀</text>
+          <text x="228" y="16" text-anchor="middle" class="t-acc">faster, lower static pressure</text>
+          <text x="14" y="66" class="t-acc">V∞, P∞</text>
+        </svg>
+        <p>The dividing streamline runs straight into the nose and stops. With V = 0 the dynamic pressure is zero, so P = P<sub>0</sub> = P<sub>∞</sub> + ½ρV<sub>∞</sub>². It is the highest static pressure on the body. The third bar in the explorer above is this point.</p>
+        <h3>What inviscid leaves out</h3>
+        <p>Air can only push on a body two ways: <strong>pressure</strong> and <strong>shear</strong>. Dropping viscosity drops the shear, and with it separation. The result is <strong>d’Alembert’s paradox</strong>: inviscid theory predicts zero drag on a two-dimensional body. It does not predict zero lift, and its pressure distribution is good wherever the flow stays attached, which is why it is still used.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 05 WORKED PROBLEMS ======================= -->
+<section id="problems">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">05 · Worked problems</span>
+      <h2>Practice Set 1, problems 1–3, and the lecture examples</h2>
+      <p class="lede">Each one is laid out as given, equations, solve, answer. Table values are the closest entry in the Supplemental Data Package. Several of these subtract two nearly equal pressures, so the last digits depend on rounding; where an assumption changes the answer I say which one I made.</p>
+    </div>
+
+    <article class="prob">
+      <header class="prob-head">
+        <span class="eyebrow">Exam 1 style · short workout · FP1.5</span>
+        <h3>Wind tunnel: velocity at the inlet</h3>
+        <button type="button" class="btn ghost" data-load="tube:0.2:3.6:0">Open in the stream tube</button>
+      </header>
+      <div class="prob-grid">
+        <div class="prob-given">
+          <h4>Given</h4>
+          <ul class="kv">
+            <li><span>V in the test section</span><span>18 m/s</span></li>
+            <li><span>A<sub>inlet</sub> : A<sub>test</sub></span><span>5 : 1</span></li>
+          </ul>
+          <h4>Assumptions</h4>
+          <p>Steady, 1-D, incompressible (18 m/s is far below Mach 0.3).</p>
+          <h4>Equation</h4>
+          <div class="eq">A<sub>1</sub>V<sub>1</sub> = A<sub>2</sub>V<sub>2</sub></div>
+        </div>
+        <div class="prob-solve">
+          <h4>Solve</h4>
+          <ol class="work">
+            <li>Call the inlet station 1 and the test section station 2.</li>
+            <li>V<sub>1</sub> = V<sub>2</sub>(A<sub>2</sub>/A<sub>1</sub>) = 18 × (1/5) = <b>3.6 m/s</b>.</li>
+          </ol>
+          <div class="answer"><span class="eyebrow">Answer</span><p>V<sub>inlet</sub> = <b>3.600 m/s</b>. The inlet is the big end, so it is the slow end.</p></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="prob">
+      <header class="prob-head">
+        <span class="eyebrow">Fundamental principles 1 · lecture example · FP1.5</span>
+        <h3>MoFloS wind tunnel: test-section speed</h3>
+        <button type="button" class="btn ghost" data-load="tube:0.2268:10:1.5">Open in the stream tube</button>
+      </header>
+      <div class="prob-grid">
+        <div class="prob-given">
+          <h4>Given</h4>
+          <ul class="kv">
+            <li><span>Square inlet side</span><span>0.63 m</span></li>
+            <li><span>Square test-section side</span><span>0.30 m</span></li>
+            <li><span>V entering</span><span>10 m/s</span></li>
+            <li><span>Day</span><span>standard, 1.5 km</span></li>
+          </ul>
+          <h4>Equation</h4>
+          <div class="eq">A<sub>1</sub>V<sub>1</sub> = A<sub>2</sub>V<sub>2</sub></div>
+        </div>
+        <div class="prob-solve">
+          <h4>Solve</h4>
+          <ol class="work">
+            <li>Areas: A<sub>1</sub> = 0.63² = 0.3969 m², A<sub>2</sub> = 0.30² = 0.0900 m².</li>
+            <li>V<sub>2</sub> = V<sub>1</sub>(A<sub>1</sub>/A<sub>2</sub>) = 10 × 0.3969/0.0900 = <b>44.10 m/s</b>.</li>
+            <li>Check the assumption: a at 1.5 km is 334.5 m/s, so M = 0.13. Incompressible is fine.</li>
+          </ol>
+          <div class="answer"><span class="eyebrow">Answer</span><p>About <b>44.1 m/s</b>. The altitude was not needed for the speed: density cancels. It would be needed for the pressure.</p></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="prob">
+      <header class="prob-head">
+        <span class="eyebrow">Practice Set 1 · Problem 1 · PQ1–PQ4, FP2.2</span>
+        <h3>Telluride on a hot day: density, density altitude, dynamic pressure</h3>
+        <button type="button" class="btn ghost" data-load="atm:9000:92">Open in the explorer</button>
+      </header>
+      <div class="prob-grid">
+        <div class="prob-given">
+          <h4>Given</h4>
+          <ul class="kv">
+            <li><span>Pressure altitude</span><span>9,000 ft</span></li>
+            <li><span>Temperature</span><span>92 °F</span></li>
+            <li><span>Airspeed</span><span>100 kt</span></li>
+            <li><span>P at 9,000 ft (table)</span><span>1,513 lb/ft²</span></li>
+            <li><span>R</span><span>1716 ft·lb/(slug·°R)</span></li>
+            <li><span>ρ<sub>SL</sub></span><span>0.002377</span></li>
+          </ul>
+          <h4>Equations</h4>
+          <div class="eq">ρ = P/(RT),&emsp; q = ½ρV²</div>
+        </div>
+        <div class="prob-solve">
+          <h4>Solve</h4>
+          <ol class="work">
+            <li>Convert: T = 92 + 459.67 = <b>551.67 °R</b>. V = 100 × 1.69 = <b>169 ft/s</b>.</li>
+            <li>Only the pressure is standard, so density comes from the gas law: ρ = 1,513/(1716 × 551.67) = <b>0.001598 slug/ft³</b>.</li>
+            <li>Density altitude: find that density in the table. 13,000 ft has 0.001596, the closest entry, so h<sub>ρ</sub> ≈ <b>13,000 ft</b>.</li>
+            <li>q = ½ × 0.001598 × 169² = <b>22.82 lb/ft²</b>.</li>
+            <li>Sea level, standard day: q = ½ × 0.002377 × 169² = <b>33.94 lb/ft²</b>.</li>
+          </ol>
+          <div class="answer"><span class="eyebrow">Answer</span><p>ρ = <b>0.001598 slug/ft³</b>, density altitude ≈ <b>13,000 ft</b> at a 9,078 ft airport. q = <b>22.82 lb/ft²</b>, which is 67% of the 33.94 lb/ft² you would have at sea level. The wing makes a third less lift at the same true airspeed.</p></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="prob">
+      <header class="prob-head">
+        <span class="eyebrow">Practice Set 1 · Problem 2 · FP1.3, FP1.5, FP2.1–2.3</span>
+        <h3>Airfoil: freestream pressure, and the velocities from one pressure reading</h3>
+      </header>
+      <div class="prob-grid">
+        <div class="prob-given">
+          <h4>Given</h4>
+          <ul class="kv">
+            <li><span>Density altitude</span><span>2 km</span></li>
+            <li><span>Temperature</span><span>25 °C</span></li>
+            <li><span>A<sub>2</sub></span><span>¼ A<sub>∞</sub></span></li>
+            <li><span>P<sub>2</sub> (top of wing)</span><span>85,000 Pa</span></li>
+            <li><span>ρ at 2 km (table)</span><span>1.0066 kg/m³</span></li>
+            <li><span>R</span><span>287 J/(kg·K)</span></li>
+          </ul>
+          <h4>Assumptions</h4>
+          <p>Inviscid, incompressible, steady, 1-D stream tube.</p>
+          <h4>Equations</h4>
+          <div class="eq">P = ρRT,&emsp; A<sub>∞</sub>V<sub>∞</sub> = A<sub>2</sub>V<sub>2</sub></div>
+          <div class="eq">P<sub>∞</sub> + ½ρV<sub>∞</sub>² = P<sub>2</sub> + ½ρV<sub>2</sub>²</div>
+        </div>
+        <div class="prob-solve">
+          <h4>Solve</h4>
+          <ol class="work">
+            <li>Density altitude lets you read density only: ρ = <b>1.0066 kg/m³</b>. T = 25 + 273.15 = 298.15 K.</li>
+            <li>Freestream pressure from the gas law: P<sub>∞</sub> = 1.0066 × 287 × 298.15 = <b>86,134 Pa</b>.</li>
+            <li>Continuity: V<sub>2</sub> = V<sub>∞</sub>(A<sub>∞</sub>/A<sub>2</sub>) = <b>4V<sub>∞</sub></b>.</li>
+            <li>Bernoulli with V<sub>2</sub> = 4V<sub>∞</sub>: P<sub>∞</sub> − P<sub>2</sub> = ½ρ(16 − 1)V<sub>∞</sub>².</li>
+            <li>1,134 = ½ × 1.0066 × 15 × V<sub>∞</sub>², so V<sub>∞</sub> = <b>12.25 m/s</b> and V<sub>2</sub> = <b>49.02 m/s</b>.</li>
+          </ol>
+          <div class="answer"><span class="eyebrow">Answer</span><p>P<sub>∞</sub> ≈ <b>86,130 Pa</b>, V<sub>∞</sub> ≈ <b>12.3 m/s</b>, V<sub>2</sub> ≈ <b>49.0 m/s</b>.</p></div>
+          <p class="note">This subtracts two close pressures, so it is sensitive: with T = 298 K instead of 298.15 K you get 86,091 Pa, 12.02 m/s and 48.07 m/s. Carry full precision and do not worry if your last digit differs from the posted answer.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="prob">
+      <header class="prob-head">
+        <span class="eyebrow">Practice Set 1 · Problem 3 · FP1.2, FP1.4, FP1.5, FP2.2, FP2.3</span>
+        <h3>Designing a Mach 0.3 wind tunnel, and checking the assumption</h3>
+      </header>
+      <div class="prob-grid">
+        <div class="prob-given">
+          <h4>Given</h4>
+          <ul class="kv">
+            <li><span>Target Mach, test section</span><span>0.3</span></li>
+            <li><span>Day</span><span>standard, 5,000 ft</span></li>
+            <li><span>Test-section diameter</span><span>1 ft</span></li>
+            <li><span>Inlet velocity</span><span>50 ft/s</span></li>
+            <li><span>a (table)</span><span>1,097.1 ft/s</span></li>
+            <li><span>ρ (table)</span><span>0.002048</span></li>
+            <li><span>P (table)</span><span>1,761 lb/ft²</span></li>
+          </ul>
+          <h4>Equations</h4>
+          <div class="eq">M = V/a,&emsp; A<sub>1</sub>V<sub>1</sub> = A<sub>2</sub>V<sub>2</sub></div>
+          <div class="eq">P<sub>1</sub> + ½ρV<sub>1</sub>² = P<sub>2</sub> + ½ρV<sub>2</sub>²</div>
+          <div class="eq">P = ρRT,&emsp; a = √(γRT)</div>
+        </div>
+        <div class="prob-solve">
+          <h4>Solve</h4>
+          <ol class="work">
+            <li>Test-section speed: V<sub>2</sub> = 0.3 × 1,097.1 = <b>329.1 ft/s</b>.</li>
+            <li>Continuity: A<sub>1</sub>/A<sub>2</sub> = V<sub>2</sub>/V<sub>1</sub> = 329.1/50 = 6.583. Area goes with diameter squared, so d<sub>1</sub> = 1 × √6.583 = <b>2.566 ft</b>.</li>
+            <li>Bernoulli, taking the standard-day pressure as the inlet static pressure: P<sub>2</sub> = 1,761 + ½ × 0.002048 × (50² − 329.1²) = 1,761 − 108.4 = <b>1,653 lb/ft²</b>.</li>
+            <li>Temperature the gas law now demands, with density held constant: T<sub>2</sub> = P<sub>2</sub>/(ρR) = 1,652.6/(0.002048 × 1716) = <b>470.2 °R</b>, about 31 °R colder than the 500.9 °R you assumed.</li>
+            <li>Speed of sound there: a = √(1.4 × 1716 × 470.2) = 1,063 ft/s. Mach = 329.1/1,063 = <b>0.310</b>.</li>
+          </ol>
+          <div class="answer"><span class="eyebrow">Answer</span><p>Inlet diameter ≈ <b>2.566 ft</b>, test-section pressure ≈ <b>1,653 lb/ft²</b>, temperature ≈ <b>470 °R</b>, and the Mach number is really about <b>0.31</b>, not 0.30.</p></div>
+          <p class="note">The point of the last part: at Mach 0.3 “temperature and density stay constant” is starting to fail. The air cools as it speeds up, the speed of sound drops, and the Mach number comes out higher than planned. That is why 0.3 is the edge of the incompressible assumption. If you treat 1,761 lb/ft² as the total pressure of still air outside the tunnel, P<sub>2</sub> is 1,650 lb/ft²; either reading is defensible, so state which you used.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="prob">
+      <header class="prob-head">
+        <span class="eyebrow">Physical quantities · lecture application · PQ3, PQ4</span>
+        <h3>Denver’s hottest day: pressure altitude and density altitude</h3>
+        <button type="button" class="btn ghost" data-load="atm:6000:105">Open in the explorer</button>
+      </header>
+      <div class="prob-grid">
+        <div class="prob-given">
+          <h4>Given</h4>
+          <ul class="kv">
+            <li><span>Temperature</span><span>105 °F</span></li>
+            <li><span>Barometric pressure</span><span>24.40 in Hg</span></li>
+            <li><span>Compare with</span><span>standard, 5,000 ft</span></li>
+            <li><span>ρ std at 5,000 ft</span><span>0.002048</span></li>
+          </ul>
+          <h4>Equation</h4>
+          <div class="eq">ρ = P/(RT)</div>
+        </div>
+        <div class="prob-solve">
+          <h4>Solve</h4>
+          <ol class="work">
+            <li>Convert: P = 24.40 × 70.73 = <b>1,726 lb/ft²</b> (29.92 in Hg = 2,116.2 lb/ft²). T = 105 + 459.67 = <b>564.67 °R</b>.</li>
+            <li>Pressure altitude: closest table pressure. 6,000 ft is 1,696 and 5,000 ft is 1,761, so h<sub>P</sub> ≈ <b>6,000 ft</b>.</li>
+            <li>ρ = 1,725.8/(1716 × 564.67) = <b>0.001781 slug/ft³</b>.</li>
+            <li>Against a standard day at 5,000 ft: (0.001781 − 0.002048)/0.002048 = <b>−13.0%</b>.</li>
+            <li>Density altitude: closest table density. 10,000 ft is 0.001756 and 9,000 ft is 0.001811, so h<sub>ρ</sub> ≈ <b>10,000 ft</b>.</li>
+          </ol>
+          <div class="answer"><span class="eyebrow">Answer</span><p>Pressure altitude ≈ <b>6,000 ft</b>, density <b>13% below</b> a standard day at 5,000 ft, density altitude ≈ <b>10,000 ft</b>. The airplanes at a 5,400 ft airport performed as if it were at ten thousand.</p></div>
+          <p class="note">The density falls almost exactly halfway between the 9,000 and 10,000 ft rows, so a slightly different in Hg conversion can tip it to 9,000 ft. Show the comparison you made.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="prob">
+      <header class="prob-head">
+        <span class="eyebrow">Fundamental principles 2 · lecture application · FP2.3</span>
+        <h3>The 80 × 120 ft wind tunnel: inlet area and the breeze at the inlet</h3>
+      </header>
+      <div class="prob-grid">
+        <div class="prob-given">
+          <h4>Given</h4>
+          <ul class="kv">
+            <li><span>Test section</span><span>80 × 120 ft</span></li>
+            <li><span>Test-section speed</span><span>115 mph</span></li>
+            <li><span>Outside air</span><span>61 °F, 30.01 in Hg</span></li>
+            <li><span>Static pressure at inlet</span><span>2,121.2 lb/ft²</span></li>
+          </ul>
+          <h4>Assumptions</h4>
+          <p>Steady, incompressible, inviscid. The still air outside is the total pressure of the flow.</p>
+          <h4>Equations</h4>
+          <div class="eq">ρ = P/(RT),&emsp; P<sub>0</sub> = P + ½ρV²</div>
+          <div class="eq">A<sub>1</sub>V<sub>1</sub> = A<sub>2</sub>V<sub>2</sub></div>
+        </div>
+        <div class="prob-solve">
+          <h4>Solve</h4>
+          <ol class="work">
+            <li>Convert: P<sub>0</sub> = 30.01 × 70.73 = <b>2,122.6 lb/ft²</b>. T = 61 + 459.67 = 520.67 °R. V<sub>2</sub> = 115 × 5,280/3,600 = <b>168.7 ft/s</b>.</li>
+            <li>ρ = 2,122.6/(1716 × 520.67) = <b>0.002376 slug/ft³</b>.</li>
+            <li>Bernoulli from the still air to the inlet: ½ρV<sub>1</sub>² = P<sub>0</sub> − P<sub>1</sub> = 2,122.6 − 2,121.2 = 1.41 lb/ft².</li>
+            <li>V<sub>1</sub> = √(2 × 1.41/0.002376) = <b>34.4 ft/s = 23.5 mph</b>.</li>
+            <li>Continuity: A<sub>1</sub> = A<sub>2</sub>V<sub>2</sub>/V<sub>1</sub> = 9,600 × 168.7/34.4 ≈ <b>47,000 ft²</b>.</li>
+          </ol>
+          <div class="answer"><span class="eyebrow">Answer</span><p>Inlet area ≈ <b>47,000 ft²</b> and you would feel about a <b>23 mph</b> wind standing in front of it. The real inlet is 360 × 130 ft = 46,800 ft².</p></div>
+          <p class="note">A pressure difference of 1.4 out of 2,122 lb/ft² sets the whole answer, so the result moves a lot with rounding. Keep every digit of the pressures.</p>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ======================= 06 DRILL ======================= -->
+<section id="quiz">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">06 · Exam-style drill</span>
+      <h2>Continuity and Bernoulli first, then the rest</h2>
+      <p class="lede">Multiple choice and true or false grade when you choose. Multiple answer grades when you press “Check answer”, and only counts if every option is judged correctly, which is how the exam’s “place an X in all that apply” questions take points off for wrong boxes. After grading, every option shows why it is right or wrong.</p>
+    </div>
+    <div class="drill-bar">
+      <div class="chips" id="quiz-topics" role="group" aria-label="Topic"></div>
+    </div>
+    <div class="drill-bar">
+      <div class="drill-stats"><span id="quiz-score">Correct 0 / 0 answered</span></div>
+      <div class="btnrow">
+        <button type="button" class="btn" id="quiz-mock">12-question mock quiz</button>
+        <button type="button" class="btn ghost" id="quiz-missed" disabled>Retry missed</button>
+        <button type="button" class="btn ghost" id="quiz-reset">Start over</button>
+      </div>
+    </div>
+    <p class="drill-empty" id="quiz-empty" hidden>Nothing to show here. Pick a topic above or start over.</p>
+    <div class="quiz" id="quiz-list"></div>
+  </div>
+</section>
+
+<!-- ======================= 07 NOTETAKER ======================= -->
+<section id="notes">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">07 · Notetaker fill-ins</span>
+      <h2>The blanks in the three fundamentals notetakers</h2>
+      <p class="lede">My reading of each blank from the slide text and speaker notes around it. Ones marked <span class="likely" style="margin-left:0">likely</span> could be worded differently in lecture, so check them against your notes.</p>
+    </div>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Slide</th><th>Blank</th><th>Fill-in</th></tr></thead>
+        <tbody>
+          <tr><td>PQ 9 · Standard units</td><td>Mass (Imperial) — <span class="blank">___</span>; Temperature (SI) — <span class="blank">___</span></td><td><span class="fill">slug</span>; <span class="fill">kelvin (K)</span></td></tr>
+          <tr><td>PQ 11 · The flow field</td><td>We treat air as a <span class="blank">___</span></td><td><span class="fill">continuum</span> <span class="likely">likely</span></td></tr>
+          <tr><td>PQ 11 · The flow field</td><td>Global = properties of the <span class="blank">___</span></td><td><span class="fill">entire flow field</span> <span class="likely">likely</span></td></tr>
+          <tr><td>PQ 11 · The flow field</td><td>Conservation of <span class="blank">___</span> (three times)</td><td><span class="fill">mass</span>, <span class="fill">momentum</span>, <span class="fill">energy</span></td></tr>
+          <tr><td>PQ 12 · Four point properties</td><td>(the four properties)</td><td><span class="fill">pressure, density, temperature, velocity</span></td></tr>
+          <tr><td>PQ 15 · Standard atmosphere</td><td>A baseline atmosphere that can be used for <span class="blank">___</span></td><td><span class="fill">comparison</span> (of performance) <span class="likely">likely</span></td></tr>
+          <tr><td>PQ 16 · Assumptions</td><td>Atmosphere is <span class="blank">___</span> so that the velocity is <span class="blank">___</span> everywhere</td><td><span class="fill">static</span>; <span class="fill">zero</span></td></tr>
+          <tr><td>PQ 16 · Assumptions</td><td>Acceleration of gravity is <span class="blank">___</span></td><td><span class="fill">constant</span></td></tr>
+          <tr><td>PQ 19 · Ideal gas law</td><td>Relates <span class="blank">___</span></td><td><span class="fill">pressure, density and temperature</span>: P = ρRT</td></tr>
+          <tr><td>PQ 20 · Altitudes</td><td>h<sub>P</sub>, h<sub>T</sub>, h<sub>ρ</sub> =</td><td>The altitude on a standard day with the <span class="fill">same pressure</span> / <span class="fill">same temperature</span> / <span class="fill">same density</span> as the current conditions</td></tr>
+          <tr><td>FP1 4 · Mach number</td><td>a ≈ <span class="blank">___</span></td><td><span class="fill">√(γRT)</span></td></tr>
+          <tr><td>FP1 6 · Incompressible</td><td>Flow in which the <span class="blank">___</span> of the fluid elements is assumed to be constant</td><td><span class="fill">density</span></td></tr>
+          <tr><td>FP1 6 · Incompressible</td><td>No air flow is really incompressible, but <span class="blank">___</span></td><td><span class="fill">it is a good approximation at low speed</span> <span class="likely">likely</span></td></tr>
+          <tr><td>FP1 6 · Incompressible</td><td>Approximately <span class="blank">___</span> m/s or <span class="blank">___</span> mph or <span class="blank">___</span> ft/s</td><td><span class="fill">100</span>; <span class="fill">225</span>; <span class="fill">335</span> (Mach 0.3 at sea level) <span class="likely">likely</span></td></tr>
+          <tr><td>FP1 7 · Compressible</td><td>Above Mach 0.3, all flows must account for <span class="blank">___</span></td><td><span class="fill">compressibility</span></td></tr>
+          <tr><td>FP1 7 · Compressible</td><td>Flow in which the <span class="blank">___</span> of the fluid elements can change from point to point</td><td><span class="fill">density</span></td></tr>
+          <tr><td>FP1 7 · Compressible</td><td>Above this Mach number, some <span class="blank">___</span> flow exists on aircraft</td><td><span class="fill">supersonic</span></td></tr>
+          <tr><td>FP1 8 · Transonic</td><td>Mixture of <span class="blank">___</span> and <span class="blank">___</span> flow</td><td><span class="fill">subsonic</span>; <span class="fill">supersonic</span></td></tr>
+          <tr><td>FP1 8 · Transonic</td><td>High <span class="blank">___</span>; unfavourable <span class="blank">___</span> interactions</td><td><span class="fill">drag</span>; <span class="fill">shock</span></td></tr>
+          <tr><td>FP1 8 · Supersonic</td><td><span class="blank">___</span> the flow around aircraft is supersonic</td><td><span class="fill">All</span></td></tr>
+          <tr><td>FP1 9 · Hypersonic</td><td><span class="blank">___</span> and <span class="blank">___</span> effects become very important</td><td><span class="fill">Heating</span>; <span class="fill">ionization</span></td></tr>
+          <tr><td>FP1 11 · Streamline</td><td>A line that is <span class="blank">___</span> to all of the velocity vectors</td><td><span class="fill">instantaneously tangent</span></td></tr>
+          <tr><td>FP1 11 · Field lines</td><td>For <span class="blank">___</span> flow all three lines become equivalent</td><td><span class="fill">steady</span></td></tr>
+          <tr><td>FP1 12 · Steady flow</td><td>Flow in which the <span class="blank">___</span> do not change with time</td><td><span class="fill">flow properties</span></td></tr>
+          <tr><td>FP1 12 · Stream tubes</td><td>Fluid particles <span class="blank">___</span> streamlines</td><td><span class="fill">cannot cross</span></td></tr>
+          <tr><td>FP1 14 · 1-D flow</td><td>Properties are <span class="blank">___</span> across the cross-sectional area, and only vary <span class="blank">___</span> of the flow</td><td><span class="fill">uniform (constant)</span>; <span class="fill">in the direction</span></td></tr>
+          <tr><td>FP1 18 · Continuity</td><td>Applies to both <span class="blank">___</span> and <span class="blank">___</span>, inviscid &amp; viscous flow</td><td><span class="fill">compressible</span>; <span class="fill">incompressible</span></td></tr>
+          <tr><td>FP1 18 · Continuity</td><td>Assumptions: <span class="blank">___</span>, <span class="blank">___</span></td><td><span class="fill">steady</span>; <span class="fill">1-D</span></td></tr>
+          <tr><td>FP1 18 · Continuity</td><td>As area <span class="blank">___</span>, velocity <span class="blank">___</span>!</td><td><span class="fill">decreases</span>; <span class="fill">increases</span> (incompressible only)</td></tr>
+          <tr><td>FP2 14 · Euler’s equation</td><td>(equation)</td><td><span class="fill">dP = −ρV dV</span></td></tr>
+          <tr><td>FP2 15 · Bernoulli</td><td>(equation along a streamline)</td><td><span class="fill">P<sub>1</sub> + ½ρV<sub>1</sub>² = P<sub>2</sub> + ½ρV<sub>2</sub>²</span></td></tr>
+          <tr><td>FP2 16 · Pressures</td><td>Does P<sub>0</sub> = P + ½ρV² apply to incompressible, compressible, or both?</td><td><span class="fill">Incompressible only.</span> The definition q ≡ ½ρV² applies to both.</td></tr>
+          <tr><td>FP2 16 · Pressures</td><td>What type of pressure is in the standard atmosphere tables?</td><td><span class="fill">Static pressure</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 08 CHEAT SHEET ======================= -->
+<section id="reference">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">08 · Cheat sheet</span>
+      <h2>One card per lecture</h2>
+      <p class="lede">The equations are on the equation sheet. The assumptions behind them are not, and that is what the conceptual questions test.</p>
+    </div>
+    <div class="ref-grid">
+      <div class="ref-card">
+        <h3>Physical quantities</h3>
+        <ul>
+          <li>Four point properties: P, ρ, T, V.</li>
+          <li>P = ρRT, absolute temperature. R = 287 J/(kg·K) = 1716 ft·lb/(slug·°R).</li>
+          <li>Sea level: 101,325 Pa, 288 K, 1.225 kg/m³ · 2,116.2 lb/ft², 518.69 °R, 0.002377 slug/ft³.</li>
+          <li>Standard atmosphere: static, globally uniform, constant g, dry. Gas law + hydrostatic equation.</li>
+          <li>Pressure altitude → read P. Density altitude → read ρ. Never assume standard unless told.</li>
+          <li>Density altitude above the field = thinner than standard = worse takeoff and climb.</li>
+          <li>Tables: closest entry, full precision, no interpolation.</li>
+        </ul>
+      </div>
+      <div class="ref-card">
+        <h3>Flow field and regimes</h3>
+        <ul>
+          <li>Streamline: instantaneously tangent to velocity. Nothing crosses it.</li>
+          <li>Pathline: one particle. Streakline: dye from one point. Same as streamlines in steady flow.</li>
+          <li>Steady = no change with time. 1-D = uniform across a section. Incompressible = constant density. Inviscid = no friction.</li>
+          <li>Incompressible &lt; 0.3 · subsonic to ~0.75 · transonic ~0.75–1.2 (mixed flow) · supersonic 1.2–5 · hypersonic &gt; 5.</li>
+          <li>a = √(γRT): depends only on temperature.</li>
+        </ul>
+      </div>
+      <div class="ref-card">
+        <h3>Continuity</h3>
+        <ul>
+          <li>Conservation of mass. ṁ = ρAV is the same at every station.</li>
+          <li>Needs: steady, 1-D. Nothing else.</li>
+          <li>Works for compressible or incompressible, viscous or inviscid.</li>
+          <li>Incompressible: A<sub>1</sub>V<sub>1</sub> = A<sub>2</sub>V<sub>2</sub>. Smaller area, faster flow.</li>
+          <li>Square a diameter ratio to get an area ratio.</li>
+        </ul>
+      </div>
+      <div class="ref-card">
+        <h3>Bernoulli</h3>
+        <ul>
+          <li>Conservation of momentum (F = ma). Total pressure is constant.</li>
+          <li>Needs: incompressible, inviscid, steady, along a streamline.</li>
+          <li>Not inside a boundary layer, not in separated flow, not above Mach 0.3.</li>
+          <li>P<sub>0</sub> = P + q, q = ½ρV². Static is what a surface feels and what the table lists.</li>
+          <li>Stagnation point: V = 0, all dynamic became static, P = P<sub>0</sub>.</li>
+          <li>Only two ways air acts on a body: pressure and shear.</li>
+          <li>Inviscid theory: zero drag (d’Alembert), but not zero lift.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Sources: ASEN 2502 notetakers for Physical Quantities of Aerodynamics, Fundamental Principles 1 and Fundamental Principles 2, with the learning objectives (PQ, FP1, FP2) quoted from them; Practice Set 1, problems 1–3; the ASEN 2502 Aero Equation Sheet v2.0 and the standard atmosphere tables in the Supplemental Data Package. Worked answers are mine, not the posted solutions: check them against those.</p>
+  </div>
+</footer>
+
+<script src="js/util.js"></script>
+<script src="js/aero/data.js"></script>
+<script src="js/fund/lab.js"></script>
+<script src="js/drill.js"></script>
+<script src="js/fund/quiz.js"></script>
+</body>
+</html>

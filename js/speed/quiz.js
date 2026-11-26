@@ -530,5 +530,5 @@
     { t: 'mix', hot: 'wingbox', q: 'Click on the part that takes the pressure loads of the air directly.', o: hot('skin'), why: 'The skin is what the air touches; it passes those loads to the stringers and ribs.' },
   ];
 
-  ASL.drill({ Q, TOPICS, html: S.html, figures: { wingbox, engine: () => S.engineSVG(false) }, mockSize: 12 });
+  ASL.drill({ name: 'speed', Q, TOPICS, html: S.html, figures: { wingbox, engine: () => S.engineSVG(false) }, mockSize: 12 });
 })();

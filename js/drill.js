@@ -13,6 +13,9 @@
   'use strict';
   const ASL = (window.ASL = window.ASL || {});
   ASL.drill = function (cfg) {
+    // Collect mode (the Final Review page): each lab's bank registers itself instead of rendering, and
+    // js/final/final.js merges them into one drill. cfg.name says which lab a bank belongs to.
+    if (Array.isArray(ASL.collect)) { ASL.collect.push(cfg); return; }
     const { Q, TOPICS } = cfg, f = cfg.html || ((t) => t), figures = cfg.figures || {}, mockSize = cfg.mockSize || 12;
     const $ = (id) => document.getElementById(id);
     const list = $('quiz-list');

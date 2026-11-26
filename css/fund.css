@@ -1,0 +1,50 @@
+/* Fundamentals Lab and Final Review — load after styles.css, perf.css, range.css and speed.css (reuses their
+   components). Color roles carried over: blue = static pressure, orange = dynamic pressure, green = OK,
+   red = an assumption that no longer holds. The accent (teal) marks the probe and selections. */
+:root {
+  --accent: #0a756f;
+  --accent-ink: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --accent: #5fd3c9; --accent-ink: #08201e; }
+}
+:root[data-theme="dark"] { --accent: #5fd3c9; --accent-ink: #08201e; }
+
+.readout.acc .v { color: var(--accent); }
+.c-static { color: var(--ind); font-weight: 700; } .c-dyn { color: var(--par); font-weight: 700; }
+.yes { color: var(--stable); font-weight: 700; } .no { color: var(--unstable); font-weight: 700; }
+
+/* side-by-side comparison tables */
+.vs { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+.vs th, .vs td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.vs thead th { font-family: var(--font-mono); font-size: 0.7rem; font-weight: 400; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
+.vs tbody th { font-weight: 400; color: var(--ink-2); white-space: nowrap; }
+.vs tr:last-child td, .vs tr:last-child th { border-bottom: 0; }
+@media (max-width: 560px) { .vs tbody th { white-space: normal; } .vs { font-size: 0.86rem; } .vs th, .vs td { padding: 7px 6px; } }
+
+/* drag-polar hot-spot figure (Final Review) */
+.pol .ax { fill: none; stroke: var(--ink-2); stroke-width: 1.5; }
+.pol .solid { fill: none; stroke: var(--ink); stroke-width: 2.6; }
+.pol .dash { fill: none; stroke: var(--ink); stroke-width: 2; stroke-dasharray: 7 5; }
+.pol .dot { fill: none; stroke: var(--ink-3); stroke-width: 1.5; stroke-dasharray: 2 4; }
+.pol text { font-family: var(--font-mono); font-size: 11px; fill: var(--ink-2); }
+.pol .regl { font-weight: 700; fill: var(--ink); pointer-events: none; }
+.pol .reg { fill: color-mix(in srgb, var(--ink-3) 18%, var(--surface)); stroke: var(--ink-3); stroke-width: 1; }
+.pol .reg:not(.graded):hover, .pol .reg:not(.graded):focus-visible { fill: color-mix(in srgb, var(--accent) 34%, var(--surface)); outline: none; }
+.pol .reg.right { fill: color-mix(in srgb, var(--stable) 60%, var(--surface)); }
+.pol .reg.wrong { fill: color-mix(in srgb, var(--unstable) 55%, var(--surface)); }
+
+/* Final Review: the "fix list" from Exam 1 */
+.fix { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 16px; }
+.fix > div { background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--radius); padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.fix .eyebrow { color: var(--ink-3); }
+.fix b.rule { font-family: var(--font-display); font-size: 1rem; }
+.fix p { font-size: 0.92rem; color: var(--ink-2); }
+.plan { counter-reset: step; list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 10px; }
+.plan li { counter-increment: step; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 10px; align-items: start; }
+.plan li::before { content: counter(step); width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--accent-ink); font-family: var(--font-mono); font-weight: 700; font-size: 0.86rem; }
+.lablinks { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 14px; }
+.lablinks a { display: block; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--ink); text-decoration: none; }
+.lablinks a:hover, .lablinks a:focus-visible { border-color: var(--accent); }
+.lablinks a b { display: block; font-family: var(--font-display); }
+.lablinks a span { font-size: 0.86rem; color: var(--ink-2); }

@@ -338,5 +338,5 @@
     ], why: 'Moving along He lines is free and fast. Crossing them takes time: Δt = ΔHe/P_s.' },
   ];
 
-  window.ASL.drill({ Q, TOPICS, html: R.html });
+  window.ASL.drill({ name: 'range', Q, TOPICS, html: R.html });
 })();

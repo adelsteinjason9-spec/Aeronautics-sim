@@ -1,7 +1,16 @@
 # ASEN 2502 interactive labs
 
-Five interactive explainers for an intro to aeronautics course (ASEN 2502), linked from each other's top nav:
+Six interactive explainers and a cumulative review page for an intro to aeronautics course (ASEN 2502),
+linked from each other's top nav:
 
+- **Final Review** (`final.html`): one mixed mock-final drill that merges every lab's question bank
+  (about 250 questions in eight topics, in the exam's formats), a short list of the concepts missed on
+  Exam 1, and a study plan. Banks register themselves through `ASL.drill`'s collect mode
+  (`js/final/collect.js`, merged by `js/final/final.js`); `js/final/bank.js` adds the lift and drag,
+  stability, and performance and structures questions.
+- **Fundamentals Lab** (`fund.html`): point properties and units, the standard atmosphere and density
+  altitude, flow-field definitions and regimes, continuity and Bernoulli with a stream-tube explorer,
+  Practice Set 1 problems 1–3 and the lecture examples solved, and a 66-question exam-style drill.
 - **Stability Lab** (`index.html`): static and dynamic aircraft stability, with a focus on
   lateral-directional (roll/yaw) behavior, plus longitudinal trim.
 - **Lift & Drag Lab** (`aero.html`): aerodynamic forces and coefficients, boundary layers,
@@ -17,7 +26,7 @@ Five interactive explainers for an intro to aeronautics course (ASEN 2502), link
   and wings, area ruling, the aerodynamic-center shift, takeoff and landing performance,
   high-lift devices, propulsion fundamentals, and an 87-question exam-style drill.
 
-Open any of the five files in a modern browser. There is no build step and no dependencies
+Open any of the seven pages in a modern browser. There is no build step and no dependencies
 (fonts load from Google Fonts when online and fall back to system fonts offline).
 
 ## Stability Lab
