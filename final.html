@@ -21,6 +21,7 @@
     <span class="brand">Final Review</span>
     <div class="navlinks">
       <a href="#quiz">Mock final</a>
+      <a href="#workouts">Workout practice</a>
       <a href="#fix">Exam 1 fix list</a>
       <a href="#labs">The six labs</a>
     </div>
@@ -55,7 +56,7 @@
         <li><div><b>Take a 30-question mock cold.</b> About 25 minutes. Do not study first: the point is to find out what you do not know.</div></li>
         <li><div><b>Read the reasons on every miss,</b> then press “Retry missed”.</div></li>
         <li><div><b>Drill only your two weakest topics</b> using the topic chips. Open that lab’s section only if the reasons are not enough.</div></li>
-        <li><div><b>Do one worked problem per type</b> from the labs with just the equation sheet. If these already go well for you, one each is enough.</div></li>
+        <li><div><b>Do the <a href="#workouts">workout practice</a></b> with only the equation sheet and the data package: every short one, and at least one long one written out in full.</div></li>
         <li><div><b>The day before:</b> another mock, then the cheat sheet at the bottom of each lab.</div></li>
       </ol>
       <p class="hint">If you only have one hour: steps 1 and 2.</p>
@@ -87,11 +88,38 @@
   </div>
 </section>
 
-<!-- ======================= 02 EXAM 1 FIX LIST ======================= -->
+<!-- ======================= 02 WORKOUT PRACTICE ======================= -->
+<section id="workouts">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">02 · Workout practice</span>
+      <h2>Short and long workouts, exam style</h2>
+      <p class="lede">On Exam 1 the 15 concept questions were 30 of the 50 points. The other 20 were calculation: two short workouts at 2 points each, and one long workout worth 16. Type your answer, press Check, and open the worked solution only after you have committed to a number.</p>
+    </div>
+    <div class="sec-grid">
+      <div class="callout">
+        <span class="eyebrow">Short workouts: answer only</span>
+        <p>No work is graded and there is no partial credit, so one slipped conversion costs the whole question. Convert every given to ft/s, °R, lb/ft² or SI base units before anything else. Give four significant figures, in the units asked.</p>
+      </div>
+      <div class="callout warn">
+        <span class="eyebrow">Long workouts: the method is graded</span>
+        <p>A correct number with no work shown earns zero. Write givens (and a sketch if it helps), what to find, assumptions, and conversions. Then write each equation solved for the unknown before you put numbers in. For table data use the closest entry at full precision, with no interpolating.</p>
+      </div>
+    </div>
+    <p class="drill-stats" id="wk-score" style="margin-top:18px"></p>
+    <h3 class="sub-h">Short workouts</h3>
+    <div class="wk-list" id="wk-short"></div>
+    <h3 class="sub-h">Long workouts</h3>
+    <div class="wk-list" id="wk-long"></div>
+    <p class="hint" style="margin-top:14px">An answer counts as correct within 0.6%, which allows for a slightly different conversion factor. More of each type, fully worked: Practice Set 1 in the <a href="fund.html#problems">Fundamentals</a>, <a href="aero.html#problems">Lift &amp; Drag</a> and <a href="index.html#problems">Stability</a> labs, and Practice Set 2 in the <a href="range.html">Range &amp; Climb Lab</a>.</p>
+  </div>
+</section>
+
+<!-- ======================= 03 EXAM 1 FIX LIST ======================= -->
 <section id="fix">
   <div class="wrap">
     <div class="sec-head">
-      <span class="sec-num">02 · Exam 1 fix list</span>
+      <span class="sec-num">03 · Exam 1 fix list</span>
       <h2>Eight ideas from Exam 1 that are easy to get wrong</h2>
       <p class="lede">Eight conceptual ideas from the first exam’s topics that are commonly missed. The answers are worked out from the notetakers, not from an official key. Each one is in the mock bank in reworded form.</p>
     </div>
@@ -116,7 +144,7 @@
 <section id="labs">
   <div class="wrap">
     <div class="sec-head">
-      <span class="sec-num">03 · Where everything lives</span>
+      <span class="sec-num">04 · Where everything lives</span>
       <h2>The six labs, in course order</h2>
       <p class="lede">Each has interactive explorers, worked problems laid out as given, equations, solve, answer, its own drill, and a cheat sheet at the bottom.</p>
     </div>
@@ -151,5 +179,6 @@
 <script src="js/speed/quiz.js"></script>
 <script src="js/final/bank.js"></script>
 <script src="js/final/final.js"></script>
+<script src="js/final/workout.js"></script>
 </body>
 </html>

@@ -34,6 +34,24 @@
 .pol .reg.right { fill: color-mix(in srgb, var(--stable) 60%, var(--surface)); }
 .pol .reg.wrong { fill: color-mix(in srgb, var(--unstable) 55%, var(--surface)); }
 
+/* Final Review: workout practice (type an answer, check it, reveal the solution) */
+.wk-list { display: grid; gap: 16px; }
+.wk { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; display: grid; gap: 10px; min-width: 0; }
+.wk-head .eyebrow { color: var(--ink-3); }
+.wk h3 { margin: 0; }
+.wk-part { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 14px; align-items: center; padding-top: 10px; border-top: 1px dashed var(--line); }
+.wk-part label { font-weight: 700; }
+.wk-ans { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.wk-ans input { width: 9.5em; max-width: 100%; font: inherit; font-family: var(--font-mono); padding: 7px 9px; border: 1.5px solid var(--line); border-radius: 6px; background: var(--surface-2); color: var(--ink); }
+.wk-ans input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.wk-ans .unit { font-family: var(--font-mono); font-size: 0.84rem; color: var(--ink-2); min-width: 3.2em; }
+.wk-fb { grid-column: 1 / -1; font-size: 0.92rem; }
+.wk-fb:empty { display: none; }
+.wk-fb.ok { color: var(--stable); } .wk-fb.near { color: var(--marginal); } .wk-fb.no { color: var(--unstable); }
+.wk-sol { border-left: 3px solid var(--accent); padding: 2px 0 2px 14px; }
+.wk-sol ol { margin: 6px 0 0; padding-left: 1.3em; display: grid; gap: 5px; }
+@media (max-width: 560px) { .wk-part { grid-template-columns: minmax(0, 1fr); } .wk { padding: 14px; } }
+
 /* Final Review: the "fix list" from Exam 1 */
 .fix { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 16px; }
 .fix > div { background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--radius); padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }

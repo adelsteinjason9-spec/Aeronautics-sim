@@ -5,7 +5,8 @@ linked from each other's top nav:
 
 - **Final Review** (`final.html`): one mixed mock-final drill that merges every lab's question bank
   (about 250 questions in eight topics, in the exam's formats), a short list of the concepts missed on
-  Exam 1, and a study plan. Banks register themselves through `ASL.drill`'s collect mode
+  Exam 1, a study plan, and exam-style workout practice (ten short and three long calculation problems
+  with typed answers checked to 0.6% and hidden worked solutions, `js/final/workout.js`). Banks register themselves through `ASL.drill`'s collect mode
   (`js/final/collect.js`, merged by `js/final/final.js`); `js/final/bank.js` adds the lift and drag,
   stability, and performance and structures questions.
 - **Fundamentals Lab** (`fund.html`): point properties and units, the standard atmosphere and density
