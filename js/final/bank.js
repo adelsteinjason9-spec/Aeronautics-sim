@@ -24,6 +24,24 @@
       <path class="dash" d="M190 232h34"/><text x="230" y="236">profile drag</text>
     </svg>`;
   }
+  /* Four small power-against-velocity plots to choose between: A flat, B rising from the origin, C falling, D U-shaped. */
+  function pplots() {
+    const panel = (id, x, y, curve) => `<g class="hs pl" data-part="${id}"><rect class="bg" x="${x}" y="${y}" width="195" height="135" rx="5"/>
+      <path class="ax" d="M${x + 32} ${y + 16}V${y + 110}H${x + 180}"/><text x="${x + 22}" y="${y + 26}" text-anchor="end">P</text><text x="${x + 178}" y="${y + 126}" text-anchor="end">V</text>
+      <text class="regl" x="${x + 12}" y="${y + 126}">${id}</text><path class="dash" d="${curve(x, y)}"/></g>`;
+    return `<svg class="pol" viewBox="0 0 420 300" role="img" aria-label="Four plots of power against velocity. A is a horizontal line. B is a straight line rising from the origin. C is a straight line falling as velocity increases. D is a U-shaped curve that falls to a minimum and then rises steeply">
+      ${panel('A', 10, 10, (x, y) => `M${x + 32} ${y + 52}H${x + 168}`)}
+      ${panel('B', 215, 10, (x, y) => `M${x + 32} ${y + 110}L${x + 168} ${y + 28}`)}
+      ${panel('C', 10, 155, (x, y) => `M${x + 32} ${y + 36}L${x + 168} ${y + 98}`)}
+      ${panel('D', 215, 155, (x, y) => `M${x + 34} ${y + 58}Q${x + 96} ${y + 132} ${x + 168} ${y + 22}`)}
+    </svg>`;
+  }
+  const PA = 'A horizontal line: power that does not change with speed. That is a propeller airplane’s power available in this course’s model, P_A = ηP_shaft(ρ/ρ_SL).';
+  const PB = 'A straight line from the origin: power growing in proportion to speed. That is a jet’s power available, P_A = T_{A}V with constant thrust.';
+  const PC = 'Power falling as speed rises. None of this course’s available or required curves looks like this. A propeller’s thrust available falls with speed, but that is thrust, not power.';
+  const PD = 'A U-shaped curve: high at low speed (drag due to lift), a minimum, then a steep rise (parasite power goes with V³). That is power required.';
+  const plot = (id) => [['Plot A', id === 'A' ? 1 : 0, PA, 'A'], ['Plot B', id === 'B' ? 1 : 0, PB, 'B'], ['Plot C', id === 'C' ? 1 : 0, PC, 'C'], ['Plot D', id === 'D' ? 1 : 0, PD, 'D']];
+
   const region = (id, whyA, whyB, whyC) => [['Region A', id === 'A' ? 1 : 0, whyA, 'A'], ['Region B', id === 'B' ? 1 : 0, whyB, 'B'], ['Region C', id === 'C' ? 1 : 0, whyC, 'C']];
   const RA = 'A is the profile drag at zero lift: skin friction plus pressure drag, the same at every C_L.';
   const RB = 'B is the extra profile drag that appears as the angle of attack rises and the boundary layer thickens and starts to separate. It is still a 2-D, viscous effect.';
@@ -239,6 +257,15 @@
       ['Both have constant thrust with speed', 0, 'A prop’s thrust falls as speed rises, since T = P/V.'],
       ['Neither changes with altitude', 0, 'Both fall with density.'],
     ], why: 'Jets are thrust producers, props are power producers.' },
+    { t: 'perf', hot: 'pplots', q: 'Click the plot that represents the power available curve for a propeller-driven airplane.', o: plot('A'), why: 'Available curves come from the engine and are simple: flat power for a prop, flat thrust for a jet. The U-shaped curve is always a required curve, which comes from drag.' },
+    { t: 'perf', hot: 'pplots', q: 'Click the plot that represents the power available curve for a jet.', o: plot('B'), why: 'A jet’s thrust available is flat, so its power available, thrust × velocity, is a straight line through the origin.' },
+    { t: 'perf', hot: 'pplots', q: 'Click the plot that represents the power required curve.', o: plot('D'), why: 'Required = drag × velocity, so it has the U shape. Rate of climb is the gap between the available curve and this one.' },
+    { t: 'range', q: 'A jet loiters at its maximum-endurance speed for 14 hours. How should you find the fuel it burns?', o: [
+      ['Solve the endurance equation for the final weight W_2, then subtract it from W_1', 1, 'E = (1/c_t)(C_L/C_D) ln(W_1/W_2), so W_2 = W_1 e^{−E c_t (C_D/C_L)}. This accounts for the airplane getting lighter.'],
+      ['Multiply the fuel flow at the start by 14 hours', 0, 'That overestimates, by about 15% on a flight this long. Drag, thrust and fuel flow all fall as fuel burns off. It is only fair for a short time.'],
+      ['Multiply c_t by 14 hours', 0, 'c_t is fuel flow per pound of thrust, so this leaves the thrust out and does not even have units of weight.'],
+      ['Multiply c_t by the thrust available and by 14 hours', 0, 'In cruise the engines are throttled back to thrust required (the drag), not thrust available.'],
+    ], why: 'If the time is long enough for the weight to change noticeably, use the endurance (or range) equation and solve it for W_2.' },
     { t: 'perf', q: 'Compared with propeller engines, jet engines have', o: [
       ['higher specific thrust and higher fuel consumption', 1, 'They move less air and speed it up a lot.'],
       ['higher specific thrust and lower fuel consumption', 0, 'The two rise together.'],
@@ -300,5 +327,5 @@
     ], why: 'The 787 is about half composite by weight for the first three reasons.' },
   ];
 
-  ASL.drill({ name: 'final', Q, TOPICS, html: F.html, figures: { polar } });
+  ASL.drill({ name: 'final', Q, TOPICS, html: F.html, figures: { polar, pplots } });
 })();
