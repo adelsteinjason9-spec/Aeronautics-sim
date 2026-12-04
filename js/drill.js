@@ -118,7 +118,54 @@
       stats.textContent = txt;
       btnMissed.disabled = missed.length === 0;
       btnMissed.textContent = missed.length ? `Retry the ${missed.length} missed` : 'Retry missed';
+      report(idx, done);
     }
+
+    /* ---- results: a per-topic breakdown and a plain-text summary to paste into a chat or notes.
+       Optional elements: quiz-breakdown, quiz-copy, quiz-copy-last, quiz-copy-msg, quiz-export (a textarea).
+       The last finished mock quiz is kept in this browser only, so it survives a reload. ---- */
+    const brk = $('quiz-breakdown'), btnCopy = $('quiz-copy'), btnLast = $('quiz-copy-last'), copyMsg = $('quiz-copy-msg'), exportEl = $('quiz-export');
+    const plain = (h) => { const d = document.createElement('div'); d.innerHTML = f(String(h)); return d.textContent.replace(/\s+/g, ' ').trim(); };
+    const clip = (s, n) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
+    const KEY = 'asl-drill-last-mock:' + location.pathname;
+    const store = {
+      get() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } },
+      set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) { /* storage unavailable: the summary just is not kept */ } },
+    };
+    function summary() {
+      const idx = all.filter(inView), done = idx.filter((i) => state[i].done), ok = done.filter((i) => state[i].ok);
+      const mode = subset ? (subsetName === 'mock' ? `mock quiz, ${idx.length} questions` : 'retry of missed questions') : topic === 'all' ? 'all topics' : `topic: ${plain(TOPICS[topic])}`;
+      const lines = [`${document.title} results (${mode})`, `Score: ${ok.length}/${done.length} answered${done.length < idx.length ? `, ${idx.length - done.length} not answered` : ''}`];
+      const per = Object.keys(TOPICS).map((t) => { const d = done.filter((i) => Q[i].t === t); return d.length ? `${plain(TOPICS[t])} ${d.filter((i) => state[i].ok).length}/${d.length}` : ''; }).filter(Boolean);
+      if (per.length) lines.push('By topic: ' + per.join('; '));
+      const missed = done.filter((i) => !state[i].ok);
+      if (missed.length) lines.push('Missed:');
+      missed.forEach((i, n) => {
+        const x = Q[i], s = state[i];
+        const chose = x.o.filter((_, j) => s.sel.has(j)).map((o) => clip(plain(o[0]), 70)).join(' / ') || '(nothing selected)';
+        const right = x.o.filter((o) => o[1]).map((o) => clip(plain(o[0]), 70)).join(' / ');
+        lines.push(`${n + 1}. [${plain(TOPICS[x.t])} · ${KIND(x).split(' ·')[0]}] ${clip(plain(x.q), 150)} | Chose: ${chose} | Correct: ${right}`);
+      });
+      return lines.join('\n');
+    }
+    function showExport(text) {
+      if (!exportEl) return;
+      exportEl.hidden = false; exportEl.value = text; exportEl.focus(); exportEl.select();
+      const say = (copied) => { if (copyMsg) copyMsg.textContent = copied ? 'Copied. Paste it into your chat or notes.' : 'Select all of the text below and copy it.'; };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => say(true), () => say(false)); else say(false);
+    }
+    function report(idx, done) {
+      if (brk) brk.innerHTML = Object.keys(TOPICS).map((t) => {
+        const d = done.filter((i) => Q[i].t === t); if (!d.length) return '';
+        const r = d.filter((i) => state[i].ok).length;
+        return `<span class="${r / d.length < 0.6 ? 'low' : ''}">${f(TOPICS[t])} ${r}/${d.length}</span>`;
+      }).join('');
+      if (btnCopy) btnCopy.disabled = done.length === 0;
+      if (subset && subsetName === 'mock' && done.length && done.length === idx.length) store.set({ when: Date.now(), text: summary() });
+      if (btnLast) { const last = store.get(); btnLast.hidden = !last; if (last) btnLast.textContent = `Copy my last finished mock (${new Date(last.when).toLocaleDateString()})`; }
+    }
+    if (btnCopy) btnCopy.addEventListener('click', () => showExport(summary()));
+    if (btnLast) btnLast.addEventListener('click', () => { const last = store.get(); if (last) showExport(last.text); });
     btnMissed.addEventListener('click', () => {
       const missed = all.filter((i) => state[i].done && !state[i].ok);
       if (!missed.length) return;

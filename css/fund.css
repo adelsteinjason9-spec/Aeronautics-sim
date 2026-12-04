@@ -34,6 +34,12 @@
 .pol .reg.right { fill: color-mix(in srgb, var(--stable) 60%, var(--surface)); }
 .pol .reg.wrong { fill: color-mix(in srgb, var(--unstable) 55%, var(--surface)); }
 
+/* drill results: per-topic breakdown and the text export */
+.breakdown { display: flex; flex-wrap: wrap; gap: 6px; font-family: var(--font-mono); font-size: 0.76rem; min-width: 0; }
+.breakdown span { padding: 4px 9px; border-radius: 999px; background: var(--surface-2); color: var(--ink-2); white-space: nowrap; }
+.breakdown span.low { color: var(--unstable); background: color-mix(in srgb, var(--unstable) 10%, var(--surface)); font-weight: 700; }
+.export { width: 100%; margin-top: 8px; font-family: var(--font-mono); font-size: 0.78rem; line-height: 1.45; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); color: var(--ink); resize: vertical; }
+
 /* four-plot hot spot: each small plot is one clickable part */
 .pol .pl .bg { fill: color-mix(in srgb, var(--ink-3) 9%, var(--surface)); stroke: var(--ink-3); stroke-width: 1; }
 .pol .pl:not(.graded):hover .bg, .pol .pl:not(.graded):focus-visible .bg { fill: color-mix(in srgb, var(--accent) 26%, var(--surface)); }

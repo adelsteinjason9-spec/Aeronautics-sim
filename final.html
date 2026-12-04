@@ -83,6 +83,15 @@
         <button type="button" class="btn ghost" id="quiz-reset">Start over</button>
       </div>
     </div>
+    <div class="drill-bar">
+      <div class="breakdown" id="quiz-breakdown" aria-live="polite"></div>
+      <div class="btnrow">
+        <button type="button" class="btn ghost" id="quiz-copy" disabled>Copy my results</button>
+        <button type="button" class="btn ghost" id="quiz-copy-last" hidden></button>
+      </div>
+    </div>
+    <p class="hint" id="quiz-copy-msg" aria-live="polite">“Copy my results” makes a short text summary: your score by topic and each question you missed, with what you chose and what was correct. Copy it before you press “Retry missed”, which clears those answers. Nothing leaves this page unless you paste it somewhere.</p>
+    <textarea id="quiz-export" class="export" readonly hidden rows="8" aria-label="Results summary"></textarea>
     <p class="drill-empty" id="quiz-empty" hidden>Nothing to show here. Pick a topic above or start over.</p>
     <div class="quiz" id="quiz-list"></div>
   </div>
