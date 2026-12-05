@@ -100,6 +100,7 @@ table.data.center td, table.data.center th { text-align: left; }
 .q .qfoot .hint { flex: 1 1 200px; }
 .q.done-ok { border-left: 4px solid var(--stable); }
 .q.done-bad { border-left: 4px solid var(--unstable); }
+.q.done-part { border-left: 4px solid var(--marginal); }
 .q[hidden] { display: none; }
 .drill-empty { color: var(--ink-2); font-size: 0.95rem; }
 

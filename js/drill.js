@@ -35,6 +35,9 @@
     const saveProg = () => { try { localStorage.setItem(PKEY, JSON.stringify(prog)); } catch (e) { /* storage unavailable: progress lasts for this visit only */ } };
     const record = (i, ok) => { const p = prog[qid[i]] || [0, 0, 0]; p[0]++; if (ok) p[1]++; p[2] = ok ? 1 : 0; prog[qid[i]] = p; saveProg(); progress(); };
     const need = (i) => { const p = prog[qid[i]]; return !p ? 2 : p[2] ? 0 : 1; }; // 2 never seen, 1 last answer wrong, 0 last answer right
+    // points: every question is worth 1; select-all questions can earn part of it (see grade)
+    const pts = (v) => String(+v.toFixed(2));
+    const credit = (ids) => ids.reduce((a, i) => a + (state[i].credit || 0), 0);
     const KIND = (x) => (x.hot ? 'Hot spot' : x.multi ? 'Multiple answer · select all that apply' : x.tf ? 'True or false' : 'Multiple choice');
 
     const count = (t) => Q.filter((x) => t === 'all' || x.t === t).length;
@@ -54,18 +57,19 @@
         <div class="qt">${f(x.q)}</div>
         ${x.hot ? `<div class="hotfig" role="group" aria-label="Figure: click the part that answers the question">${figures[x.hot]()}</div><p class="hint hot-hint">Click the part itself in the figure. Each part highlights as you point at it.</p>` : ''}
         <div class="opts" role="${x.multi ? 'group' : 'radiogroup'}"${x.hot ? ' hidden' : ''}>${s.order.map(optBtn).join('')}</div>
-        ${x.multi ? '<div class="qfoot"><button type="button" class="btn check">Check answer</button><span class="hint">There may be one correct option, several, or all of them. Credit needs every option judged correctly.</span></div>' : ''}
+        ${x.multi ? '<div class="qfoot"><button type="button" class="btn check">Check answer</button><span class="hint">Scored like the exam: partial credit for each correct box, and each wrong box counts negative. There may be one correct option, several, or all of them.</span></div>' : ''}
         <div class="why" hidden></div>`;
       const opts = [...el.querySelectorAll('.opt')], why = el.querySelector('.why');
       const parts = x.hot ? [...el.querySelectorAll('.hotfig [data-part]')] : [];
       const partIdx = (p) => x.o.findIndex((o) => o[3] === p.dataset.part);
       const grade = () => {
         s.done = true;
-        let right = 0;
+        let right = 0, hits = 0, slips = 0;
         for (const b of opts) {
           const j = +b.dataset.j, [, good, reason] = x.o[j], picked = s.sel.has(j), ow = b.querySelector('.ow'), mk = b.querySelector('.mark');
           b.disabled = true;
           if (!!good === picked) right++;
+          if (picked) { if (good) hits++; else slips++; }
           let label;
           if (good && picked) { b.classList.add('right'); mk.textContent = '✓'; label = x.hot ? 'Correct part' : 'Correct'; }
           else if (good && !picked) { b.classList.add(x.multi ? 'missed' : 'right'); mk.textContent = '✓'; label = x.multi ? 'Should be selected' : x.hot ? 'The answer' : 'Correct answer'; }
@@ -78,9 +82,14 @@
           for (const p of parts) { const j = partIdx(p); p.classList.add('graded'); if (x.o[j] && x.o[j][1]) p.classList.add('right'); else if (s.sel.has(j)) p.classList.add('wrong'); p.removeAttribute('tabindex'); }
         }
         s.ok = right === x.o.length;
+        // "Select all that apply" is scored the way the exams state it: partial credit, and incorrect answers
+        // count negative. Each correct box is worth an equal share of the question, each wrong box takes one
+        // share away, and the question cannot go below zero. Every other format is all or nothing.
+        s.credit = x.multi ? Math.max(0, (hits - slips) / nOk) : s.ok ? 1 : 0;
         record(i, s.ok);
-        el.classList.add(s.ok ? 'done-ok' : 'done-bad');
-        const head = s.ok ? '<b class="c-stable">Correct.</b>' : x.multi ? `<b class="c-unstable">Not quite:</b> ${right} of ${x.o.length} options judged correctly (${nOk} ${nOk === 1 ? 'is' : 'are'} true).` : '<b class="c-unstable">Not quite.</b>';
+        el.classList.add(s.ok ? 'done-ok' : s.credit > 0 ? 'done-part' : 'done-bad');
+        const multiHead = () => `<b class="${s.credit > 0 ? 'c-marginal' : 'c-unstable'}">${s.credit > 0 ? 'Partial credit' : 'No credit'}: ${pts(s.credit)} of 1 point.</b> You marked ${hits} of the ${nOk} correct ${nOk === 1 ? 'box' : 'boxes'}${slips ? ` and ${slips} wrong ${slips === 1 ? 'one' : 'ones'}. Each wrong box cancels a right one` : ''}.`;
+        const head = s.ok ? '<b class="c-stable">Correct.</b>' : x.multi ? multiHead() : '<b class="c-unstable">Not quite.</b>';
         why.hidden = false; why.innerHTML = `${head} ${f(x.why)}`;
         const foot = el.querySelector('.qfoot'); if (foot) foot.hidden = true;
         score();
@@ -121,11 +130,11 @@
       score();
     }
     function score() {
-      const idx = all.filter(inView), done = idx.filter((i) => state[i].done), ok = done.filter((i) => state[i].ok);
+      const idx = all.filter(inView), done = idx.filter((i) => state[i].done), got = credit(done);
       const missed = all.filter((i) => state[i].done && !state[i].ok);
       const where = subset ? (subsetName === 'mock' ? ' in this mock quiz' : subsetName === 'focus' ? ' in this set' : ' in this retry') : topic === 'all' ? '' : ' in this topic';
-      let txt = `Correct ${ok.length} / ${done.length} answered · ${idx.length - done.length} left${where}`;
-      if (subset && subsetName === 'mock' && done.length === idx.length) txt = `Mock quiz finished: ${ok.length} / ${idx.length} (${Math.round((100 * ok.length) / idx.length)}%)`;
+      let txt = `Score ${pts(got)} / ${done.length} answered · ${idx.length - done.length} left${where}`;
+      if (subset && subsetName === 'mock' && done.length === idx.length) txt = `Mock quiz finished: ${pts(got)} / ${idx.length} points (${Math.round((100 * got) / idx.length)}%)`;
       stats.textContent = txt;
       btnMissed.disabled = missed.length === 0;
       btnMissed.textContent = missed.length ? `Retry the ${missed.length} missed` : 'Retry missed';
@@ -144,10 +153,10 @@
       set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) { /* storage unavailable: the summary just is not kept */ } },
     };
     function summary() {
-      const idx = all.filter(inView), done = idx.filter((i) => state[i].done), ok = done.filter((i) => state[i].ok);
+      const idx = all.filter(inView), done = idx.filter((i) => state[i].done);
       const mode = subset ? (subsetName === 'mock' ? `mock quiz, ${idx.length} questions` : subsetName === 'focus' ? `focused set, ${idx.length} questions` : 'retry of missed questions') : topic === 'all' ? 'all topics' : `topic: ${plain(TOPICS[topic])}`;
-      const lines = [`${document.title} results (${mode})`, `Score: ${ok.length}/${done.length} answered${done.length < idx.length ? `, ${idx.length - done.length} not answered` : ''}`];
-      const per = Object.keys(TOPICS).map((t) => { const d = done.filter((i) => Q[i].t === t); return d.length ? `${plain(TOPICS[t])} ${d.filter((i) => state[i].ok).length}/${d.length}` : ''; }).filter(Boolean);
+      const lines = [`${document.title} results (${mode})`, `Score: ${pts(credit(done))}/${done.length} points on the questions answered${done.length < idx.length ? `, ${idx.length - done.length} not answered` : ''} (select-all questions give partial credit and wrong boxes count negative)`];
+      const per = Object.keys(TOPICS).map((t) => { const d = done.filter((i) => Q[i].t === t); return d.length ? `${plain(TOPICS[t])} ${pts(credit(d))}/${d.length}` : ''; }).filter(Boolean);
       if (per.length) lines.push('By topic: ' + per.join('; '));
       const missed = done.filter((i) => !state[i].ok);
       if (missed.length) lines.push('Missed:');
@@ -155,7 +164,7 @@
         const x = Q[i], s = state[i];
         const chose = x.o.filter((_, j) => s.sel.has(j)).map((o) => clip(plain(o[0]), 70)).join(' / ') || '(nothing selected)';
         const right = x.o.filter((o) => o[1]).map((o) => clip(plain(o[0]), 70)).join(' / ');
-        lines.push(`${n + 1}. [${plain(TOPICS[x.t])} · ${KIND(x).split(' ·')[0]}] ${clip(plain(x.q), 150)} | Chose: ${chose} | Correct: ${right}`);
+        lines.push(`${n + 1}. [${plain(TOPICS[x.t])} · ${KIND(x).split(' ·')[0]}] ${clip(plain(x.q), 150)} | Chose: ${chose} | Correct: ${right}${x.multi ? ` | Credit: ${pts(s.credit || 0)}` : ''}`);
       });
       return lines.join('\n');
     }
@@ -168,8 +177,8 @@
     function report(idx, done) {
       if (brk) brk.innerHTML = Object.keys(TOPICS).map((t) => {
         const d = done.filter((i) => Q[i].t === t); if (!d.length) return '';
-        const r = d.filter((i) => state[i].ok).length;
-        return `<span class="${r / d.length < 0.6 ? 'low' : ''}">${f(TOPICS[t])} ${r}/${d.length}</span>`;
+        const r = credit(d);
+        return `<span class="${r / d.length < 0.6 ? 'low' : ''}">${f(TOPICS[t])} ${pts(r)}/${d.length}</span>`;
       }).join('');
       if (btnCopy) btnCopy.disabled = done.length === 0;
       if (subset && subsetName === 'mock' && done.length && done.length === idx.length) store.set({ when: Date.now(), text: summary() });
