@@ -34,6 +34,26 @@
 .pol .reg.right { fill: color-mix(in srgb, var(--stable) 60%, var(--surface)); }
 .pol .reg.wrong { fill: color-mix(in srgb, var(--unstable) 55%, var(--surface)); }
 
+/* drill progress across sessions, and the narrower-sets box */
+.pbox { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); padding: 10px 14px; margin: 12px 0; }
+.pbox > summary { cursor: pointer; font-family: var(--font-display); font-weight: 700; padding: 2px 0; }
+.pbox[open] > summary { margin-bottom: 10px; }
+.pbox .hint { margin: 10px 0; }
+.ptable { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.ptable th, .ptable td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+.ptable th { font-weight: 400; white-space: nowrap; }
+.ptable tr:last-child th, .ptable tr:last-child td { border-bottom: 0; }
+.ptable td.num { font-family: var(--font-mono); font-size: 0.78rem; color: var(--ink-2); white-space: nowrap; }
+.ptable td.bar { width: 34%; min-width: 90px; }
+.pbar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--surface-3); }
+.pbar i { display: block; height: 100%; } .pbar .r { background: var(--stable); } .pbar .w { background: var(--unstable); }
+.ptable th .pst { display: block; width: max-content; margin-top: 4px; }
+.pst { font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; padding: 3px 8px; border-radius: 999px; background: var(--surface-2); color: var(--ink-3); }
+.pst.good { color: var(--stable); background: color-mix(in srgb, var(--stable) 12%, var(--surface)); font-weight: 700; }
+.pst.mid { color: var(--marginal); background: color-mix(in srgb, var(--marginal) 12%, var(--surface)); font-weight: 700; }
+.pst.low { color: var(--unstable); background: color-mix(in srgb, var(--unstable) 12%, var(--surface)); font-weight: 700; }
+@media (max-width: 560px) { .ptable { font-size: 0.82rem; } .ptable th, .ptable td { padding: 6px 5px; } .ptable th { white-space: normal; } .ptable td.bar { min-width: 60px; width: 22%; } .ptable .wd { display: none; } }
+
 /* drill results: per-topic breakdown and the text export */
 .breakdown { display: flex; flex-wrap: wrap; gap: 6px; font-family: var(--font-mono); font-size: 0.76rem; min-width: 0; }
 .breakdown span { padding: 4px 9px; border-radius: 999px; background: var(--surface-2); color: var(--ink-2); white-space: nowrap; }

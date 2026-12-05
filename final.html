@@ -57,7 +57,8 @@
         <li><div><b>Read the reasons on every miss,</b> then press “Retry missed”.</div></li>
         <li><div><b>Drill only your two weakest topics</b> using the topic chips. Open that lab’s section only if the reasons are not enough.</div></li>
         <li><div><b>Do the <a href="#workouts">workout practice</a></b> with only the equation sheet and the data package: every short one, and at least one long one written out in full.</div></li>
-        <li><div><b>The day before:</b> another mock, then the cheat sheet at the bottom of each lab.</div></li>
+        <li><div><b>Keep taking mocks until every topic in the <a href="#quiz">progress table</a> reads Solid.</b> Each mock asks questions you have not seen yet, so three or four of them cover most of the bank.</div></li>
+        <li><div><b>The day before:</b> “Drill what I last got wrong”, then the cheat sheet at the bottom of each lab.</div></li>
       </ol>
       <p class="hint">If you only have one hour: steps 1 and 2.</p>
     </div>
@@ -72,9 +73,22 @@
       <h2>Every topic, mixed</h2>
       <p class="lede">Press “30-question mock final” for a mixed draw from all eight topics, or pick a topic chip to drill one area. Multiple choice and true or false grade when you choose; multiple answer grades on “Check answer”; hot spot asks you to click part of a figure.</p>
     </div>
+    <details class="pbox" open>
+      <summary>My progress, across every session on this device</summary>
+      <div class="table-scroll" id="quiz-progress" aria-live="polite"></div>
+      <p class="hint">Each row shows how many of the topic’s questions you have seen, and the share you got right on your latest try. A topic reads <b>Solid</b> once you have seen at least 40% of its questions (and at least 8) and got 85% or more of them right on your latest try. One mock only asks 3 or 4 questions per topic, so a clean score there is “too few to tell”. Each new mock picks questions you have not seen first, then ones you last got wrong. Kept in this browser only.</p>
+      <div class="btnrow">
+        <button type="button" class="btn ghost" id="quiz-weak" disabled>Drill what I last got wrong</button>
+        <button type="button" class="btn ghost" id="quiz-forget">Reset my progress</button>
+      </div>
+    </details>
     <div class="drill-bar">
       <div class="chips" id="quiz-topics" role="group" aria-label="Topic"></div>
     </div>
+    <details class="pbox">
+      <summary>Narrower sets, to drill one weak idea at a time</summary>
+      <div class="chips" id="quiz-focus" role="group" aria-label="Narrower sets"></div>
+    </details>
     <div class="drill-bar">
       <div class="drill-stats"><span id="quiz-score">Correct 0 / 0 answered</span></div>
       <div class="btnrow">

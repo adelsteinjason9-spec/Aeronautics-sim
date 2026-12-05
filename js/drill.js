@@ -25,6 +25,16 @@
     const all = Q.map((_, i) => i);
     const state = Q.map(() => ({ done: false, ok: false, order: [], sel: new Set() }));
     let topic = 'all', subset = null, subsetName = '';
+
+    /* Progress across sessions, kept in this browser only: for each question [times answered, times right,
+       1 if the latest answer was right]. Questions are keyed by a hash of their text so the record survives
+       reordering. Used by the progress table, the "last got wrong" drill and the mock quiz's choice of questions. */
+    const PKEY = 'asl-drill-progress:' + location.pathname;
+    const qid = Q.map((x) => { const s = x.q + '|' + x.o.map((o) => o[0]).join('|'); let h = 5381; for (let k = 0; k < s.length; k++) h = ((h << 5) + h + s.charCodeAt(k)) | 0; return (h >>> 0).toString(36); });
+    let prog = (() => { try { return JSON.parse(localStorage.getItem(PKEY)) || {}; } catch (e) { return {}; } })();
+    const saveProg = () => { try { localStorage.setItem(PKEY, JSON.stringify(prog)); } catch (e) { /* storage unavailable: progress lasts for this visit only */ } };
+    const record = (i, ok) => { const p = prog[qid[i]] || [0, 0, 0]; p[0]++; if (ok) p[1]++; p[2] = ok ? 1 : 0; prog[qid[i]] = p; saveProg(); progress(); };
+    const need = (i) => { const p = prog[qid[i]]; return !p ? 2 : p[2] ? 0 : 1; }; // 2 never seen, 1 last answer wrong, 0 last answer right
     const KIND = (x) => (x.hot ? 'Hot spot' : x.multi ? 'Multiple answer · select all that apply' : x.tf ? 'True or false' : 'Multiple choice');
 
     const count = (t) => Q.filter((x) => t === 'all' || x.t === t).length;
@@ -68,6 +78,7 @@
           for (const p of parts) { const j = partIdx(p); p.classList.add('graded'); if (x.o[j] && x.o[j][1]) p.classList.add('right'); else if (s.sel.has(j)) p.classList.add('wrong'); p.removeAttribute('tabindex'); }
         }
         s.ok = right === x.o.length;
+        record(i, s.ok);
         el.classList.add(s.ok ? 'done-ok' : 'done-bad');
         const head = s.ok ? '<b class="c-stable">Correct.</b>' : x.multi ? `<b class="c-unstable">Not quite:</b> ${right} of ${x.o.length} options judged correctly (${nOk} ${nOk === 1 ? 'is' : 'are'} true).` : '<b class="c-unstable">Not quite.</b>';
         why.hidden = false; why.innerHTML = `${head} ${f(x.why)}`;
@@ -112,7 +123,7 @@
     function score() {
       const idx = all.filter(inView), done = idx.filter((i) => state[i].done), ok = done.filter((i) => state[i].ok);
       const missed = all.filter((i) => state[i].done && !state[i].ok);
-      const where = subset ? (subsetName === 'mock' ? ' in this mock quiz' : ' in this retry') : topic === 'all' ? '' : ' in this topic';
+      const where = subset ? (subsetName === 'mock' ? ' in this mock quiz' : subsetName === 'focus' ? ' in this set' : ' in this retry') : topic === 'all' ? '' : ' in this topic';
       let txt = `Correct ${ok.length} / ${done.length} answered · ${idx.length - done.length} left${where}`;
       if (subset && subsetName === 'mock' && done.length === idx.length) txt = `Mock quiz finished: ${ok.length} / ${idx.length} (${Math.round((100 * ok.length) / idx.length)}%)`;
       stats.textContent = txt;
@@ -134,7 +145,7 @@
     };
     function summary() {
       const idx = all.filter(inView), done = idx.filter((i) => state[i].done), ok = done.filter((i) => state[i].ok);
-      const mode = subset ? (subsetName === 'mock' ? `mock quiz, ${idx.length} questions` : 'retry of missed questions') : topic === 'all' ? 'all topics' : `topic: ${plain(TOPICS[topic])}`;
+      const mode = subset ? (subsetName === 'mock' ? `mock quiz, ${idx.length} questions` : subsetName === 'focus' ? `focused set, ${idx.length} questions` : 'retry of missed questions') : topic === 'all' ? 'all topics' : `topic: ${plain(TOPICS[topic])}`;
       const lines = [`${document.title} results (${mode})`, `Score: ${ok.length}/${done.length} answered${done.length < idx.length ? `, ${idx.length - done.length} not answered` : ''}`];
       const per = Object.keys(TOPICS).map((t) => { const d = done.filter((i) => Q[i].t === t); return d.length ? `${plain(TOPICS[t])} ${d.filter((i) => state[i].ok).length}/${d.length}` : ''; }).filter(Boolean);
       if (per.length) lines.push('By topic: ' + per.join('; '));
@@ -164,6 +175,33 @@
       if (subset && subsetName === 'mock' && done.length && done.length === idx.length) store.set({ when: Date.now(), text: summary() });
       if (btnLast) { const last = store.get(); btnLast.hidden = !last; if (last) btnLast.textContent = `Copy my last finished mock (${new Date(last.when).toLocaleDateString()})`; }
     }
+    /* ---- progress table. Optional elements: quiz-progress, quiz-weak, quiz-forget ---- */
+    const progEl = $('quiz-progress'), btnWeak = $('quiz-weak'), btnForget = $('quiz-forget');
+    function progress() {
+      const weak = all.filter((i) => need(i) === 1);
+      if (btnWeak) { btnWeak.disabled = weak.length === 0; btnWeak.textContent = weak.length ? `Drill the ${weak.length} I last got wrong` : 'Drill what I last got wrong'; }
+      if (!progEl) return;
+      const row = (name, ids) => {
+        const n = ids.length, seen = ids.filter((i) => prog[qid[i]]), right = seen.filter((i) => prog[qid[i]][2]).length, wrong = seen.length - right;
+        const rate = seen.length ? right / seen.length : 0, enough = seen.length >= Math.min(n, Math.max(8, Math.ceil(n * 0.4)));
+        const [cls, label] = !seen.length ? ['none', 'Not started'] : !enough ? ['few', 'Too few to tell'] : rate >= 0.85 ? ['good', 'Solid'] : rate >= 0.7 ? ['mid', 'Close'] : ['low', 'Work on this'];
+        return `<tr><th scope="row">${name}<span class="pst ${cls}">${label}</span></th><td class="bar"><span class="pbar" role="img" aria-label="${right} right, ${wrong} wrong, ${n - seen.length} not seen yet"><i class="r" style="width:${(100 * right) / n}%"></i><i class="w" style="width:${(100 * wrong) / n}%"></i></span></td><td class="num">${seen.length}/${n}<span class="wd"> seen</span></td><td class="num">${seen.length ? Math.round(rate * 100) + '%<span class="wd"> right</span>' : ''}</td></tr>`;
+      };
+      progEl.innerHTML = `<table class="ptable"><tbody>${Object.keys(TOPICS).map((t) => row(f(TOPICS[t]), all.filter((i) => Q[i].t === t))).join('')}${row('<b>Everything</b>', all)}</tbody></table>`;
+    }
+    if (btnWeak) btnWeak.addEventListener('click', () => {
+      const weak = all.filter((i) => need(i) === 1);
+      if (!weak.length) return;
+      build(weak); subset = weak; subsetName = 'retry'; topic = 'all'; pressTopic('all');
+      show(); list.scrollIntoView({ behavior: ASL.reducedMotion ? 'auto' : 'smooth', block: 'start' });
+    });
+    if (btnForget) {
+      let armed = 0;
+      btnForget.addEventListener('click', () => {
+        if (!armed) { btnForget.textContent = 'Press again to erase my progress'; armed = setTimeout(() => { armed = 0; btnForget.textContent = 'Reset my progress'; }, 4000); return; }
+        clearTimeout(armed); armed = 0; btnForget.textContent = 'Reset my progress'; prog = {}; saveProg(); progress();
+      });
+    }
     if (btnCopy) btnCopy.addEventListener('click', () => showExport(summary()));
     if (btnLast) btnLast.addEventListener('click', () => { const last = store.get(); if (last) showExport(last.text); });
     btnMissed.addEventListener('click', () => {
@@ -175,13 +213,16 @@
     btnReset.addEventListener('click', () => { subset = null; build(); show(); });
     if (btnMock) btnMock.addEventListener('click', () => {
       // draw from every topic in turn so the mock quiz is mixed, the way the course quizzes are
-      const byTopic = Object.keys(TOPICS).map((t) => shuffle(all.filter((i) => Q[i].t === t)));
+      // and within a topic take questions never seen first, then ones last answered wrong (pop() takes from the end)
+      const byTopic = Object.keys(TOPICS).map((t) => shuffle(all.filter((i) => Q[i].t === t)).sort((a, b) => need(a) - need(b)));
       const pick = [];
       while (pick.length < Math.min(mockSize, Q.length)) for (const pool of byTopic) { if (pool.length && pick.length < mockSize) pick.push(pool.pop()); }
       shuffle(pick);
       build(pick); subset = pick; subsetName = 'mock'; topic = 'all'; pressTopic('all');
       show(); list.scrollIntoView({ behavior: ASL.reducedMotion ? 'auto' : 'smooth', block: 'start' });
     });
-    build(); show();
+    build(); show(); progress();
+    // lets a page offer its own narrower sets of questions (the Final Review's sub-topic chips)
+    return { focus(ids) { if (!ids.length) return; build(ids); subset = ids; subsetName = 'focus'; topic = 'all'; pressTopic('all'); show(); } };
   };
 })();
